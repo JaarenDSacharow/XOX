@@ -1,0 +1,117 @@
+{
+ "clips": {
+  "A_Meshy_Clinchattack": {
+   "source_file": "A_Meshy_ClinchAttack.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 3.5,
+    "max_rear_reach_cm": -0.5,
+    "max_foot_height_cm": 163.4,
+    "root_dx_cm": -20.5,
+    "pelvis_dx_cm": -30.7,
+    "min_hand_z_minus_neck": 5.6,
+    "pelvis_z_range": [
+     0.7,
+     103.9
+    ],
+    "frames": 119
+   }
+  },
+  "A_Meshy_Clinchdefend": {
+   "source_file": "A_Meshy_ClinchDefend.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 31.4,
+    "max_rear_reach_cm": 23.6,
+    "max_foot_height_cm": 48.8,
+    "root_dx_cm": 86.6,
+    "pelvis_dx_cm": 89.1,
+    "min_hand_z_minus_neck": -9.0,
+    "pelvis_z_range": [
+     -46.6,
+     5.5
+    ],
+    "frames": 119
+   }
+  }
+ },
+ "source_skeleton": "/Game/Characters/_Shared/Meshy/SK_MeshySource_Skeleton.SK_MeshySource_Skeleton",
+ "source_bones_sample": [
+  "Pelvis",
+  "L_Hip",
+  "L_Knee",
+  "L_Ankle",
+  "L_Foot",
+  "R_Hip"
+ ],
+ "mixamo_chains": [
+  "Spine",
+  "Neck",
+  "Head",
+  "LeftClavicle",
+  "RightClavicle",
+  "LeftArm",
+  "RightArm",
+  "LeftLeg",
+  "RightLeg",
+  "LeftFoot",
+  "RightFoot",
+  "LeftThumb",
+  "LeftIndex",
+  "LeftMiddle",
+  "LeftRing",
+  "LeftPinky",
+  "RightThumb",
+  "RightIndex",
+  "RightMiddle",
+  "RightRing",
+  "RightPinky"
+ ],
+ "root_motion": "<RootMotionSource.GENERATE_FROM_TARGET_PELVIS: 1>",
+ "ops": [
+  "Pelvis Motion",
+  "FK Chains",
+  "Blend to Source",
+  "Run IK Rig",
+  "Root Motion",
+  "Remap Curves"
+ ],
+ "chain_map": {
+  "Spine": "Spine",
+  "Neck": "Neck",
+  "Head": "Head",
+  "LeftClavicle": "LeftClavicle",
+  "LeftArm": "LeftArm",
+  "LeftMiddleMetacarpal": "None",
+  "LeftMiddle": "LeftMiddle",
+  "LeftPinkyMetacarpal": "None",
+  "LeftPinky": "LeftPinky",
+  "LeftRingMetacarpal": "None",
+  "LeftRing": "LeftRing",
+  "LeftThumb": "LeftThumb",
+  "LeftIndexMetacarpal": "None",
+  "LeftIndex": "LeftIndex",
+  "RightClavicle": "RightClavicle",
+  "RightArm": "RightArm",
+  "RightMiddleMetacarpal": "None",
+  "RightMiddle": "RightMiddle",
+  "RightPinkyMetacarpal": "None",
+  "RightPinky": "RightPinky",
+  "RightRingMetacarpal": "None",
+  "RightRing": "RightRing",
+  "RightThumb": "RightThumb",
+  "RightIndexMetacarpal": "None",
+  "RightIndex": "RightIndex",
+  "RightLeg": "RightLeg",
+  "RightFoot": "RightFoot",
+  "LeftLeg": "LeftLeg",
+  "LeftFoot": "LeftFoot"
+ },
+ "validation": "<Struct 'IKRetargeterValidationReport' (0x000001A8C5127850) {is_ready: True, source_skeletal_mesh: \"/Script/Engine.SkeletalMesh'/Game/Characters/_Shared/Meshy/SK_MeshySource.SK_MeshySource'\", target_skeletal_mesh: \"/Script/Engine.SkeletalMesh'/Game/Characters/_Shared/SK_FighterRef_F.SK_FighterRef_F'\", ops_that_cannot_run: , errors: , warnings: }>",
+ "retargeted": {
+  "A_Mocap_Clinchattack": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_Clinchattack",
+  "A_Mocap_Clinchdefend": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_Clinchdefend"
+ }
+}

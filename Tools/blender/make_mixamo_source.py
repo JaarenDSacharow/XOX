@@ -1,5 +1,5 @@
-"""Build SK_MixamoSource: the Mixamo rest skeleton + a tiny rigid dummy mesh, so UE has a skeleton to import
-"without skin" Mixamo clips onto (task 5.2).
+"""Build a motion-source skeletal mesh: the clip's rest skeleton + a tiny rigid dummy mesh, so UE has a skeleton
+to import skeleton-only clips onto (Mixamo "without skin", Meshy text-to-motion, ...) (task 5.2).
 
   blender -b --factory-startup --python Tools/blender/make_mixamo_source.py -- <any_mixamo_clip.fbx> <out.fbx>
 """
@@ -51,5 +51,5 @@ ob.select_set(True)
 bpy.ops.export_scene.fbx(filepath=OUT, use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
                          primary_bone_axis="Y", secondary_bone_axis="X", bake_anim=False, use_armature_deform_only=False,
                          apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE", axis_forward="-Z", axis_up="Y")
-hips = arm.data.bones["mixamorig:Hips"].head_local
-print(f"[XOX] mixamo source: bones={len(arm.data.bones)} hips_cm={tuple(round(c, 1) for c in hips)}")
+root = next(b for b in arm.data.bones if b.parent is None)
+print(f"[XOX] motion source: bones={len(arm.data.bones)} root={root.name} root_cm={tuple(round(c, 1) for c in root.head_local)}")

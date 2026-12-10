@@ -12,8 +12,10 @@ import re
 import unreal
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC_DIR = os.path.join(ROOT, "ArtSource", "Mixamo")
-MX = "/Game/Characters/_Shared/Mixamo"
+# generic motion source (defaults = Mixamo): env XOX_MOTION_DIR, XOX_MOTION_KEY (asset suffix, e.g. Meshy)
+KEY = os.environ.get("XOX_MOTION_KEY", "Mixamo")
+SRC_DIR = os.environ.get("XOX_MOTION_DIR", os.path.join(ROOT, "ArtSource", "Mixamo"))
+MX = f"/Game/Characters/_Shared/{KEY}"
 RIGS = "/Game/Characters/_Shared/Rigs"
 OUT_ANIMS = "/Game/Characters/_Shared/Anims/Mocap"
 TGT_MESH = "/Game/Characters/_Shared/SK_FighterRef_F"
@@ -45,9 +47,9 @@ def fbx_import(fbx, dest, name, skeleton=None, anim_only=False):
 
 
 # 1. source skeleton
-src_mesh_path = f"{MX}/SK_MixamoSource"
+src_mesh_path = f"{MX}/SK_{KEY}Source"
 if not eal.does_asset_exist(src_mesh_path):
-    fbx_import(os.path.join(SRC_DIR, "SK_MixamoSource.fbx"), MX, "SK_MixamoSource")
+    fbx_import(os.path.join(SRC_DIR, f"SK_{KEY}Source.fbx"), MX, f"SK_{KEY}Source")
 src_mesh = eal.load_asset(src_mesh_path)
 src_skel = src_mesh.skeleton
 rep["source_skeleton"] = src_skel.get_path_name()
@@ -56,16 +58,31 @@ rep["source_skeleton"] = src_skel.get_path_name()
 clips = {}
 for f in sorted(glob.glob(os.path.join(SRC_DIR, "*.fbx"))):
     base = os.path.splitext(os.path.basename(f))[0]
-    if base == "SK_MixamoSource":
+    if base == f"SK_{KEY}Source":
         continue
-    clean = re.sub(r"[^A-Za-z0-9]", "", base.title().replace("(1)", "B"))
-    name = f"A_Mixamo_{clean}"
+    clean = re.sub(r"[^A-Za-z0-9]", "", base.replace(f"A_{KEY}_", "").title().replace("(1)", "B"))
+    name = f"A_{KEY}_{clean}"
     paths = fbx_import(f, MX, name, skeleton=src_skel, anim_only=True)
     anim = next((eal.load_asset(p.split(".")[0]) for p in paths if isinstance(eal.load_asset(p.split(".")[0]), unreal.AnimSequence)), None)
     clips[name] = anim
     rep["clips"][name] = {"source_file": os.path.basename(f), "imported": anim is not None}
 
 # 3. IK rig for the Mixamo source (Fighter IK rig already exists)
+# Explicit retarget chains for skeletons UE's auto-characterisation doesn't know (same chain names as IK_Fighter,
+# so EXACT mapping works). chain: (start, end, goal_or_None)
+MANUAL_CHAINS = {
+    "Meshy": {  # Meshy text-to-motion (SMPL-style names)
+        "Spine": ("Spine1", "Spine3", None), "Neck": ("Neck", "Neck", None), "Head": ("Head", "Head", None),
+        "LeftClavicle": ("L_Collar", "L_Collar", None), "RightClavicle": ("R_Collar", "R_Collar", None),
+        "LeftArm": ("L_Shoulder", "L_Wrist", "LeftHandGoal"), "RightArm": ("R_Shoulder", "R_Wrist", "RightHandGoal"),
+        "LeftLeg": ("L_Hip", "L_Ankle", "LeftFootGoal"), "RightLeg": ("R_Hip", "R_Ankle", "RightFootGoal"),
+        "LeftFoot": ("L_Foot", "L_Foot", None), "RightFoot": ("R_Foot", "R_Foot", None),
+        **{f"{s}{f}": (f"{p}_{f}1", f"{p}_{f}3", None) for s, p in (("Left", "L"), ("Right", "R"))
+           for f in ("Thumb", "Index", "Middle", "Ring", "Pinky")},
+    },
+}
+
+
 def ik_rig(path, mesh, root):
     if eal.does_asset_exist(path):
         rig = eal.load_asset(path)
@@ -74,8 +91,13 @@ def ik_rig(path, mesh, root):
     c = unreal.IKRigController.get_controller(rig)
     if not c.get_retarget_chains():
         c.set_skeletal_mesh(mesh)
-        c.apply_auto_generated_retarget_definition()
-        c.apply_auto_fbik()
+        if KEY in MANUAL_CHAINS and mesh != eal.load_asset(TGT_MESH):
+            for chain, (a, b, goal) in MANUAL_CHAINS[KEY].items():
+                g = c.add_new_goal(goal, b) if goal else ""
+                c.add_retarget_chain(chain, a, b, g if goal else "")
+        else:
+            c.apply_auto_generated_retarget_definition()
+            c.apply_auto_fbik()
         c.set_retarget_root(root)
     eal.save_asset(path, only_if_is_dirty=False)
     return rig, [str(ch.chain_name) for ch in c.get_retarget_chains()]
@@ -83,18 +105,18 @@ def ik_rig(path, mesh, root):
 
 _ref = unreal.AnimPoseExtensions.get_reference_pose(src_skel)
 _names = [str(b) for b in unreal.AnimPoseExtensions.get_bone_names(_ref)]
-hips = next(b for b in _names if b.split(":")[-1] == "Hips")   # UE strips the "mixamorig:" namespace on import
+hips = next((b for b in _names if b.split(":")[-1] in ("Hips", "Pelvis", "pelvis")), _names[0])  # UE strips namespaces
 rep["source_bones_sample"] = _names[:6]
-src_rig, src_chains = ik_rig(f"{RIGS}/IK_Mixamo", src_mesh, hips)
+src_rig, src_chains = ik_rig(f"{RIGS}/IK_{KEY}", src_mesh, hips)
 tgt_rig = eal.load_asset(f"{RIGS}/IK_Fighter")
 rep["mixamo_chains"] = src_chains
 
 # 4. retargeter
-rtg_path = f"{RIGS}/RTG_Mixamo_To_Fighter"
+rtg_path = f"{RIGS}/RTG_{KEY}_To_Fighter"
 if eal.does_asset_exist(rtg_path):
     rtg = eal.load_asset(rtg_path)
 else:
-    rtg = tools.create_asset("RTG_Mixamo_To_Fighter", RIGS, unreal.IKRetargeter, unreal.IKRetargetFactory())
+    rtg = tools.create_asset(f"RTG_{KEY}_To_Fighter", RIGS, unreal.IKRetargeter, unreal.IKRetargetFactory())
 rc = unreal.IKRetargeterController.get_controller(rtg)
 S, T = unreal.RetargetSourceOrTarget.SOURCE, unreal.RetargetSourceOrTarget.TARGET
 if rc.get_num_retarget_ops() == 0:
@@ -105,7 +127,7 @@ if rc.get_num_retarget_ops() == 0:
     rc.add_default_ops()
     rc.assign_ik_rig_to_all_ops(S, src_rig)
     rc.assign_ik_rig_to_all_ops(T, tgt_rig)
-    rc.auto_map_chains(unreal.AutoMapChainType.FUZZY, True)
+    rc.auto_map_chains(unreal.AutoMapChainType.EXACT if KEY in MANUAL_CHAINS else unreal.AutoMapChainType.FUZZY, True)
     # Mixamo T-pose vs Fighter A-pose: align target chains to the source's retarget pose
     try:
         rc.auto_align_all_bones(T)
@@ -140,7 +162,7 @@ if not eal.does_directory_exist(OUT_ANIMS):
     eal.make_directory(OUT_ANIMS)
 assets = [unreal.EditorAssetLibrary.find_asset_data(a.get_path_name()) for a in clips.values() if a]
 res = unreal.IKRetargetBatchOperation.duplicate_and_retarget(assets, src_mesh, eal.load_asset(TGT_MESH), rtg,
-                                                              "A_Mixamo_", "A_Mocap_", "", "", OUT_ANIMS, False, False, True)
+                                                              f"A_{KEY}_", "A_Mocap_", "", "", OUT_ANIMS, False, False, True)
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 out_paths = {str(a.asset_name): str(a.package_name) for a in res}
 rep["retargeted"] = out_paths
@@ -177,7 +199,7 @@ for name, path in out_paths.items():
         "pelvis_z_range": [round(min(f["pelvis"].z for f in tr), 1), round(max(f["pelvis"].z for f in tr), 1)],
         "frames": len(tr),
     }
-    rep["clips"].setdefault(name.replace("A_Mocap_", "A_Mixamo_"), {})["result"] = m
+    rep["clips"].setdefault(name.replace("A_Mocap_", f"A_{KEY}_"), {})["result"] = m
 
-json.dump(rep, open(os.path.join(ROOT, "Tools", "ue", "out", "mixamo_report.json"), "w"), indent=1, default=str)
+json.dump(rep, open(os.path.join(ROOT, "Tools", "ue", "out", f"{KEY.lower()}_report.json"), "w"), indent=1, default=str)
 unreal.log("[XOX] mixamo done")

@@ -1,0 +1,28 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/Meshy/A_Fighter_ClinchDefend.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_ClinchDefend.A_Mocap_ClinchDefend"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_ClinchDefend.A_Mocap_ClinchDefend",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 3.967,
+ "frames": 119,
+ "checks": [
+  {
+   "name": "feet_on_floor_start",
+   "t": 0.0,
+   "pass": true
+  },
+  {
+   "name": "mid_pose",
+   "t": 2.0,
+   "pass": true
+  },
+  {
+   "name": "upright_end",
+   "t": 3.9,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}
