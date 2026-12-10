@@ -18,3 +18,4 @@
 | T-pose sheet accepted; the rig still binds in A-pose (the modeler poses the mesh to A-pose before skinning) | Pipeline | Spec updated |
 | Shading: anime/cel. Damage: bruising, cuts, redness | Director | Director, 2026-12-10 |
 | Blockout (task 6.1) silhouette & proportions approved, with the arm-span correction applied | Director | Director, 2026-12-10 |
+| Likeness baseline: Meshy fight v3 / street v2 with the eye-pass head, tuned hair (chestnut) and eye/lash textures, as staged in UE (`/Game/Characters/C001/Reference`). Keep as-is until further notice | Director | Director, 2026-12-10 |
