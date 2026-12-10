@@ -33,3 +33,7 @@ Tools/ue/out/**/*.png
 
 # Likeness models (Meshy-derived, multi-GB class): local-only
 ArtSource/Characters/*/01_Blockout/**/*.glb
+
+# Python caches
+__pycache__/
+*.pyc
