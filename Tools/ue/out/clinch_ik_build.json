@@ -1,0 +1,261 @@
+{
+ "steps": [
+  [
+   "import bones",
+   "ok"
+  ],
+  [
+   "ctrl_hand_l",
+   "ok"
+  ],
+  [
+   "ctrl_hand_r",
+   "ok"
+  ],
+  [
+   "ik_alpha",
+   "ok"
+  ],
+  [
+   "BeginExecution",
+   "ok"
+  ],
+  [
+   "PBIK",
+   "ok"
+  ],
+  [
+   "Get_l",
+   "ok"
+  ],
+  [
+   "Get_r",
+   "ok"
+  ],
+  [
+   "GetAlpha",
+   "ok"
+  ],
+  [
+   "effector 0",
+   "ok"
+  ],
+  [
+   "effector 1",
+   "ok"
+  ],
+  [
+   "link BeginExecution.ExecutePin->PBIK.ExecutePin",
+   "ok"
+  ],
+  [
+   "set PBIK.Root=pelvis",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.0.Bone=hand_l",
+   "ok"
+  ],
+  [
+   "set Get_l.Item.Type=Control",
+   "ok"
+  ],
+  [
+   "set Get_l.Item.Name=ctrl_hand_l",
+   "ok"
+  ],
+  [
+   "set Get_l.Space=GlobalSpace",
+   "ok"
+  ],
+  [
+   "link Get_l.Transform->PBIK.Effectors.0.Transform",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.0.RotationAlpha=0.0",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.0.StrengthAlpha=1.0",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.0.PullChainAlpha=0.35",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.0.ChainDepth=5",
+   "ok"
+  ],
+  [
+   "link GetAlpha.FloatValue->PBIK.Effectors.0.PositionAlpha",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.1.Bone=hand_r",
+   "ok"
+  ],
+  [
+   "set Get_r.Item.Type=Control",
+   "ok"
+  ],
+  [
+   "set Get_r.Item.Name=ctrl_hand_r",
+   "ok"
+  ],
+  [
+   "set Get_r.Space=GlobalSpace",
+   "ok"
+  ],
+  [
+   "link Get_r.Transform->PBIK.Effectors.1.Transform",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.1.RotationAlpha=0.0",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.1.StrengthAlpha=1.0",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.1.PullChainAlpha=0.35",
+   "ok"
+  ],
+  [
+   "set PBIK.Effectors.1.ChainDepth=5",
+   "ok"
+  ],
+  [
+   "link GetAlpha.FloatValue->PBIK.Effectors.1.PositionAlpha",
+   "ok"
+  ],
+  [
+   "set GetAlpha.Control=ik_alpha",
+   "ok"
+  ],
+  [
+   "set PBIK.Settings.RootBehavior=PinToInput",
+   "ok"
+  ],
+  [
+   "recompile",
+   "ok"
+  ]
+ ],
+ "bones": 92,
+ "pins": {
+  "BeginExecution": [
+   "BeginExecution.ExecutePin"
+  ],
+  "PBIK": [
+   "PBIK.ExecutePin",
+   "PBIK.Root",
+   "PBIK.Effectors",
+   "PBIK.Effectors.0",
+   "PBIK.Effectors.0.Bone",
+   "PBIK.Effectors.0.Transform",
+   "PBIK.Effectors.0.Transform.Rotation",
+   "PBIK.Effectors.0.Transform.Translation",
+   "PBIK.Effectors.0.Transform.Translation.X",
+   "PBIK.Effectors.0.Transform.Translation.Y",
+   "PBIK.Effectors.0.Transform.Translation.Z",
+   "PBIK.Effectors.0.Transform.Scale3D",
+   "PBIK.Effectors.0.Transform.Scale3D.X",
+   "PBIK.Effectors.0.Transform.Scale3D.Y",
+   "PBIK.Effectors.0.Transform.Scale3D.Z",
+   "PBIK.Effectors.0.PositionAlpha",
+   "PBIK.Effectors.0.RotationAlpha",
+   "PBIK.Effectors.0.StrengthAlpha",
+   "PBIK.Effectors.0.ChainDepth",
+   "PBIK.Effectors.0.PullChainAlpha",
+   "PBIK.Effectors.0.PinRotation",
+   "PBIK.Effectors.1",
+   "PBIK.Effectors.1.Bone",
+   "PBIK.Effectors.1.Transform",
+   "PBIK.Effectors.1.Transform.Rotation",
+   "PBIK.Effectors.1.Transform.Translation",
+   "PBIK.Effectors.1.Transform.Translation.X",
+   "PBIK.Effectors.1.Transform.Translation.Y",
+   "PBIK.Effectors.1.Transform.Translation.Z",
+   "PBIK.Effectors.1.Transform.Scale3D",
+   "PBIK.Effectors.1.Transform.Scale3D.X",
+   "PBIK.Effectors.1.Transform.Scale3D.Y",
+   "PBIK.Effectors.1.Transform.Scale3D.Z",
+   "PBIK.Effectors.1.PositionAlpha",
+   "PBIK.Effectors.1.RotationAlpha",
+   "PBIK.Effectors.1.StrengthAlpha",
+   "PBIK.Effectors.1.ChainDepth",
+   "PBIK.Effectors.1.PullChainAlpha",
+   "PBIK.Effectors.1.PinRotation",
+   "PBIK.EffectorSolverIndices",
+   "PBIK.ExcludedBones",
+   "PBIK.Settings",
+   "PBIK.WorkData",
+   "PBIK.WorkData.bNeedsInit",
+   "PBIK.WorkData.HashInitializedWith",
+   "PBIK.WorkData.BoneSettingToSolverBoneIndex",
+   "PBIK.WorkData.SolverBoneToElementIndex",
+   "PBIK.WorkData.Solver"
+  ],
+  "Get_l": [
+   "Get_l.Item",
+   "Get_l.Item.Type",
+   "Get_l.Item.Name",
+   "Get_l.Space",
+   "Get_l.bInitial",
+   "Get_l.Transform",
+   "Get_l.Transform.Rotation",
+   "Get_l.Transform.Translation",
+   "Get_l.Transform.Translation.X",
+   "Get_l.Transform.Translation.Y",
+   "Get_l.Transform.Translation.Z",
+   "Get_l.Transform.Scale3D",
+   "Get_l.Transform.Scale3D.X",
+   "Get_l.Transform.Scale3D.Y",
+   "Get_l.Transform.Scale3D.Z",
+   "Get_l.CachedIndex",
+   "Get_l.CachedIndex.Key",
+   "Get_l.CachedIndex.Key.Type",
+   "Get_l.CachedIndex.Key.Name",
+   "Get_l.CachedIndex.Index",
+   "Get_l.CachedIndex.ContainerVersion"
+  ],
+  "GetAlpha": [
+   "GetAlpha.Control",
+   "GetAlpha.FloatValue",
+   "GetAlpha.Minimum",
+   "GetAlpha.Maximum",
+   "GetAlpha.CachedControlIndex",
+   "GetAlpha.CachedControlIndex.Key",
+   "GetAlpha.CachedControlIndex.Key.Type",
+   "GetAlpha.CachedControlIndex.Key.Name",
+   "GetAlpha.CachedControlIndex.Index",
+   "GetAlpha.CachedControlIndex.ContainerVersion"
+  ]
+ },
+ "links": [
+  [
+   "link BeginExecution.ExecutePin->PBIK.ExecutePin",
+   "ok"
+  ],
+  [
+   "link Get_l.Transform->PBIK.Effectors.0.Transform",
+   "ok"
+  ],
+  [
+   "link GetAlpha.FloatValue->PBIK.Effectors.0.PositionAlpha",
+   "ok"
+  ],
+  [
+   "link Get_r.Transform->PBIK.Effectors.1.Transform",
+   "ok"
+  ],
+  [
+   "link GetAlpha.FloatValue->PBIK.Effectors.1.PositionAlpha",
+   "ok"
+  ]
+ ]
+}
