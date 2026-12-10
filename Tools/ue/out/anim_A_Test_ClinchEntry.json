@@ -1,0 +1,18 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/TestClips/A_Test_ClinchEntry.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Test/A_Test_ClinchEntry.A_Test_ClinchEntry"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Test/A_Test_ClinchEntry.A_Test_ClinchEntry",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 0.667,
+ "frames": 20,
+ "checks": [
+  {
+   "name": "hands_at_neck_height",
+   "t": 0.4,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

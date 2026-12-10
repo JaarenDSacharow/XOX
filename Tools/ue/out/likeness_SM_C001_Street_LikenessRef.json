@@ -1,0 +1,21 @@
+{
+ "imported": [
+  "/Game/Characters/C001/Reference/SM_C001_Street_LikenessRef.SM_C001_Street_LikenessRef"
+ ],
+ "bounds_cm": [
+  165.0,
+  32.3,
+  165.0
+ ],
+ "slots": {
+  "Material_0": {
+   "texture": "/Game/Characters/C001/Reference/T_SM_C001_Street_LikenessRef_0.T_SM_C001_Street_LikenessRef_0",
+   "mi": "/Game/Characters/C001/Reference/MI_SM_C001_Street_LikenessRef_0"
+  },
+  "Material_0_001": {
+   "texture": "/Game/Characters/C001/Reference/T_SM_C001_Street_LikenessRef_1.T_SM_C001_Street_LikenessRef_1",
+   "mi": "/Game/Characters/C001/Reference/MI_SM_C001_Street_LikenessRef_1"
+  }
+ },
+ "outline_width": 0.12
+}

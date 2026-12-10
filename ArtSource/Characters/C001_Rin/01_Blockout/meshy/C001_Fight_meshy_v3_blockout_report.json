@@ -1,0 +1,18 @@
+{
+ "source": "C001_Fight_meshy_v3.glb",
+ "native_height_units": 16500.0,
+ "scale_applied": 0.01,
+ "blockout_height_cm": 165.0,
+ "arm_span_cm": 165.0,
+ "depth_cm": 29.5,
+ "triangles": 2180170,
+ "vertices": 1218194,
+ "materials": [
+  "Material_0",
+  "Material_0.001"
+ ],
+ "uv_layers": 1,
+ "original_facing": "-Y",
+ "non_manifold_edges": 253200,
+ "loose_parts": null
+}

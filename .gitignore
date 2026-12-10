@@ -1,0 +1,35 @@
+# Unreal Engine generated
+Game/Binaries/
+Game/Intermediate/
+Game/Saved/
+Game/DerivedDataCache/
+Game/.vs/
+Game/*.sln
+# Blender backups
+*.blend1
+*.blend2
+# OS
+Thumbs.db
+.DS_Store
+
+# Tool run logs (reports *.json are kept)
+Tools/ue/out/*.log
+
+# Groom-binding validator fixture: recreated by Tools/ue/setup_validation_fixtures.py
+# (GitHub LFS rejects the empty binding object on verify)
+Game/Content/Characters/C901/GB_*.uasset
+
+# Meshy CLI bookkeeping (task JSON contains signed download URLs)
+**/meshy_output/
+
+# Meshy/Blender intermediates (regenerable; keep out of LFS storage)
+**/meshy/work/
+
+# Generated images (renders, previews, crops, screenshots): kept locally, never committed
+**/work/
+ArtSource/Characters/*/01_Blockout/**/*.png
+ArtSource/Shared/Animation/**/*.png
+Tools/ue/out/**/*.png
+
+# Likeness models (Meshy-derived, multi-GB class): local-only
+ArtSource/Characters/*/01_Blockout/**/*.glb

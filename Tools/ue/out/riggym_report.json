@@ -1,0 +1,58 @@
+{
+ "actors": [
+  "Octagon_Floor",
+  "Octagon_Fence",
+  "Light_Key",
+  "Light_Fill",
+  "Light_Rim",
+  "SkyAtmosphere",
+  "SkyLight",
+  "Label_Fighter_Main_ROM",
+  "Fighter_Main_ROM",
+  "Label_Fighter_FightingIdle",
+  "Fighter_FightingIdle",
+  "Label_Fighter_LeadJab",
+  "Fighter_LeadJab",
+  "Label_Fighter_CrossPunch",
+  "Fighter_CrossPunch",
+  "Label_Fighter_RoundhouseKick",
+  "Fighter_RoundhouseKick",
+  "Label_Fighter_RoundhouseKickB",
+  "Fighter_RoundhouseKickB",
+  "Label_Fighter_LongLeftSideStep",
+  "Fighter_LongLeftSideStep",
+  "Label_Fighter_LongRightSideStep",
+  "Fighter_LongRightSideStep",
+  "Label_Fighter_ClinchEntry",
+  "Fighter_ClinchEntry",
+  "Label_Fighter_MF_Unarmed_Jog_Fwd",
+  "Fighter_MF_Unarmed_Jog_Fwd",
+  "CAM_VN_CloseUp",
+  "CAM_Gameplay",
+  "CAM_Overview"
+ ],
+ "playback_row": {
+  "A_Mocap_FightingIdle": true,
+  "A_Mocap_LeadJab": true,
+  "A_Mocap_CrossPunch": true,
+  "A_Mocap_RoundhouseKick": true,
+  "A_Mocap_RoundhouseKickB": true,
+  "A_Mocap_LongLeftSideStep": true,
+  "A_Mocap_LongRightSideStep": true,
+  "A_Test_ClinchEntry": true,
+  "MF_Unarmed_Jog_Fwd_SK_FighterRef_F": true
+ },
+ "closeup": {
+  "head_extent_cm": 22.2,
+  "distance_cm": 217.4,
+  "focal_mm": 85.0,
+  "sensor_mm": [
+   23.76,
+   13.365
+  ],
+  "head_fraction_of_frame_height": 0.65,
+  "pass_ge_0.60": true,
+  "note": "1080p frame = 16:9 sensor; fraction is resolution-independent"
+ },
+ "level": "/Game/Maps/Dev/RigGym"
+}

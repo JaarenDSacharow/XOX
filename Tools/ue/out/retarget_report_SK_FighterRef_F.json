@@ -1,0 +1,171 @@
+{
+ "source_mesh": "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple",
+ "target_mesh": "/Game/Characters/_Shared/SK_FighterRef_F",
+ "source_chains": [
+  "Spine",
+  "Neck",
+  "Head",
+  "LeftLeg",
+  "LeftFoot",
+  "LeftClavicle",
+  "LeftArm",
+  "LeftThumb",
+  "LeftIndex",
+  "LeftMiddle",
+  "LeftRing",
+  "LeftPinky",
+  "LeftIndexMetacarpal",
+  "LeftMiddleMetacarpal",
+  "LeftRingMetacarpal",
+  "LeftPinkyMetacarpal",
+  "RightLeg",
+  "RightFoot",
+  "RightClavicle",
+  "RightArm",
+  "RightThumb",
+  "RightIndex",
+  "RightMiddle",
+  "RightRing",
+  "RightPinky",
+  "RightIndexMetacarpal",
+  "RightMiddleMetacarpal",
+  "RightRingMetacarpal",
+  "RightPinkyMetacarpal"
+ ],
+ "target_chains": [
+  "Spine",
+  "Neck",
+  "Head",
+  "LeftLeg",
+  "LeftFoot",
+  "LeftClavicle",
+  "LeftArm",
+  "LeftThumb",
+  "LeftIndex",
+  "LeftMiddle",
+  "LeftRing",
+  "LeftPinky",
+  "LeftIndexMetacarpal",
+  "LeftMiddleMetacarpal",
+  "LeftRingMetacarpal",
+  "LeftPinkyMetacarpal",
+  "RightLeg",
+  "RightFoot",
+  "RightClavicle",
+  "RightArm",
+  "RightThumb",
+  "RightIndex",
+  "RightMiddle",
+  "RightRing",
+  "RightPinky",
+  "RightIndexMetacarpal",
+  "RightMiddleMetacarpal",
+  "RightRingMetacarpal",
+  "RightPinkyMetacarpal"
+ ],
+ "blend_to_source": {
+  "LeftLeg": 1.0,
+  "LeftArm": 0.0,
+  "RightLeg": 1.0,
+  "RightArm": 0.0
+ },
+ "ops": [
+  "Pelvis Motion",
+  "FK Chains",
+  "Blend to Source",
+  "Run IK Rig",
+  "Root Motion",
+  "Remap Curves"
+ ],
+ "chain_map": {
+  "Spine": "Spine",
+  "Neck": "Neck",
+  "Head": "Head",
+  "LeftClavicle": "LeftClavicle",
+  "LeftArm": "LeftArm",
+  "LeftMiddleMetacarpal": "LeftMiddleMetacarpal",
+  "LeftMiddle": "LeftMiddle",
+  "LeftPinkyMetacarpal": "LeftPinkyMetacarpal",
+  "LeftPinky": "LeftPinky",
+  "LeftRingMetacarpal": "LeftRingMetacarpal",
+  "LeftRing": "LeftRing",
+  "LeftThumb": "LeftThumb",
+  "LeftIndexMetacarpal": "LeftIndexMetacarpal",
+  "LeftIndex": "LeftIndex",
+  "RightClavicle": "RightClavicle",
+  "RightArm": "RightArm",
+  "RightMiddleMetacarpal": "RightMiddleMetacarpal",
+  "RightMiddle": "RightMiddle",
+  "RightPinkyMetacarpal": "RightPinkyMetacarpal",
+  "RightPinky": "RightPinky",
+  "RightRingMetacarpal": "RightRingMetacarpal",
+  "RightRing": "RightRing",
+  "RightThumb": "RightThumb",
+  "RightIndexMetacarpal": "RightIndexMetacarpal",
+  "RightIndex": "RightIndex",
+  "RightLeg": "RightLeg",
+  "RightFoot": "RightFoot",
+  "LeftLeg": "LeftLeg",
+  "LeftFoot": "LeftFoot"
+ },
+ "validation": "<Struct 'IKRetargeterValidationReport' (0x000002B156220FF0) {is_ready: True, source_skeletal_mesh: \"/Script/Engine.SkeletalMesh'/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple'\", target_skeletal_mesh: \"/Script/Engine.SkeletalMesh'/Game/Characters/_Shared/SK_FighterRef_F.SK_FighterRef_F'\", ops_that_cannot_run: , errors: , warnings: }>",
+ "retargeted": [
+  "/Game/Characters/_Shared/Anims/Test/MM_Idle_SK_FighterRef_F",
+  "/Game/Characters/_Shared/Anims/Test/MF_Unarmed_Jog_Fwd_SK_FighterRef_F",
+  "/Game/Characters/_Shared/Anims/Test/MF_Unarmed_Walk_Left_SK_FighterRef_F",
+  "/Game/Characters/_Shared/Anims/Test/MF_Unarmed_Walk_Right_SK_FighterRef_F",
+  "/Game/Characters/_Shared/Anims/Test/MM_Attack_01_SK_FighterRef_F"
+ ],
+ "foot_slide": {
+  "/Game/Characters/_Shared/Anims/Test/MM_Idle_SK_FighterRef_F": {
+   "foot_l": {
+    "target_slide_cm": 0.07,
+    "source_slide_cm": 0.06
+   },
+   "foot_r": {
+    "target_slide_cm": 0.08,
+    "source_slide_cm": 0.08
+   }
+  },
+  "/Game/Characters/_Shared/Anims/Test/MF_Unarmed_Jog_Fwd_SK_FighterRef_F": {
+   "foot_l": {
+    "target_slide_cm": 0.45,
+    "source_slide_cm": 0.37
+   },
+   "foot_r": {
+    "target_slide_cm": 0.61,
+    "source_slide_cm": 0.35
+   }
+  },
+  "/Game/Characters/_Shared/Anims/Test/MF_Unarmed_Walk_Left_SK_FighterRef_F": {
+   "foot_l": {
+    "target_slide_cm": 1.07,
+    "source_slide_cm": 0.89
+   },
+   "foot_r": {
+    "target_slide_cm": 0.78,
+    "source_slide_cm": 0.91
+   }
+  },
+  "/Game/Characters/_Shared/Anims/Test/MF_Unarmed_Walk_Right_SK_FighterRef_F": {
+   "foot_l": {
+    "target_slide_cm": 1.37,
+    "source_slide_cm": 1.37
+   },
+   "foot_r": {
+    "target_slide_cm": 1.79,
+    "source_slide_cm": 0.88
+   }
+  },
+  "/Game/Characters/_Shared/Anims/Test/MM_Attack_01_SK_FighterRef_F": {
+   "foot_l": {
+    "target_slide_cm": 0.32,
+    "source_slide_cm": 0.32
+   },
+   "foot_r": {
+    "target_slide_cm": 0.03,
+    "source_slide_cm": 0.0
+   }
+  }
+ }
+}

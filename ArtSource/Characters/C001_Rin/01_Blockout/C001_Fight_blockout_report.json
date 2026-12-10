@@ -1,0 +1,24 @@
+{
+ "height_cm_target": 165.0,
+ "blockout_height_cm": 165.0,
+ "feet_z_cm": 0.0,
+ "arm_span_cm": 165.0,
+ "crotch_height_cm": 82.5,
+ "shoulder_band_z_cm": [
+  128.5,
+  136.5
+ ],
+ "chest_width_cm": 25.5,
+ "hip_width_cm@crotch+8": 36.2,
+ "waist_depth_cm@60%": 20.4,
+ "triangles": 31972,
+ "px_scale_cm": {
+  "front": 0.0851,
+  "side": 0.0851
+ },
+ "arm_span_override_cm": 165.0,
+ "arm_stretch_factor": {
+  "L": 1.1547,
+  "R": 1.1357
+ }
+}

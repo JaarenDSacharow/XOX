@@ -1,0 +1,74 @@
+"""Standard character import profile (spec engine-integration: Standard import profile; task 4.3).
+
+Imports a character FBX against the shared SKEL_Fighter, never creating a skeleton.
+
+  set XOX_IMPORT_FBX=<path.fbx>  XOX_IMPORT_ID=<C001>  XOX_IMPORT_NAME=<SK_C001_Body_Fight>
+  UnrealEditor-Cmd.exe Game/XOX.uproject -run=pythonscript -script="Tools/ue/import_character.py"
+
+Report: Tools/ue/out/import_<name>.json  (skeletons_before/after, warnings, pass)
+"""
+import json
+import os
+import unreal
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "Tools", "ue", "out")
+SKELETON = "/Game/Characters/_Shared/SKEL_Fighter"
+
+FBX = os.environ["XOX_IMPORT_FBX"]
+CID = os.environ["XOX_IMPORT_ID"]
+NAME = os.environ["XOX_IMPORT_NAME"]
+DEST = f"/Game/Characters/{CID}"
+eal = unreal.EditorAssetLibrary
+ar = unreal.AssetRegistryHelpers.get_asset_registry()
+
+
+def skeletons():
+    flt = unreal.ARFilter(class_paths=[unreal.TopLevelAssetPath("/Script/Engine", "Skeleton")], recursive_paths=True,
+                          package_paths=["/Game"])
+    return sorted(str(a.package_name) for a in ar.get_assets(flt))
+
+
+def build_options():
+    """The standard profile. Change it here only (and in docs/pipeline/toolchain.md)."""
+    o = unreal.FbxImportUI()
+    o.import_mesh = True
+    o.import_as_skeletal = True
+    o.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH
+    o.skeleton = eal.load_asset(SKELETON)          # shared skeleton: never auto-generate one
+    o.import_animations = False
+    o.import_materials = False                     # materials are authored in UE (cel master, design D10)
+    o.import_textures = False
+    o.create_physics_asset = False                 # physics assets are built per character (task 8.2)
+    d = o.skeletal_mesh_import_data
+    d.set_editor_property("import_morph_targets", True)
+    d.set_editor_property("convert_scene", True)
+    d.set_editor_property("use_t0_as_ref_pose", False)
+    d.set_editor_property("normal_import_method", unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS)
+    d.set_editor_property("import_uniform_scale", 1.0)
+    return o
+
+
+before = skeletons()
+t = unreal.AssetImportTask()
+t.filename = FBX
+t.destination_path = DEST
+t.destination_name = NAME
+t.automated = True
+t.replace_existing = True
+t.save = True
+t.options = build_options()
+unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+after = skeletons()
+
+mesh = eal.load_asset(f"{DEST}/{NAME}")
+rep = {
+    "fbx": FBX, "asset": f"{DEST}/{NAME}", "imported": list(t.imported_object_paths),
+    "skeletons_before": before, "skeletons_after": after,
+    "new_skeletons": [s for s in after if s not in before],
+    "mesh_skeleton": mesh.skeleton.get_path_name() if mesh and mesh.skeleton else None,
+}
+rep["pass"] = bool(mesh) and not rep["new_skeletons"] and (rep["mesh_skeleton"] or "").startswith(SKELETON)
+with open(os.path.join(OUT, f"import_{NAME}.json"), "w") as f:
+    json.dump(rep, f, indent=1)
+unreal.log(f"[XOX] import {NAME}: pass={rep['pass']}")

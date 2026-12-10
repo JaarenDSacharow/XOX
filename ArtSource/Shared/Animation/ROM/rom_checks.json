@@ -1,0 +1,38 @@
+{
+ "frames": 341,
+ "fps": 30,
+ "keys": [
+  "bind",
+  "guard",
+  "bind2",
+  "arms_up",
+  "arms_fwd",
+  "bind3",
+  "squat",
+  "bind4",
+  "high_kick",
+  "bind5",
+  "twist_l",
+  "twist_r",
+  "bind6",
+  "neck_turn",
+  "neck_down",
+  "neck_up",
+  "neck_tilt",
+  "bind7"
+ ],
+ "checks": {
+  "guard": true,
+  "arms_up": true,
+  "arms_fwd": true,
+  "squat": true,
+  "high_kick": true,
+  "twist_l": true,
+  "twist_r": true,
+  "neck_turn": true,
+  "neck_down": true,
+  "neck_up": true,
+  "neck_tilt": true
+ },
+ "all_pass": true
+}

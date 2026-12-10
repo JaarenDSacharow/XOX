@@ -1,0 +1,18 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/TestClips/A_Test_Roundhouse.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Test/A_Test_Roundhouse.A_Test_Roundhouse"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Test/A_Test_Roundhouse.A_Test_Roundhouse",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 0.933,
+ "frames": 28,
+ "checks": [
+  {
+   "name": "kick_head_height",
+   "t": 0.4667,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

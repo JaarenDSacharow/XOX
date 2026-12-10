@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "XOX - 3D MMA fighter / visual novel",
+	"Plugins": [
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "IKRig", "Enabled": true },
+		{ "Name": "ControlRig", "Enabled": true },
+		{ "Name": "MotionWarping", "Enabled": true },
+		{ "Name": "AnimationWarping", "Enabled": true },
+		{ "Name": "PoseSearch", "Enabled": true },
+		{ "Name": "PhysicsControl", "Enabled": true },
+		{ "Name": "LiveLink", "Enabled": true },
+		{ "Name": "SkeletalMeshModelingTools", "Enabled": true }
+	]
+}

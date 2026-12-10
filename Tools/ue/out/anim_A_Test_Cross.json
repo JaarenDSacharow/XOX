@@ -1,0 +1,18 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/TestClips/A_Test_Cross.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Test/A_Test_Cross.A_Test_Cross"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Test/A_Test_Cross.A_Test_Cross",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 0.6,
+ "frames": 18,
+ "checks": [
+  {
+   "name": "rear_hand_extended",
+   "t": 0.2,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

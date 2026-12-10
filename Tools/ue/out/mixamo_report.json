@@ -1,0 +1,212 @@
+{
+ "clips": {
+  "A_Mixamo_CrossPunch": {
+   "source_file": "Cross Punch.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 33.8,
+    "max_rear_reach_cm": 53.0,
+    "max_foot_height_cm": 4.5,
+    "root_dx_cm": 0.4,
+    "pelvis_dx_cm": 0.2,
+    "min_hand_z_minus_neck": -33.8,
+    "pelvis_z_range": [
+     81.8,
+     90.1
+    ],
+    "frames": 60
+   }
+  },
+  "A_Mixamo_FightingIdle": {
+   "source_file": "Fighting Idle.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 35.1,
+    "max_rear_reach_cm": 24.3,
+    "max_foot_height_cm": 4.3,
+    "root_dx_cm": -0.5,
+    "pelvis_dx_cm": -0.5,
+    "min_hand_z_minus_neck": -25.1,
+    "pelvis_z_range": [
+     91.1,
+     100.7
+    ],
+    "frames": 104
+   }
+  },
+  "A_Mixamo_LeadJab": {
+   "source_file": "Lead Jab.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 47.7,
+    "max_rear_reach_cm": 32.0,
+    "max_foot_height_cm": 9.9,
+    "root_dx_cm": 0.9,
+    "pelvis_dx_cm": 0.3,
+    "min_hand_z_minus_neck": -20.3,
+    "pelvis_z_range": [
+     74.7,
+     89.7
+    ],
+    "frames": 45
+   }
+  },
+  "A_Mixamo_LongLeftSideStep": {
+   "source_file": "Long Left Side Step.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 31.8,
+    "max_rear_reach_cm": 36.0,
+    "max_foot_height_cm": 6.9,
+    "root_dx_cm": 48.2,
+    "pelvis_dx_cm": 49.7,
+    "min_hand_z_minus_neck": -12.8,
+    "pelvis_z_range": [
+     80.7,
+     89.4
+    ],
+    "frames": 24
+   }
+  },
+  "A_Mixamo_LongRightSideStep": {
+   "source_file": "Long Right Side Step.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 32.6,
+    "max_rear_reach_cm": 35.8,
+    "max_foot_height_cm": 15.5,
+    "root_dx_cm": -63.0,
+    "pelvis_dx_cm": -65.7,
+    "min_hand_z_minus_neck": -11.7,
+    "pelvis_z_range": [
+     79.3,
+     86.8
+    ],
+    "frames": 25
+   }
+  },
+  "A_Mixamo_RoundhouseKickB": {
+   "source_file": "Roundhouse Kick (1).fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 38.7,
+    "max_rear_reach_cm": 52.2,
+    "max_foot_height_cm": 155.6,
+    "root_dx_cm": 0.1,
+    "pelvis_dx_cm": 0.2,
+    "min_hand_z_minus_neck": -58.5,
+    "pelvis_z_range": [
+     83.1,
+     102.9
+    ],
+    "frames": 75
+   }
+  },
+  "A_Mixamo_RoundhouseKick": {
+   "source_file": "Roundhouse Kick.fbx",
+   "imported": true,
+   "result": {
+    "facing_plus_y": true,
+    "max_lead_reach_cm": 51.7,
+    "max_rear_reach_cm": 33.0,
+    "max_foot_height_cm": 131.4,
+    "root_dx_cm": -0.2,
+    "pelvis_dx_cm": -0.1,
+    "min_hand_z_minus_neck": -53.3,
+    "pelvis_z_range": [
+     89.9,
+     106.4
+    ],
+    "frames": 64
+   }
+  }
+ },
+ "source_skeleton": "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton.SK_MixamoSource_Skeleton",
+ "source_bones_sample": [
+  "Hips",
+  "Spine",
+  "Spine1",
+  "Spine2",
+  "Neck",
+  "Head"
+ ],
+ "mixamo_chains": [
+  "Spine",
+  "Neck",
+  "Head",
+  "LeftLeg",
+  "LeftFoot",
+  "LeftClavicle",
+  "LeftArm",
+  "LeftThumb",
+  "LeftIndex",
+  "LeftMiddle",
+  "LeftRing",
+  "LeftPinky",
+  "RightLeg",
+  "RightFoot",
+  "RightClavicle",
+  "RightArm",
+  "RightThumb",
+  "RightIndex",
+  "RightMiddle",
+  "RightRing",
+  "RightPinky"
+ ],
+ "root_motion": "<RootMotionSource.GENERATE_FROM_TARGET_PELVIS: 1>",
+ "ops": [
+  "Pelvis Motion",
+  "FK Chains",
+  "Blend to Source",
+  "Run IK Rig",
+  "Root Motion",
+  "Remap Curves"
+ ],
+ "chain_map": {
+  "Spine": "Spine",
+  "Neck": "Neck",
+  "Head": "Head",
+  "LeftClavicle": "LeftClavicle",
+  "LeftArm": "LeftArm",
+  "LeftMiddleMetacarpal": "LeftMiddle",
+  "LeftMiddle": "LeftMiddle",
+  "LeftPinkyMetacarpal": "LeftPinky",
+  "LeftPinky": "LeftPinky",
+  "LeftRingMetacarpal": "LeftRing",
+  "LeftRing": "LeftRing",
+  "LeftThumb": "LeftThumb",
+  "LeftIndexMetacarpal": "LeftIndex",
+  "LeftIndex": "LeftIndex",
+  "RightClavicle": "RightClavicle",
+  "RightArm": "RightArm",
+  "RightMiddleMetacarpal": "RightMiddle",
+  "RightMiddle": "RightMiddle",
+  "RightPinkyMetacarpal": "RightPinky",
+  "RightPinky": "RightPinky",
+  "RightRingMetacarpal": "RightRing",
+  "RightRing": "RightRing",
+  "RightThumb": "RightThumb",
+  "RightIndexMetacarpal": "RightIndex",
+  "RightIndex": "RightIndex",
+  "RightLeg": "RightLeg",
+  "RightFoot": "RightFoot",
+  "LeftLeg": "LeftLeg",
+  "LeftFoot": "LeftFoot"
+ },
+ "validation": "<Struct 'IKRetargeterValidationReport' (0x000001E7183FBD10) {is_ready: True, source_skeletal_mesh: \"/Script/Engine.SkeletalMesh'/Game/Characters/_Shared/Mixamo/SK_MixamoSource.SK_MixamoSource'\", target_skeletal_mesh: \"/Script/Engine.SkeletalMesh'/Game/Characters/_Shared/SK_FighterRef_F.SK_FighterRef_F'\", ops_that_cannot_run: , errors: , warnings: }>",
+ "retargeted": {
+  "A_Mocap_CrossPunch": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_CrossPunch",
+  "A_Mocap_FightingIdle": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_FightingIdle",
+  "A_Mocap_LeadJab": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_LeadJab",
+  "A_Mocap_LongLeftSideStep": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_LongLeftSideStep",
+  "A_Mocap_LongRightSideStep": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_LongRightSideStep",
+  "A_Mocap_RoundhouseKickB": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_RoundhouseKickB",
+  "A_Mocap_RoundhouseKick": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_RoundhouseKick"
+ }
+}

@@ -1,0 +1,198 @@
+{
+ "warnings": [],
+ "imported": [
+  "/Game/Characters/_Shared/SK_FighterRef_F_Skeleton.SK_FighterRef_F_Skeleton",
+  "/Game/Characters/_Shared/SK_FighterRef_F.SK_FighterRef_F"
+ ],
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "bone_count": 92,
+ "unit_check": {
+  "bones_with_scale": [],
+  "calf_l_local_len_cm": 45.75,
+  "pass": true
+ },
+ "missing_vs_mannequin": [
+  "lowerarm_correctiveRoot_l",
+  "lowerarm_in_l",
+  "lowerarm_out_l",
+  "lowerarm_fwd_l",
+  "lowerarm_bck_l",
+  "wrist_inner_l",
+  "wrist_outer_l",
+  "weapon_l",
+  "upperarm_twistCor_01_l",
+  "upperarm_tricep_l",
+  "upperarm_bicep_l",
+  "upperarm_twistCor_02_l",
+  "upperarm_correctiveRoot_l",
+  "upperarm_bck_l",
+  "upperarm_fwd_l",
+  "upperarm_in_l",
+  "upperarm_out_l",
+  "clavicle_out_l",
+  "clavicle_scap_l",
+  "lowerarm_correctiveRoot_r",
+  "lowerarm_out_r",
+  "lowerarm_in_r",
+  "lowerarm_fwd_r",
+  "lowerarm_bck_r",
+  "wrist_inner_r",
+  "wrist_outer_r",
+  "weapon_r",
+  "upperarm_twistCor_01_r",
+  "upperarm_tricep_r",
+  "upperarm_bicep_r",
+  "upperarm_twistCor_02_r",
+  "upperarm_correctiveRoot_r",
+  "upperarm_bck_r",
+  "upperarm_in_r",
+  "upperarm_fwd_r",
+  "upperarm_out_r",
+  "clavicle_out_r",
+  "clavicle_scap_r",
+  "clavicle_pec_r",
+  "spine_04_latissimus_l",
+  "spine_04_latissimus_r",
+  "clavicle_pec_l",
+  "ankle_fwd_r",
+  "ankle_bck_r",
+  "calf_twistCor_02_r",
+  "calf_correctiveRoot_r",
+  "calf_kneeBack_r",
+  "calf_knee_r",
+  "thigh_twistCor_01_r",
+  "thigh_twistCor_02_r",
+  "thigh_correctiveRoot_r",
+  "thigh_fwd_r",
+  "thigh_bck_r",
+  "thigh_out_r",
+  "thigh_in_r",
+  "thigh_bck_lwr_r",
+  "thigh_fwd_lwr_r",
+  "ankle_bck_l",
+  "ankle_fwd_l",
+  "calf_twistCor_02_l",
+  "calf_correctiveRoot_l",
+  "calf_kneeBack_l",
+  "calf_knee_l",
+  "thigh_twistCor_01_l",
+  "thigh_twistCor_02_l",
+  "thigh_correctiveRoot_l",
+  "thigh_bck_l",
+  "thigh_fwd_l",
+  "thigh_out_l",
+  "thigh_bck_lwr_l",
+  "thigh_in_l",
+  "thigh_fwd_lwr_l"
+ ],
+ "extra_vs_mannequin": [
+  "FACIAL_jaw",
+  "FACIAL_eye_l",
+  "FACIAL_eye_r"
+ ],
+ "facing": "+Y",
+ "bounds_height_cm": 180.17,
+ "feet_z_min_cm": -0.03,
+ "sockets_added": [
+  "hit_fist_l",
+  "hit_fist_r",
+  "hit_foot_l",
+  "hit_foot_r",
+  "hit_knee_l",
+  "hit_knee_r",
+  "hit_elbow_l",
+  "hit_elbow_r",
+  "hit_head",
+  "grab_collar",
+  "grab_waist",
+  "grab_wrist_l",
+  "grab_wrist_r",
+  "grab_neck",
+  "fx_face",
+  "cam_focus_head"
+ ],
+ "sockets_missing": [],
+ "socket_world_cm": {
+  "hit_fist_l": [
+   49.1,
+   19.6,
+   99.6
+  ],
+  "hit_fist_r": [
+   -49.1,
+   19.6,
+   99.6
+  ],
+  "hit_foot_l": [
+   16.6,
+   13.3,
+   1.2
+  ],
+  "hit_foot_r": [
+   -16.6,
+   13.3,
+   1.2
+  ],
+  "hit_knee_l": [
+   13.1,
+   6.7,
+   49.8
+  ],
+  "hit_knee_r": [
+   -13.1,
+   6.7,
+   49.8
+  ],
+  "hit_elbow_l": [
+   32.4,
+   -5.8,
+   121.2
+  ],
+  "hit_elbow_r": [
+   -32.4,
+   -5.8,
+   121.2
+  ],
+  "hit_head": [
+   0.0,
+   0.1,
+   171.5
+  ],
+  "grab_collar": [
+   0.0,
+   8.1,
+   147.5
+  ],
+  "grab_waist": [
+   -0.0,
+   2.4,
+   106.7
+  ],
+  "grab_wrist_l": [
+   45.5,
+   14.4,
+   105.4
+  ],
+  "grab_wrist_r": [
+   -45.5,
+   14.4,
+   105.4
+  ],
+  "grab_neck": [
+   0.0,
+   -7.4,
+   151.2
+  ],
+  "fx_face": [
+   0.0,
+   12.0,
+   168.9
+  ],
+  "cam_focus_head": [
+   0.0,
+   9.0,
+   168.9
+  ]
+ },
+ "compatible_with_mannequin": true
+}

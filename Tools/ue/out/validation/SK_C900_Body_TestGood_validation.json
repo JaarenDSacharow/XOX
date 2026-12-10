@@ -1,0 +1,126 @@
+{
+ "asset": "/Game/Characters/C900/SK_C900_Body_TestGood",
+ "character_id": "C900",
+ "validated_at": "2026-12-10T12:03:59",
+ "engine": "5.9.0-61469031+++UE5+Release-5.9",
+ "status": "In Progress",
+ "automated_pass": true,
+ "manual_signoffs": {
+  "rom": null,
+  "closeup_fidelity": null,
+  "director_likeness": null
+ },
+ "signoff_file": "C:/DEV/XOX/Tools/ue/out/validation\\SK_C900_Body_TestGood_signoffs.json",
+ "checks": [
+  {
+   "id": "scale",
+   "check": "Height vs reference package; feet on Z=0",
+   "pass": true,
+   "measured": {
+    "height_cm": 180.17,
+    "feet_z_cm": -0.03
+   },
+   "limit": {
+    "height_cm": "180.17 \u00b11.0",
+    "feet_z_cm": "\u00b11"
+   }
+  },
+  {
+   "id": "lod0_triangles",
+   "check": "LOD0 triangle budget",
+   "pass": true,
+   "measured": 39276,
+   "limit": 60000
+  },
+  {
+   "id": "lod_count",
+   "check": "LOD chain length",
+   "pass": true,
+   "measured": 4,
+   "limit": ">= 4"
+  },
+  {
+   "id": "material_slots",
+   "check": "Material slots at LOD0 (and consistent order across LODs)",
+   "pass": true,
+   "measured": {
+    "count": 2,
+    "slots": [
+     "Quinn_01",
+     "Quinn_02"
+    ],
+    "consistent_order": true
+   },
+   "limit": "<= 6, same order on every LOD"
+  },
+  {
+   "id": "uv0_overlap",
+   "check": "UV channel 0 non-overlapping (per material)",
+   "pass": true,
+   "measured": {
+    "overlapping_pixels_by_material_index": {}
+   },
+   "limit": "0 px at 1024\u00b2 raster"
+  },
+  {
+   "id": "skin_influences",
+   "check": "Max bone influences per vertex",
+   "pass": true,
+   "measured": {
+    "max": 7,
+    "vertices_over": 0
+   },
+   "limit": "<= 8"
+  },
+  {
+   "id": "naming",
+   "check": "Asset name pattern SK_<C###>_<Part>_<Variant>",
+   "pass": true,
+   "measured": "SK_C900_Body_TestGood",
+   "limit": "^SK_C\\d{3}_[A-Za-z0-9]+_[A-Za-z0-9]+$"
+  },
+  {
+   "id": "arkit_curves",
+   "check": "52 ARKit morph targets present",
+   "pass": true,
+   "measured": {
+    "present": 52,
+    "missing": []
+   },
+   "limit": "52/52"
+  },
+  {
+   "id": "sockets",
+   "check": "Required combat sockets present",
+   "pass": true,
+   "measured": {
+    "present": 16,
+    "missing": []
+   },
+   "limit": "16/16"
+  },
+  {
+   "id": "texture_memory",
+   "check": "Resident texture memory (estimate) at High / Low",
+   "pass": true,
+   "measured": {
+    "high_mb": 0.0,
+    "low_mb": 0.0,
+    "textures": 0
+   },
+   "limit": {
+    "high_mb": 128.0,
+    "low_mb": 48.0
+   }
+  },
+  {
+   "id": "hair_cards",
+   "check": "Hair is cards (no groom assets with the character)",
+   "pass": true,
+   "measured": {
+    "groom_assets": []
+   },
+   "limit": "none"
+  }
+ ]
+}

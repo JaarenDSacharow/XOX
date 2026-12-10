@@ -1,0 +1,31 @@
+{
+ "fbx": "C:/DEV/XOX/Tools/fixtures/body_final_v3.fbx",
+ "meshes": {
+  "body_final_v3": {
+   "triangles": 87280,
+   "materials": [
+    "Quinn_01",
+    "Quinn_02",
+    "Extra_0",
+    "Extra_1",
+    "Extra_2",
+    "Extra_3",
+    "Extra_4"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 299,
+    "4": 80,
+    "5": 74,
+    "6": 66,
+    "2": 67,
+    "3": 70,
+    "1": 85
+   },
+   "uv0_overlap": true,
+   "max_influences": 14,
+   "vertices_over_influence_limit": 200,
+   "shape_keys": []
+  }
+ }
+}

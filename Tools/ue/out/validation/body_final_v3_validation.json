@@ -1,0 +1,170 @@
+{
+ "asset": "/Game/Characters/C901/body_final_v3",
+ "character_id": "C901",
+ "validated_at": "2026-12-10T12:04:12",
+ "engine": "5.9.0-61469031+++UE5+Release-5.9",
+ "status": "In Progress",
+ "automated_pass": false,
+ "manual_signoffs": {
+  "rom": null,
+  "closeup_fidelity": null,
+  "director_likeness": null
+ },
+ "signoff_file": "C:/DEV/XOX/Tools/ue/out/validation\\body_final_v3_signoffs.json",
+ "checks": [
+  {
+   "id": "scale",
+   "check": "Height vs reference package; feet on Z=0",
+   "pass": false,
+   "measured": {
+    "height_cm": 198.19,
+    "feet_z_cm": -0.03
+   },
+   "limit": {
+    "height_cm": "180.17 \u00b11.0",
+    "feet_z_cm": "\u00b11"
+   }
+  },
+  {
+   "id": "lod0_triangles",
+   "check": "LOD0 triangle budget",
+   "pass": false,
+   "measured": 87280,
+   "limit": 60000
+  },
+  {
+   "id": "lod_count",
+   "check": "LOD chain length",
+   "pass": false,
+   "measured": 1,
+   "limit": ">= 4"
+  },
+  {
+   "id": "material_slots",
+   "check": "Material slots at LOD0 (and consistent order across LODs)",
+   "pass": false,
+   "measured": {
+    "count": 7,
+    "slots": [
+     "Quinn_01",
+     "Quinn_02",
+     "Extra_0",
+     "Extra_1",
+     "Extra_2",
+     "Extra_3",
+     "Extra_4"
+    ],
+    "consistent_order": true
+   },
+   "limit": "<= 6, same order on every LOD"
+  },
+  {
+   "id": "uv0_overlap",
+   "check": "UV channel 0 non-overlapping (per material)",
+   "pass": false,
+   "measured": {
+    "overlapping_pixels_by_material_index": {
+     "0": 299,
+     "4": 80,
+     "5": 74,
+     "6": 66,
+     "2": 67,
+     "3": 70,
+     "1": 85
+    }
+   },
+   "limit": "0 px at 1024\u00b2 raster"
+  },
+  {
+   "id": "skin_influences",
+   "check": "Max bone influences per vertex",
+   "pass": false,
+   "measured": {
+    "max": 14,
+    "vertices_over": 200
+   },
+   "limit": "<= 8"
+  },
+  {
+   "id": "naming",
+   "check": "Asset name pattern SK_<C###>_<Part>_<Variant>",
+   "pass": false,
+   "measured": "body_final_v3",
+   "limit": "^SK_C\\d{3}_[A-Za-z0-9]+_[A-Za-z0-9]+$"
+  },
+  {
+   "id": "arkit_curves",
+   "check": "52 ARKit morph targets present",
+   "pass": false,
+   "measured": {
+    "present": 0,
+    "missing": [
+     "eyeBlinkLeft",
+     "eyeLookDownLeft",
+     "eyeLookInLeft",
+     "eyeLookOutLeft",
+     "eyeLookUpLeft",
+     "eyeSquintLeft",
+     "eyeWideLeft",
+     "eyeBlinkRight",
+     "eyeLookDownRight",
+     "eyeLookInRight",
+     "\u2026"
+    ]
+   },
+   "limit": "52/52"
+  },
+  {
+   "id": "sockets",
+   "check": "Required combat sockets present",
+   "pass": false,
+   "measured": {
+    "present": 0,
+    "missing": [
+     "hit_fist_l",
+     "hit_fist_r",
+     "hit_foot_l",
+     "hit_foot_r",
+     "hit_knee_l",
+     "hit_knee_r",
+     "hit_elbow_l",
+     "hit_elbow_r",
+     "hit_head",
+     "grab_collar",
+     "grab_waist",
+     "grab_wrist_l",
+     "grab_wrist_r",
+     "grab_neck",
+     "fx_face",
+     "cam_focus_head"
+    ]
+   },
+   "limit": "16/16"
+  },
+  {
+   "id": "texture_memory",
+   "check": "Resident texture memory (estimate) at High / Low",
+   "pass": false,
+   "measured": {
+    "high_mb": 341.3,
+    "low_mb": 21.3,
+    "textures": 1
+   },
+   "limit": {
+    "high_mb": 128.0,
+    "low_mb": 48.0
+   }
+  },
+  {
+   "id": "hair_cards",
+   "check": "Hair is cards (no groom assets with the character)",
+   "pass": false,
+   "measured": {
+    "groom_assets": [
+     "/Game/Characters/C901/GB_C901_Bad"
+    ]
+   },
+   "limit": "none"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "Guard": {
+  "frames": 61,
+  "check_frame": 30,
+  "check_s": 1.0,
+  "pass": true,
+  "root_end_cm": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "Jab": {
+  "frames": 19,
+  "check_frame": 6,
+  "check_s": 0.2,
+  "pass": true,
+  "root_end_cm": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "Cross": {
+  "frames": 19,
+  "check_frame": 6,
+  "check_s": 0.2,
+  "pass": true,
+  "root_end_cm": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "Roundhouse": {
+  "frames": 29,
+  "check_frame": 14,
+  "check_s": 0.4667,
+  "pass": true,
+  "root_end_cm": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "SidestepL": {
+  "frames": 15,
+  "check_frame": 14,
+  "check_s": 0.4667,
+  "pass": true,
+  "root_end_cm": [
+   40.0,
+   -0.0,
+   0.0
+  ]
+ },
+ "SidestepR": {
+  "frames": 15,
+  "check_frame": 14,
+  "check_s": 0.4667,
+  "pass": true,
+  "root_end_cm": [
+   -40.0,
+   0.0,
+   -0.0
+  ]
+ },
+ "ClinchEntry": {
+  "frames": 21,
+  "check_frame": 12,
+  "check_s": 0.4,
+  "pass": true,
+  "root_end_cm": [
+   0.0,
+   -30.0,
+   0.0
+  ]
+ }
+}

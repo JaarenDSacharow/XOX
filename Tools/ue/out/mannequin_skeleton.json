@@ -1,0 +1,1293 @@
+{
+ "skeleton": "/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin",
+ "bones": [
+  {
+   "name": "root",
+   "world": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "pelvis",
+   "world": [
+    -0.0,
+    2.281,
+    95.897
+   ]
+  },
+  {
+   "name": "spine_01",
+   "world": [
+    0.0,
+    2.048,
+    99.566
+   ]
+  },
+  {
+   "name": "spine_02",
+   "world": [
+    -0.0,
+    3.324,
+    106.241
+   ]
+  },
+  {
+   "name": "spine_03",
+   "world": [
+    -0.0,
+    4.251,
+    113.419
+   ]
+  },
+  {
+   "name": "spine_04",
+   "world": [
+    -0.0,
+    3.718,
+    121.926
+   ]
+  },
+  {
+   "name": "spine_05",
+   "world": [
+    0.0,
+    0.525,
+    141.102
+   ]
+  },
+  {
+   "name": "neck_01",
+   "world": [
+    -0.0,
+    -1.567,
+    152.804
+   ]
+  },
+  {
+   "name": "neck_02",
+   "world": [
+    -0.0,
+    -0.348,
+    157.767
+   ]
+  },
+  {
+   "name": "head",
+   "world": [
+    -0.0,
+    0.663,
+    162.575
+   ]
+  },
+  {
+   "name": "clavicle_l",
+   "world": [
+    1.428,
+    -1.74,
+    146.301
+   ]
+  },
+  {
+   "name": "upperarm_l",
+   "world": [
+    19.01,
+    -2.557,
+    143.583
+   ]
+  },
+  {
+   "name": "lowerarm_l",
+   "world": [
+    35.007,
+    -1.907,
+    120.892
+   ]
+  },
+  {
+   "name": "lowerarm_twist_02_l",
+   "world": [
+    39.261,
+    3.962,
+    115.417
+   ]
+  },
+  {
+   "name": "lowerarm_twist_01_l",
+   "world": [
+    43.515,
+    9.83,
+    109.942
+   ]
+  },
+  {
+   "name": "lowerarm_correctiveRoot_l",
+   "world": [
+    35.007,
+    -1.907,
+    120.892
+   ]
+  },
+  {
+   "name": "lowerarm_in_l",
+   "world": [
+    32.449,
+    -1.762,
+    117.67
+   ]
+  },
+  {
+   "name": "lowerarm_out_l",
+   "world": [
+    37.66,
+    -2.128,
+    121.886
+   ]
+  },
+  {
+   "name": "lowerarm_fwd_l",
+   "world": [
+    34.191,
+    2.0,
+    121.612
+   ]
+  },
+  {
+   "name": "lowerarm_bck_l",
+   "world": [
+    36.159,
+    -5.164,
+    117.144
+   ]
+  },
+  {
+   "name": "hand_l",
+   "world": [
+    47.769,
+    15.699,
+    104.467
+   ]
+  },
+  {
+   "name": "middle_metacarpal_l",
+   "world": [
+    49.689,
+    18.13,
+    102.917
+   ]
+  },
+  {
+   "name": "middle_01_l",
+   "world": [
+    52.646,
+    21.976,
+    99.222
+   ]
+  },
+  {
+   "name": "middle_02_l",
+   "world": [
+    52.967,
+    24.274,
+    94.603
+   ]
+  },
+  {
+   "name": "middle_03_l",
+   "world": [
+    52.388,
+    24.88,
+    92.275
+   ]
+  },
+  {
+   "name": "pinky_metacarpal_l",
+   "world": [
+    50.945,
+    16.074,
+    101.904
+   ]
+  },
+  {
+   "name": "pinky_01_l",
+   "world": [
+    53.54,
+    17.628,
+    97.969
+   ]
+  },
+  {
+   "name": "pinky_02_l",
+   "world": [
+    54.546,
+    18.761,
+    94.466
+   ]
+  },
+  {
+   "name": "pinky_03_l",
+   "world": [
+    54.357,
+    19.198,
+    92.482
+   ]
+  },
+  {
+   "name": "ring_metacarpal_l",
+   "world": [
+    50.331,
+    17.133,
+    102.405
+   ]
+  },
+  {
+   "name": "ring_01_l",
+   "world": [
+    53.689,
+    19.777,
+    98.716
+   ]
+  },
+  {
+   "name": "ring_02_l",
+   "world": [
+    54.466,
+    21.689,
+    94.187
+   ]
+  },
+  {
+   "name": "ring_03_l",
+   "world": [
+    54.151,
+    22.248,
+    92.015
+   ]
+  },
+  {
+   "name": "thumb_01_l",
+   "world": [
+    46.227,
+    18.496,
+    102.958
+   ]
+  },
+  {
+   "name": "thumb_02_l",
+   "world": [
+    45.19,
+    22.225,
+    100.912
+   ]
+  },
+  {
+   "name": "thumb_03_l",
+   "world": [
+    45.049,
+    24.226,
+    98.567
+   ]
+  },
+  {
+   "name": "index_metacarpal_l",
+   "world": [
+    48.139,
+    19.7,
+    103.231
+   ]
+  },
+  {
+   "name": "index_01_l",
+   "world": [
+    50.532,
+    23.732,
+    99.678
+   ]
+  },
+  {
+   "name": "index_02_l",
+   "world": [
+    50.992,
+    25.939,
+    96.278
+   ]
+  },
+  {
+   "name": "index_03_l",
+   "world": [
+    50.806,
+    26.93,
+    93.887
+   ]
+  },
+  {
+   "name": "wrist_inner_l",
+   "world": [
+    46.399,
+    14.804,
+    103.71
+   ]
+  },
+  {
+   "name": "wrist_outer_l",
+   "world": [
+    49.147,
+    16.381,
+    106.098
+   ]
+  },
+  {
+   "name": "weapon_l",
+   "world": [
+    47.769,
+    15.699,
+    102.634
+   ]
+  },
+  {
+   "name": "upperarm_twist_01_l",
+   "world": [
+    24.342,
+    -2.34,
+    136.02
+   ]
+  },
+  {
+   "name": "upperarm_twistCor_01_l",
+   "world": [
+    24.342,
+    -2.34,
+    136.02
+   ]
+  },
+  {
+   "name": "upperarm_twist_02_l",
+   "world": [
+    29.675,
+    -2.124,
+    128.456
+   ]
+  },
+  {
+   "name": "upperarm_tricep_l",
+   "world": [
+    29.719,
+    -6.969,
+    127.566
+   ]
+  },
+  {
+   "name": "upperarm_bicep_l",
+   "world": [
+    28.747,
+    2.424,
+    127.101
+   ]
+  },
+  {
+   "name": "upperarm_twistCor_02_l",
+   "world": [
+    29.675,
+    -2.124,
+    128.456
+   ]
+  },
+  {
+   "name": "upperarm_correctiveRoot_l",
+   "world": [
+    19.01,
+    -2.557,
+    143.583
+   ]
+  },
+  {
+   "name": "upperarm_bck_l",
+   "world": [
+    19.921,
+    -10.175,
+    142.212
+   ]
+  },
+  {
+   "name": "upperarm_fwd_l",
+   "world": [
+    20.294,
+    6.072,
+    140.752
+   ]
+  },
+  {
+   "name": "upperarm_in_l",
+   "world": [
+    18.831,
+    -1.595,
+    135.64
+   ]
+  },
+  {
+   "name": "upperarm_out_l",
+   "world": [
+    23.876,
+    -2.931,
+    146.733
+   ]
+  },
+  {
+   "name": "clavicle_out_l",
+   "world": [
+    14.069,
+    -1.86,
+    150.705
+   ]
+  },
+  {
+   "name": "clavicle_scap_l",
+   "world": [
+    10.634,
+    -9.761,
+    142.835
+   ]
+  },
+  {
+   "name": "clavicle_r",
+   "world": [
+    -1.428,
+    -1.74,
+    146.301
+   ]
+  },
+  {
+   "name": "upperarm_r",
+   "world": [
+    -19.01,
+    -2.557,
+    143.583
+   ]
+  },
+  {
+   "name": "lowerarm_r",
+   "world": [
+    -35.007,
+    -1.907,
+    120.892
+   ]
+  },
+  {
+   "name": "lowerarm_twist_02_r",
+   "world": [
+    -39.261,
+    3.962,
+    115.417
+   ]
+  },
+  {
+   "name": "lowerarm_twist_01_r",
+   "world": [
+    -43.514,
+    9.83,
+    109.942
+   ]
+  },
+  {
+   "name": "lowerarm_correctiveRoot_r",
+   "world": [
+    -35.007,
+    -1.907,
+    120.892
+   ]
+  },
+  {
+   "name": "lowerarm_out_r",
+   "world": [
+    -37.897,
+    -2.093,
+    121.914
+   ]
+  },
+  {
+   "name": "lowerarm_in_r",
+   "world": [
+    -32.683,
+    -1.756,
+    117.634
+   ]
+  },
+  {
+   "name": "lowerarm_fwd_r",
+   "world": [
+    -34.445,
+    2.01,
+    121.632
+   ]
+  },
+  {
+   "name": "lowerarm_bck_r",
+   "world": [
+    -36.384,
+    -5.167,
+    117.143
+   ]
+  },
+  {
+   "name": "hand_r",
+   "world": [
+    -47.768,
+    15.699,
+    104.466
+   ]
+  },
+  {
+   "name": "middle_metacarpal_r",
+   "world": [
+    -49.689,
+    18.13,
+    102.917
+   ]
+  },
+  {
+   "name": "middle_01_r",
+   "world": [
+    -52.646,
+    21.976,
+    99.222
+   ]
+  },
+  {
+   "name": "middle_02_r",
+   "world": [
+    -52.967,
+    24.274,
+    94.603
+   ]
+  },
+  {
+   "name": "middle_03_r",
+   "world": [
+    -52.388,
+    24.88,
+    92.275
+   ]
+  },
+  {
+   "name": "pinky_metacarpal_r",
+   "world": [
+    -50.945,
+    16.074,
+    101.904
+   ]
+  },
+  {
+   "name": "pinky_01_r",
+   "world": [
+    -53.54,
+    17.628,
+    97.968
+   ]
+  },
+  {
+   "name": "pinky_02_r",
+   "world": [
+    -54.546,
+    18.761,
+    94.466
+   ]
+  },
+  {
+   "name": "pinky_03_r",
+   "world": [
+    -54.357,
+    19.198,
+    92.482
+   ]
+  },
+  {
+   "name": "ring_metacarpal_r",
+   "world": [
+    -50.331,
+    17.133,
+    102.405
+   ]
+  },
+  {
+   "name": "ring_01_r",
+   "world": [
+    -53.689,
+    19.777,
+    98.716
+   ]
+  },
+  {
+   "name": "ring_02_r",
+   "world": [
+    -54.466,
+    21.689,
+    94.187
+   ]
+  },
+  {
+   "name": "ring_03_r",
+   "world": [
+    -54.151,
+    22.248,
+    92.015
+   ]
+  },
+  {
+   "name": "thumb_01_r",
+   "world": [
+    -46.227,
+    18.496,
+    102.958
+   ]
+  },
+  {
+   "name": "thumb_02_r",
+   "world": [
+    -45.19,
+    22.225,
+    100.912
+   ]
+  },
+  {
+   "name": "thumb_03_r",
+   "world": [
+    -45.049,
+    24.226,
+    98.567
+   ]
+  },
+  {
+   "name": "index_metacarpal_r",
+   "world": [
+    -48.139,
+    19.7,
+    103.231
+   ]
+  },
+  {
+   "name": "index_01_r",
+   "world": [
+    -50.532,
+    23.732,
+    99.678
+   ]
+  },
+  {
+   "name": "index_02_r",
+   "world": [
+    -50.992,
+    25.939,
+    96.278
+   ]
+  },
+  {
+   "name": "index_03_r",
+   "world": [
+    -50.806,
+    26.93,
+    93.887
+   ]
+  },
+  {
+   "name": "wrist_inner_r",
+   "world": [
+    -46.399,
+    14.804,
+    103.71
+   ]
+  },
+  {
+   "name": "wrist_outer_r",
+   "world": [
+    -49.147,
+    16.381,
+    106.098
+   ]
+  },
+  {
+   "name": "weapon_r",
+   "world": [
+    -47.768,
+    15.699,
+    102.634
+   ]
+  },
+  {
+   "name": "upperarm_twist_01_r",
+   "world": [
+    -24.342,
+    -2.341,
+    136.019
+   ]
+  },
+  {
+   "name": "upperarm_twistCor_01_r",
+   "world": [
+    -24.342,
+    -2.341,
+    136.019
+   ]
+  },
+  {
+   "name": "upperarm_twist_02_r",
+   "world": [
+    -29.675,
+    -2.124,
+    128.456
+   ]
+  },
+  {
+   "name": "upperarm_tricep_r",
+   "world": [
+    -29.949,
+    -6.968,
+    127.583
+   ]
+  },
+  {
+   "name": "upperarm_bicep_r",
+   "world": [
+    -28.978,
+    2.425,
+    127.118
+   ]
+  },
+  {
+   "name": "upperarm_twistCor_02_r",
+   "world": [
+    -29.675,
+    -2.124,
+    128.456
+   ]
+  },
+  {
+   "name": "upperarm_correctiveRoot_r",
+   "world": [
+    -19.01,
+    -2.557,
+    143.583
+   ]
+  },
+  {
+   "name": "upperarm_bck_r",
+   "world": [
+    -20.153,
+    -10.176,
+    142.213
+   ]
+  },
+  {
+   "name": "upperarm_in_r",
+   "world": [
+    -19.079,
+    -1.602,
+    135.642
+   ]
+  },
+  {
+   "name": "upperarm_fwd_r",
+   "world": [
+    -20.525,
+    6.072,
+    140.752
+   ]
+  },
+  {
+   "name": "upperarm_out_r",
+   "world": [
+    -24.107,
+    -2.931,
+    146.733
+   ]
+  },
+  {
+   "name": "clavicle_out_r",
+   "world": [
+    -14.3,
+    -1.872,
+    150.705
+   ]
+  },
+  {
+   "name": "clavicle_scap_r",
+   "world": [
+    -10.866,
+    -9.762,
+    142.835
+   ]
+  },
+  {
+   "name": "clavicle_pec_r",
+   "world": [
+    -9.636,
+    9.943,
+    133.401
+   ]
+  },
+  {
+   "name": "spine_04_latissimus_l",
+   "world": [
+    15.443,
+    -2.276,
+    130.482
+   ]
+  },
+  {
+   "name": "spine_04_latissimus_r",
+   "world": [
+    -15.455,
+    -2.276,
+    130.476
+   ]
+  },
+  {
+   "name": "clavicle_pec_l",
+   "world": [
+    9.31,
+    9.716,
+    133.356
+   ]
+  },
+  {
+   "name": "thigh_r",
+   "world": [
+    -9.969,
+    2.55,
+    93.543
+   ]
+  },
+  {
+   "name": "calf_r",
+   "world": [
+    -12.332,
+    2.605,
+    50.267
+   ]
+  },
+  {
+   "name": "foot_r",
+   "world": [
+    -14.088,
+    -0.985,
+    8.238
+   ]
+  },
+  {
+   "name": "ball_r",
+   "world": [
+    -15.778,
+    13.938,
+    0.751
+   ]
+  },
+  {
+   "name": "ankle_fwd_r",
+   "world": [
+    -14.462,
+    4.18,
+    10.244
+   ]
+  },
+  {
+   "name": "ankle_bck_r",
+   "world": [
+    -14.411,
+    -5.101,
+    8.892
+   ]
+  },
+  {
+   "name": "calf_twist_02_r",
+   "world": [
+    -12.955,
+    1.403,
+    36.259
+   ]
+  },
+  {
+   "name": "calf_twistCor_02_r",
+   "world": [
+    -12.955,
+    1.403,
+    36.259
+   ]
+  },
+  {
+   "name": "calf_twist_01_r",
+   "world": [
+    -13.577,
+    0.201,
+    22.252
+   ]
+  },
+  {
+   "name": "calf_correctiveRoot_r",
+   "world": [
+    -12.332,
+    2.605,
+    50.267
+   ]
+  },
+  {
+   "name": "calf_kneeBack_r",
+   "world": [
+    -11.051,
+    -3.026,
+    50.537
+   ]
+  },
+  {
+   "name": "calf_knee_r",
+   "world": [
+    -13.127,
+    7.759,
+    49.669
+   ]
+  },
+  {
+   "name": "thigh_twist_01_r",
+   "world": [
+    -10.757,
+    2.568,
+    79.118
+   ]
+  },
+  {
+   "name": "thigh_twistCor_01_r",
+   "world": [
+    -10.757,
+    2.568,
+    79.118
+   ]
+  },
+  {
+   "name": "thigh_twist_02_r",
+   "world": [
+    -11.545,
+    2.587,
+    64.692
+   ]
+  },
+  {
+   "name": "thigh_twistCor_02_r",
+   "world": [
+    -11.545,
+    2.587,
+    64.692
+   ]
+  },
+  {
+   "name": "thigh_correctiveRoot_r",
+   "world": [
+    -9.969,
+    2.55,
+    93.543
+   ]
+  },
+  {
+   "name": "thigh_fwd_r",
+   "world": [
+    -9.981,
+    9.357,
+    97.8
+   ]
+  },
+  {
+   "name": "thigh_bck_r",
+   "world": [
+    -6.725,
+    -7.188,
+    98.399
+   ]
+  },
+  {
+   "name": "thigh_out_r",
+   "world": [
+    -14.612,
+    1.201,
+    99.62
+   ]
+  },
+  {
+   "name": "thigh_in_r",
+   "world": [
+    -2.204,
+    4.576,
+    82.177
+   ]
+  },
+  {
+   "name": "thigh_bck_lwr_r",
+   "world": [
+    -7.221,
+    -7.758,
+    88.096
+   ]
+  },
+  {
+   "name": "thigh_fwd_lwr_r",
+   "world": [
+    -10.317,
+    9.483,
+    92.542
+   ]
+  },
+  {
+   "name": "thigh_l",
+   "world": [
+    9.969,
+    2.541,
+    93.543
+   ]
+  },
+  {
+   "name": "calf_l",
+   "world": [
+    12.332,
+    2.596,
+    50.266
+   ]
+  },
+  {
+   "name": "foot_l",
+   "world": [
+    14.088,
+    -0.994,
+    8.238
+   ]
+  },
+  {
+   "name": "ball_l",
+   "world": [
+    15.778,
+    13.929,
+    0.751
+   ]
+  },
+  {
+   "name": "ankle_bck_l",
+   "world": [
+    14.068,
+    -4.452,
+    8.959
+   ]
+  },
+  {
+   "name": "ankle_fwd_l",
+   "world": [
+    15.038,
+    3.564,
+    9.872
+   ]
+  },
+  {
+   "name": "calf_twist_02_l",
+   "world": [
+    12.917,
+    1.399,
+    36.257
+   ]
+  },
+  {
+   "name": "calf_twistCor_02_l",
+   "world": [
+    12.917,
+    1.399,
+    36.257
+   ]
+  },
+  {
+   "name": "calf_twist_01_l",
+   "world": [
+    13.577,
+    0.191,
+    22.251
+   ]
+  },
+  {
+   "name": "calf_correctiveRoot_l",
+   "world": [
+    12.332,
+    2.596,
+    50.266
+   ]
+  },
+  {
+   "name": "calf_kneeBack_l",
+   "world": [
+    11.075,
+    -3.034,
+    50.534
+   ]
+  },
+  {
+   "name": "calf_knee_l",
+   "world": [
+    13.131,
+    7.753,
+    49.665
+   ]
+  },
+  {
+   "name": "thigh_twist_01_l",
+   "world": [
+    10.757,
+    2.559,
+    79.117
+   ]
+  },
+  {
+   "name": "thigh_twistCor_01_l",
+   "world": [
+    10.757,
+    2.559,
+    79.117
+   ]
+  },
+  {
+   "name": "thigh_twist_02_l",
+   "world": [
+    11.545,
+    2.577,
+    64.692
+   ]
+  },
+  {
+   "name": "thigh_twistCor_02_l",
+   "world": [
+    11.545,
+    2.577,
+    64.692
+   ]
+  },
+  {
+   "name": "thigh_correctiveRoot_l",
+   "world": [
+    9.969,
+    2.541,
+    93.543
+   ]
+  },
+  {
+   "name": "thigh_bck_l",
+   "world": [
+    6.752,
+    -7.195,
+    98.398
+   ]
+  },
+  {
+   "name": "thigh_fwd_l",
+   "world": [
+    9.989,
+    9.345,
+    97.788
+   ]
+  },
+  {
+   "name": "thigh_out_l",
+   "world": [
+    14.627,
+    1.204,
+    99.618
+   ]
+  },
+  {
+   "name": "thigh_bck_lwr_l",
+   "world": [
+    7.511,
+    -7.651,
+    88.089
+   ]
+  },
+  {
+   "name": "thigh_in_l",
+   "world": [
+    2.232,
+    4.624,
+    82.238
+   ]
+  },
+  {
+   "name": "thigh_fwd_lwr_l",
+   "world": [
+    10.469,
+    9.945,
+    92.457
+   ]
+  },
+  {
+   "name": "ik_hand_root",
+   "world": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "ik_hand_gun",
+   "world": [
+    -47.768,
+    15.699,
+    104.466
+   ]
+  },
+  {
+   "name": "ik_hand_r",
+   "world": [
+    -47.768,
+    15.699,
+    104.466
+   ]
+  },
+  {
+   "name": "ik_hand_l",
+   "world": [
+    47.769,
+    15.699,
+    104.467
+   ]
+  },
+  {
+   "name": "ik_foot_root",
+   "world": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "ik_foot_l",
+   "world": [
+    14.088,
+    -0.994,
+    8.238
+   ]
+  },
+  {
+   "name": "ik_foot_r",
+   "world": [
+    -14.088,
+    -0.985,
+    8.238
+   ]
+  },
+  {
+   "name": "interaction",
+   "world": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "center_of_mass",
+   "world": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

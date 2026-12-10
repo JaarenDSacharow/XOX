@@ -1,0 +1,23 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/TestClips/A_Test_SidestepR.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Test/A_Test_SidestepR.A_Test_SidestepR"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Test/A_Test_SidestepR.A_Test_SidestepR",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 0.467,
+ "frames": 14,
+ "checks": [
+  {
+   "name": "root_motion",
+   "t": 0.45,
+   "pass": true
+  },
+  {
+   "name": "feet_planted_end",
+   "t": 0.45,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

@@ -1,0 +1,53 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/ROM/A_Fighter_ROM.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Test/A_Fighter_ROM.A_Fighter_ROM"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Test/A_Fighter_ROM.A_Fighter_ROM",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 11.333,
+ "frames": 340,
+ "checks": [
+  {
+   "name": "bind_feet_down",
+   "t": 0.0,
+   "pass": true
+  },
+  {
+   "name": "guard_hands_up",
+   "t": 0.6667,
+   "pass": true
+  },
+  {
+   "name": "arms_up",
+   "t": 2.0,
+   "pass": true
+  },
+  {
+   "name": "arms_forward",
+   "t": 2.6667,
+   "pass": true
+  },
+  {
+   "name": "squat",
+   "t": 4.0,
+   "pass": true
+  },
+  {
+   "name": "high_kick",
+   "t": 5.3333,
+   "pass": true
+  },
+  {
+   "name": "twist",
+   "t": 6.6667,
+   "pass": true
+  },
+  {
+   "name": "end_bind",
+   "t": 11.3333,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

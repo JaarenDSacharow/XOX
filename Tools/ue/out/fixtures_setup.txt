@@ -1,0 +1,4 @@
+good lods=4 regen=True morphs=52
+material not compiled (commandlet, no RHI)
+groom binding created: True
+bad lods=1 slots=7 skel=/Game/Characters/C901/body_final_v3_Skeleton.body_final_v3_Skeleton

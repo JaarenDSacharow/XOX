@@ -1,0 +1,9 @@
+{
+ "M_XOX_Cel_compiled": true,
+ "M_XOX_Outline_compiled": true,
+ "ref_mesh_slots": [
+  "/All/Game/Characters/_Shared/Materials/MI_XOX_Cel_RefSkin.MI_XOX_Cel_RefSkin",
+  "/All/Game/Characters/_Shared/Materials/MI_XOX_Cel_RefSkin.MI_XOX_Cel_RefSkin"
+ ],
+ "ref_mesh_overlay": "<Object '/Game/Characters/_Shared/Materials/MI_XOX_Outline_Default.MI_XOX_Outline_Default' (0x000002663CA32000) Class 'MaterialInstanceConstant'>"
+}

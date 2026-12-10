@@ -1,0 +1,50 @@
+{
+ "160_vs_205": {
+  "attacker_cm": 160,
+  "defender_cm": 205,
+  "warp_cm": 42.3,
+  "warp_clamped_by_body_contact": true,
+  "arm_reach_cm": 51.1,
+  "collar_tie_hand_error_cm": {
+   "l": 2.48,
+   "r": 2.48
+  },
+  "pass": true
+ },
+ "205_vs_160": {
+  "attacker_cm": 205,
+  "defender_cm": 160,
+  "warp_cm": 21.5,
+  "warp_clamped_by_body_contact": false,
+  "arm_reach_cm": 65.4,
+  "collar_tie_hand_error_cm": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "160_vs_160": {
+  "attacker_cm": 160,
+  "defender_cm": 160,
+  "warp_cm": 27.6,
+  "warp_clamped_by_body_contact": false,
+  "arm_reach_cm": 51.1,
+  "collar_tie_hand_error_cm": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ },
+ "205_vs_205": {
+  "attacker_cm": 205,
+  "defender_cm": 205,
+  "warp_cm": 15.7,
+  "warp_clamped_by_body_contact": false,
+  "arm_reach_cm": 65.4,
+  "collar_tie_hand_error_cm": {
+   "l": 0.0,
+   "r": 0.0
+  },
+  "pass": true
+ }
+}

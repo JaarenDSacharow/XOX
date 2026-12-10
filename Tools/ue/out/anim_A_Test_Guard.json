@@ -1,0 +1,18 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/TestClips/A_Test_Guard.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Test/A_Test_Guard.A_Test_Guard"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Test/A_Test_Guard.A_Test_Guard",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 2.0,
+ "frames": 60,
+ "checks": [
+  {
+   "name": "hands_up",
+   "t": 0.0,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

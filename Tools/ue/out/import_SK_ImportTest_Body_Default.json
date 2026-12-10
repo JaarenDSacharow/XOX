@@ -1,0 +1,18 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/FighterSkeleton/SK_FighterRef_F.fbx",
+ "asset": "/Game/Characters/_ImportTest/SK_ImportTest_Body_Default",
+ "imported": [
+  "/Game/Characters/_ImportTest/SK_ImportTest_Body_Default.SK_ImportTest_Body_Default"
+ ],
+ "skeletons_before": [
+  "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+  "/Game/Characters/_Shared/SKEL_Fighter"
+ ],
+ "skeletons_after": [
+  "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+  "/Game/Characters/_Shared/SKEL_Fighter"
+ ],
+ "new_skeletons": [],
+ "mesh_skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "pass": true
+}
