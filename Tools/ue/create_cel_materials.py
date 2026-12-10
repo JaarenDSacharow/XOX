@@ -107,6 +107,9 @@ inputs = {
     "BruiseCol": vec("BruiseColor", unreal.LinearColor(0.42, 0.25, 0.40, 1), 780),
     "CutCol": vec("CutColor", unreal.LinearColor(0.55, 0.05, 0.06, 1), 840),
     "RedCol": vec("RednessColor", unreal.LinearColor(0.85, 0.35, 0.32, 1), 900),
+    "InkCrush": scalar("InkCrush", 0.0, 960),       # 0 = off; 1 = near-black texels (lashes, liner) crushed to black
+    "InkLow": scalar("InkLow", 0.006, 1020),        # linear luminance: below = full ink
+    "InkHigh": scalar("InkHigh", 0.045, 1080),      # linear luminance: above = untouched (sRGB ~0.24)
 }
 HLSL = r"""
 float3 n = normalize(N);
@@ -116,6 +119,11 @@ float4 baseS = Texture2DSample(BaseTex, BaseTexSampler, UV);
 float3 base  = baseS.rgb * BaseTint.rgb;
 float3 shade = Texture2DSample(ShadeTex, ShadeTexSampler, UV).rgb * ShadeTint.rgb;
 float4 ilm   = lerp(float4(0, 0.5, 0, 1), Texture2DSample(ILMTex, ILMTexSampler, UV), UseILM);
+// ink crush: thin dark lines (lashes, liner) blur to grey at game resolution; pull near-black back to black
+float lb = dot(baseS.rgb * BaseTint.rgb, float3(0.2126, 0.7152, 0.0722));
+float inkf = lerp(1.0, saturate((lb - InkLow) / max(InkHigh - InkLow, 1e-4)), InkCrush);
+base *= inkf;
+shade *= inkf;
 // damage masks (R bruise, G cut, B redness), flat cel tints
 float3 dm = Texture2DSample(DmgTex, DmgTexSampler, UV).rgb;
 base  = lerp(base,  RedCol.rgb,    saturate(dm.b * Red));

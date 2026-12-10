@@ -62,3 +62,11 @@ Evaluated with `Tools/blender/evaluate_model.py` and `Tools/blockout_silhouette_
   - (3) The Meshy head texture's hair is darker than the sheet.
 - **Fix:** `Tools/hair_color.py correct` on the head texture (hair-only mask: gains 1.42/1.41/1.43, saturation 0.60; originals kept as `work/*_orig.png`), plus head material `ShadeTint` 0.86/0.80/0.82 (`Tools/ue/tune_likeness_head.py`).
 - **Result:** rendered hair H 17.1° / S 0.46 / V 0.46 vs sheet H 18.5° / S 0.45 / V 0.44 (mid `#764F3D` vs `#6F4B3C`). Screenshot: `work/C001_ue_cel_hair_tuned.png`.
+
+## Eye definition (2026-12-10)
+- **Causes (in order of impact):**
+  - (1) **texture streaming**: the face shots sampled blurry low mips, so the irises smeared. Fixed with `never_stream` on the head textures (`tune_likeness_head.py`).
+  - (2) the hair recolour also lightened lashes/liner/brows. Fixed: eye zone detected in the atlas (white texels next to near-black), excluded from the recolour with a feathered edge, lash texels inked (`hair_color.py`).
+  - (3) decimation could collapse eye UVs. Eye faces are now protected (`XOX_PROTECT_MASK` in `prep_ue_preview.py`).
+- **Added:** `InkCrush` in `M_XOX_Cel` (on for the head instances), plus a 4096 px head texture on the likeness references.
+- **Result:** lash luminance (darkest 3%) 0.011 vs sheet 0.020; eye contrast 0.90 vs 0.81. Screenshot: `work/C001_ue_eyes_defined.png`.

@@ -1,0 +1,18 @@
+{
+ "source": "C001_Street_meshy_v2.glb",
+ "native_height_units": 16500.0,
+ "scale_applied": 0.01,
+ "blockout_height_cm": 165.0,
+ "arm_span_cm": 165.0,
+ "depth_cm": 32.3,
+ "triangles": 2739658,
+ "vertices": 1533851,
+ "materials": [
+  "Material_0",
+  "Material_0.001"
+ ],
+ "uv_layers": 1,
+ "original_facing": "-Y",
+ "non_manifold_edges": 323858,
+ "loose_parts": null
+}

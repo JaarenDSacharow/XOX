@@ -34,11 +34,34 @@ for o in objs:
     o.data.update()
     total += sum(len(p.vertices) - 2 for p in o.data.polygons)
 ratio = min(1.0, TRIS / total)
+# optional: protect texture regions (e.g. the eyes) from decimation. XOX_PROTECT_MASK = PNG in the head texture's
+# UV space; faces of the head part (highest mesh) whose UV centroid falls in the mask are kept at full density.
+PROTECT = os.environ.get("XOX_PROTECT_MASK")
+head = max(objs, key=lambda o: max(v.co.z for v in o.data.vertices))
+protected = 0
+if PROTECT:
+    mimg = bpy.data.images.load(PROTECT)
+    mw, mh = mimg.size
+    mpx = np.array(mimg.pixels[:], np.float32).reshape(mh, mw, mimg.channels)[..., 0]   # row 0 = bottom (UV v=0)
+    uvl = head.data.uv_layers.active.data
+    keep_verts = set()
+    for p in head.data.polygons:
+        u = np.mean([uvl[i].uv[0] for i in p.loop_indices])
+        v = np.mean([uvl[i].uv[1] for i in p.loop_indices])
+        if mpx[min(mh - 1, max(0, int(v * mh))), min(mw - 1, max(0, int(u * mw)))] > 0.5:
+            keep_verts.update(p.vertices)
+            protected += 1
+    vg = head.vertex_groups.new(name="XOX_protect")
+    vg.add(list(keep_verts), 1.0, "REPLACE")
 for o in objs:
     bpy.context.view_layer.objects.active = o
     d = o.modifiers.new("dec", "DECIMATE")
     d.ratio = ratio
+    if PROTECT and o is head:
+        d.vertex_group = "XOX_protect"
+        d.invert_vertex_group = True      # vertices in the group are not collapsed
     bpy.ops.object.modifier_apply(modifier="dec")
+print(f"[XOX] protected faces: {protected}")
 # units: 1 BU = 1 cm for the UE FBX profile
 bpy.context.scene.unit_settings.scale_length = 0.01
 bpy.ops.object.select_all(action="DESELECT")
