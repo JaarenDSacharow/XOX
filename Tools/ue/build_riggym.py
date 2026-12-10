@@ -87,6 +87,16 @@ sky = tag(eas.spawn_actor_from_class(unreal.SkyLight, V(0, 0, 300), R()), "SkyLi
 sky.light_component.set_editor_property("real_time_capture", True)
 sky.light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
 
+# ---------- post process: cel colours render as painted (design D10) ----------
+# The filmic tone curve crushes darks and over-saturates them (measured: chestnut hair -> S 0.94, V 0.15).
+ppv = tag(eas.spawn_actor_from_class(unreal.PostProcessVolume, V(0, 0, 0), R()), "PPV_CelColour")
+ppv.set_editor_property("unbound", True)
+pps = ppv.get_editor_property("settings")
+for prop, val in (("tone_curve_amount", 0.0), ("expand_gamut", 0.0)):
+    pps.set_editor_property(f"override_{prop}", True)
+    pps.set_editor_property(prop, val)
+ppv.set_editor_property("settings", pps)
+
 # ---------- fighters ----------
 mesh = eal.load_asset(REF_MESH)
 

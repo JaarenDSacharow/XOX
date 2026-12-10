@@ -17,7 +17,7 @@ actors = {a.get_actor_label(): a for a in eas.get_all_level_actors()}
 
 
 def capture(name, loc, rot, hfov_deg, w=1920, h=1080):
-    rt = unreal.RenderingLibrary.create_render_target2d(world, w, h, unreal.TextureRenderTargetFormat.RTF_RGBA8)
+    rt = unreal.RenderingLibrary.create_render_target2d(world, w, h, unreal.TextureRenderTargetFormat.RTF_RGBA8)  # exports LINEAR values: run Tools/encode_captures.py afterwards
     cap = eas.spawn_actor_from_class(unreal.SceneCapture2D, loc, rot)
     cc = cap.capture_component2d
     cc.set_editor_property("texture_target", rt)

@@ -54,3 +54,11 @@ Evaluated with `Tools/blender/evaluate_model.py` and `Tools/blockout_silhouette_
 - **Superseded / intermediate files** live in `work/` (git-ignored).
 
 **Storage policy (2026-12-10):** Meshy GLBs, finals included, and all generated images are **local-only** (`work/`, git-ignored), because GitHub's free LFS quota counts every uploaded version. The finals are at `work/C001_Fight_meshy_v3.glb` and `work/C001_Street_meshy_v2.glb` on the director's machine. They are reproducible from the Meshy task IDs above plus `fit_to_blockout.py` / `swap_head.py`. Back them up outside git (for example a cloud drive).
+
+## Hair colour tuning (2026-12-10)
+- **Root causes:**
+  - (1) UE's filmic tone curve darkened and over-saturated the hair. Fixed in RigGym with `PPV_CelColour` (tone curve 0, expand gamut 0).
+  - (2) My SceneCapture screenshots were saved as **linear** values, which made every earlier UE screenshot look darker and more saturated than the real viewport. Fixed: captures are now sRGB-encoded by `Tools/encode_captures.py`.
+  - (3) The Meshy head texture's hair is darker than the sheet.
+- **Fix:** `Tools/hair_color.py correct` on the head texture (hair-only mask: gains 1.42/1.41/1.43, saturation 0.60; originals kept as `work/*_orig.png`), plus head material `ShadeTint` 0.86/0.80/0.82 (`Tools/ue/tune_likeness_head.py`).
+- **Result:** rendered hair H 17.1° / S 0.46 / V 0.46 vs sheet H 18.5° / S 0.45 / V 0.44 (mid `#764F3D` vs `#6F4B3C`). Screenshot: `work/C001_ue_cel_hair_tuned.png`.

@@ -29,7 +29,7 @@ world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_wor
 def capture(cam, fname, w=1920, h=1080):
     c = cam.get_cine_camera_component()
     hfov = math.degrees(2 * math.atan(c.get_editor_property("filmback").sensor_width / (2 * c.get_editor_property("current_focal_length"))))
-    rt = unreal.RenderingLibrary.create_render_target2d(world, w, h, unreal.TextureRenderTargetFormat.RTF_RGBA8)
+    rt = unreal.RenderingLibrary.create_render_target2d(world, w, h, unreal.TextureRenderTargetFormat.RTF_RGBA8)  # exports LINEAR values: run Tools/encode_captures.py afterwards
     cap = eas.spawn_actor_from_class(unreal.SceneCapture2D, cam.get_actor_location(), cam.get_actor_rotation())
     cc = cap.capture_component2d
     cc.set_editor_property("texture_target", rt)
