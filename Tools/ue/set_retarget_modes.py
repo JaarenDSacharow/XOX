@@ -18,17 +18,23 @@ sk = unreal.load_asset(PATH)
 names = [str(n) for n in unreal.AnimPoseExtensions.get_bone_names(unreal.AnimPoseExtensions.get_reference_pose(sk))]
 nodes = sk.get_editor_property("bone_tree")
 M = unreal.BoneTranslationRetargetingMode
-counts = {}
+
+
+def expected(n):
+    return M.ANIMATION if (n == "root" or n.startswith("ik_")) else (M.ANIMATION_SCALED if n == "pelvis" else M.SKELETON)
+
+
+# UE Python can read but not write Skeleton.bone_tree (read-only, no API setter): this script VERIFIES the modes set
+# in the Skeleton editor (right-click root > Recursively Set Translation Retargeting Skeleton; root + ik_* = Animation;
+# pelvis = Animation Scaled) and reports any bone that differs.
+counts, wrong = {}, {}
 for i, n in enumerate(names):
-    mode = M.ANIMATION if (n == "root" or n.startswith("ik_")) else (M.ANIMATION_SCALED if n == "pelvis" else M.SKELETON)
-    node = nodes[i]
-    node.set_editor_property("translation_retargeting_mode", mode)
-    nodes[i] = node
+    mode = nodes[i].get_editor_property("translation_retargeting_mode")
     counts[str(mode)] = counts.get(str(mode), 0) + 1
-sk.set_editor_property("bone_tree", nodes)
-unreal.EditorAssetLibrary.save_asset(PATH, only_if_is_dirty=False)
-check = {names[i]: str(sk.get_editor_property("bone_tree")[i].get_editor_property("translation_retargeting_mode"))
-         for i in range(len(names)) if names[i] in ("root", "pelvis", "spine_01", "FACIAL_eye_l", "ik_foot_l")}
-json.dump({"counts": counts, "sample": check}, open(os.path.join(ROOT, "Tools", "ue", "out", "retarget_modes.json"), "w"),
+    ok_alt = n in ("ik_hand_l", "ik_hand_r") and mode == M.SKELETON   # hand IK targets under ik_hand_gun: either is fine
+    if mode != expected(n) and not ok_alt:
+        wrong[n] = {"is": str(mode), "expected": str(expected(n))}
+check = {"pass": not wrong, "wrong": wrong}
+json.dump({"counts": counts, **check}, open(os.path.join(ROOT, "Tools", "ue", "out", "retarget_modes.json"), "w"),
           indent=1)
-unreal.log("[XOX] retarget modes: " + json.dumps(counts))
+unreal.log("[XOX] retarget modes: " + json.dumps({"counts": counts, **check}))

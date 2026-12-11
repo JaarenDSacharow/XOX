@@ -1,0 +1,9 @@
+{
+ "counts": {
+  "<BoneTranslationRetargetingMode.ANIMATION: 0>": 6,
+  "<BoneTranslationRetargetingMode.ANIMATION_SCALED: 2>": 1,
+  "<BoneTranslationRetargetingMode.SKELETON: 1>": 85
+ },
+ "pass": true,
+ "wrong": {}
+}
