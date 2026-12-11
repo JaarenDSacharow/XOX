@@ -12,7 +12,12 @@ Report: Tools/ue/out/grapple_station.json (spec: each hand within 3 cm).
 import json
 import math
 import os
+import sys
+
 import unreal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from xox_clinch import body_facing_deg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 eal = unreal.EditorAssetLibrary
@@ -97,17 +102,20 @@ for i, (ah, dh) in enumerate(PAIRS):
     sa, sd = ah / REF_H, dh / REF_H
     base = unreal.Vector(-600 + i * 400, -900, 0)
     spacing = 110 * (sa + sd) / 2        # start apart; the warp closes the distance
-    att = spawn_fighter(f"Grapple_{ah}v{dh}_Attacker", base, 0, sa, A_CLIP, T_A)
-    dfd = spawn_fighter(f"Grapple_{ah}v{dh}_Defender", base + unreal.Vector(0, spacing, 0), 180, sd, D_CLIP, T_D)
+    # orientation warp: yaw each actor so the *body* faces the opponent (+Y / -Y) at the sampled time
+    a_yaw = 90.0 - body_facing_deg(A_CLIP, T_A, MESH)
+    d_yaw = -90.0 - body_facing_deg(D_CLIP, T_D, MESH)
+    att = spawn_fighter(f"Grapple_{ah}v{dh}_Attacker", base, a_yaw, sa, A_CLIP, T_A)
+    dfd = spawn_fighter(f"Grapple_{ah}v{dh}_Defender", base + unreal.Vector(0, spacing, 0), d_yaw, sd, D_CLIP, T_D)
     # defender grab_neck target (+-4 cm lateral, scaled)
     dpose = pose_world(D_CLIP, T_D, dfd.get_actor_transform())
     nb = dpose[neck_bone]
     neck_w = nb.transform_location(neck_rel)
-    d_right = dfd.get_actor_forward_vector()   # meshes face +Y (actor right); the defender's lateral axis is actor +X
+    d_right = unreal.Vector(1, 0, 0)          # bodies face +Y / -Y after the orientation warp: lateral axis is X
     targets = {"l": neck_w - d_right * (4 * sd), "r": neck_w + d_right * (4 * sd)}
     # warp: attacker forward so the targets sit at ~85% reach, not closer than chest contact
     apose = pose_world(A_CLIP, T_A, att.get_actor_transform())
-    fwd = att.get_actor_right_vector()         # Mannequin-convention meshes face the actor's +Y, not +X
+    fwd = unreal.Vector(0, 1, 0)               # attacker body faces +Y at T_A after the orientation warp
     sh = (apose["upperarm_l"].translation + apose["upperarm_r"].translation) * 0.5
     reach = ((apose["lowerarm_l"].translation - apose["upperarm_l"].translation).length()
              + (apose["hand_l"].translation - apose["lowerarm_l"].translation).length())
@@ -130,7 +138,7 @@ for i, (ah, dh) in enumerate(PAIRS):
     if tiptoe > 0:
         att.set_actor_location(att.get_actor_location() + unreal.Vector(0, 0, tiptoe), False, False)
         apose = pose_world(A_CLIP, T_A, att.get_actor_transform())
-    res = {"warp_cm": round(warp, 1), "warp_clamped_by_body_contact": clamped, "arm_reach_cm": round(reach, 1),
+    res = {"yaw_warp_deg": {"attacker": round(a_yaw, 1), "defender": round(d_yaw - 180, 1)}, "warp_cm": round(warp, 1), "warp_clamped_by_body_contact": clamped, "arm_reach_cm": round(reach, 1),
            "tiptoe_cm": round(tiptoe, 1)}
     tl = lambda v: [round(v.x, 1), round(v.y, 1), round(v.z, 1)]
     res["_dbg"] = {"att_loc": tl(att.get_actor_location()), "dfd_loc": tl(dfd.get_actor_location()), "fwd": tl(fwd),

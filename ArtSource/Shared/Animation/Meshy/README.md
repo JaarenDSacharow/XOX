@@ -14,3 +14,17 @@
 **Notes:**
 - v2 reaches forward at head height through 1–2 s (hands ~50 cm in front of the head) and returns to guard by ~3 s. The grapple station samples the hold at 1.8 s; its hand IK puts the hands on the defender's neck (≤ 1.29 cm in all four test pairings).
 - The defender's clip shuffles about 1 m sideways; the station ignores that travel.
+
+**Clinch attack hold loop** (`XOX_SPLIT="1.467,1.967,6"` on `retarget_world.py`):
+
+| Clip | Range in the v2 take | Use |
+|---|---|---|
+| `A_Fighter_ClinchAttack_Entry.fbx` | 0–1.467 s | plays once |
+| `A_Fighter_ClinchAttack_HoldLoop.fbx` | 1.467–1.967 s, last 6 frames crossfaded into the start, root pinned | loops for as long as the clinch lasts (`A_Mocap_ClinchAttack_HoldLoop` is flagged looping) |
+| `A_Fighter_ClinchAttack_Release.fbx` | 2.033–3.967 s (start frame = best match to the hold pose), first 8 frames eased out of the hold | plays once |
+| `A_Fighter_ClinchAttack_Held.fbx` | Entry + HoldLoop ×4 + Release (5.4 s) | previews / cinematics |
+
+- The window was picked by `Tools/ue/find_loop_window.py` (lowest seam cost while both hands are at head height).
+- `Tools/ue/check_clinch_loop.py` measures the joins (`Tools/ue/out/clinch_loop.json`): loop wrap 0.51 cm mean bone jump (a normal frame moves 0.93 cm), Entry→Hold 0.51 cm, Hold→Release 0.67 cm.
+- A montage isn't authored: UE 5.9 exposes neither montage sections nor segment timing to Python. Gameplay chains Entry → HoldLoop → Release in the AnimBP.
+- The Meshy actor pivots ~50° during the entry. `Tools/ue/xox_clinch.py` yaws each fighter so their bodies face each other at the hold; the grapple station and the `ClinchPair` preview both use it.

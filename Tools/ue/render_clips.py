@@ -10,7 +10,12 @@ a 3/4 camera framed on the motion's extent; other skeletal actors in the level a
 import json
 import math
 import os
+import sys
+
 import unreal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from xox_clinch import pair_placement  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "Tools", "ue", "out", "anim_previews")
@@ -27,7 +32,10 @@ JOBS = [(n, [(M + "A_Mocap_" + n, 0, 0)]) for n in
          "LongLeftSideStep", "LongRightSideStep", "ClinchAttack", "ClinchDefend")]
 JOBS.append(("Fighter_ROM", [(T + "A_Fighter_ROM", 0, 0)]))
 # both clinch clips together: defender placed opposite, facing the attacker (raw animation, no hand IK)
-JOBS.append(("ClinchPair", [(M + "A_Mocap_ClinchAttack", 0, 0), (M + "A_Mocap_ClinchDefend", 90, 180)]))
+# both clinch clips together, bodies turned to face each other at the hold (1.8 s) and placed 50 cm apart (pelvis to
+# pelvis) - the same facing alignment the grapple station applies; raw animation, no hand IK
+JOBS.append(("ClinchPair", [(M + "A_Mocap_ClinchAttack", 0, 0), (M + "A_Mocap_ClinchDefend", 90, 180)],
+             {"t_att": 1.8, "t_dfd": 1.8, "gap": 50}))
 if os.environ.get("XOX_CLIPS"):
     keep = os.environ["XOX_CLIPS"].split(",")
     JOBS = [j for j in JOBS if j[0] in keep]
@@ -67,13 +75,18 @@ state = {"job": -1, "frame": 0, "phase": 0, "actors": [], "cap": None, "rt": Non
 
 
 def start_job(i):
-    name, fighters = JOBS[i]
+    name, fighters = JOBS[i][0], JOBS[i][1]
+    align = JOBS[i][2] if len(JOBS[i]) > 2 else None
+    if align:
+        (al, ay), (dl, dy_) = pair_placement(eal.load_asset(fighters[0][0]), align["t_att"], eal.load_asset(fighters[1][0]),
+                                             align["t_dfd"], MESH, STAGE, align["gap"])
+        placed = [(al, ay), (dl, dy_)]
     acts, length = [], 0.0
     lo, hi = [1e9] * 3, [-1e9] * 3
-    for path, dy, yaw in fighters:
+    for fi, (path, dy, yaw) in enumerate(fighters):
         clip = eal.load_asset(path)
-        a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, STAGE + unreal.Vector(0, dy, 0),
-                                       unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+        loc, yw = placed[fi] if align else (STAGE + unreal.Vector(0, dy, 0), yaw)
+        a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, loc, unreal.Rotator(roll=0, pitch=0, yaw=yw))
         c = a.skeletal_mesh_component
         c.set_skinned_asset_and_update(MESH)
         L = clip.get_play_length()

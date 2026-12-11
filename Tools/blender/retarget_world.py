@@ -159,6 +159,71 @@ for i, fr in enumerate((0, (f1 - f0) // 3, 2 * (f1 - f0) // 3, f1 - f0)):
     bpy.ops.render.render(write_still=True)
 sc.frame_set(0)
 export_clip(tgt, OUT)
-json.dump({"pairs": len(pairs), "rest_aligned_bones": len(aligned), "height_ratio": round(k, 3), "frames": f1 - f0 + 1, "check": check},
+# ---- optional split into Entry / HoldLoop / Release (env XOX_SPLIT="hold_start_s,hold_end_s,xfade_frames") ----
+# HoldLoop: frames [a, b) with the last `k` frames crossfaded toward the frames just before `a`, plus a closing key equal
+# to frame a (seamless when looped); root pinned at frame a (holds in place). Entry: [0, a]. Release: from the frame
+# after the hold whose pose best matches frame a, root shifted to continue from the pinned hold position.
+split_info = None
+if os.environ.get("XOX_SPLIT"):
+    hs, he, k = os.environ["XOX_SPLIT"].split(",")
+    a, b, k = int(round(float(hs) * 30)), int(round(float(he) * 30)), int(k)
+    N = f1 - f0
+
+    def sample(fr):
+        sc.frame_set(fr)
+        return ({pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in tgt.pose.bones}, tgt.location.copy())
+
+    S = [sample(i) for i in range(N + 1)]
+
+    def pose_cost(p, q):
+        return sum(1.0 - abs(p[0][n_][1].dot(q[0][n_][1])) for n_ in p[0]) + 0.01 * sum(
+            (p[0][n_][0] - q[0][n_][0]).length for n_ in p[0])
+
+    def blend(p, q, w):
+        return ({n_: (p[0][n_][0].lerp(q[0][n_][0], w), p[0][n_][1].slerp(q[0][n_][1], w)) for n_ in p[0]},
+                p[1].lerp(q[1], w))
+
+    def write(frames, path, name):
+        act = bpy.data.actions.new(name)
+        tgt.animation_data.action = act
+        bpy.context.view_layer.objects.active = tgt
+        for j, (pose, loc) in enumerate(frames):
+            for pb in tgt.pose.bones:
+                pb.location, pb.rotation_quaternion = pose[pb.name]
+                pb.keyframe_insert("location", frame=j)
+                pb.keyframe_insert("rotation_quaternion", frame=j)
+            tgt.location = loc
+            tgt.keyframe_insert("location", frame=j)
+        sc.frame_start, sc.frame_end = 0, len(frames) - 1
+        export_clip(tgt, path)
+
+    base = os.path.splitext(OUT)[0]
+    hold = []
+    for t in range(a, b):
+        fr = S[t]
+        if t >= b - k:
+            fr = blend(fr, S[a - (b - t)], (t - (b - k) + 1) / k)
+        hold.append((fr[0], S[a][1].copy()))
+    hold.append((S[a][0], S[a][1].copy()))
+    r = min(range(b, min(N - 15, b + 45) + 1), key=lambda t: pose_cost(S[a], S[t]))
+    shift = S[a][1] - S[r][1]
+    release = [(S[t][0], S[t][1] + shift) for t in range(r, N + 1)]
+    kr = 8                                     # ease out of the hold pose over the first kr release frames
+    for j in range(min(kr, len(release))):
+        w = (j + 1) / (kr + 1)
+        bl = blend((S[a][0], release[j][1]), release[j], w)
+        release[j] = (bl[0], release[j][1])
+    loops = int(os.environ.get("XOX_SPLIT_LOOPS", 4))
+    held = list(S[:a]) + [(fr[0], fr[1].copy()) for _ in range(loops) for fr in hold[:-1]] + release
+    write(S[:a + 1], base + "_Entry.fbx", "A_Entry")
+    write(held, base + "_Held.fbx", "A_Held")
+    write(hold, base + "_HoldLoop.fbx", "A_HoldLoop")
+    write(release, base + "_Release.fbx", "A_Release")
+    split_info = {"entry_s": [0, round(a / 30, 3)], "hold_s": [round(a / 30, 3), round(b / 30, 3)], "xfade_frames": k,
+                  "release_s": [round(r / 30, 3), round(N / 30, 3)], "release_ease_frames": kr, "held_loops": loops,
+                  "held_s": round((len(held) - 1) / 30, 3),
+                  "hold_seam_cost_raw": round(pose_cost(S[a], S[b]), 3), "release_entry_cost": round(pose_cost(S[a], S[r]), 3)}
+    print("[XOX] split:", json.dumps(split_info))
+json.dump({"pairs": len(pairs), "split": split_info, "rest_aligned_bones": len(aligned), "height_ratio": round(k, 3), "frames": f1 - f0 + 1, "check": check},
           open(os.path.splitext(OUT)[0] + "_check.json", "w"), indent=1)
 print("[XOX] retarget:", json.dumps({"pairs": len(pairs), "k": round(k, 3), "end": check["end"]}))

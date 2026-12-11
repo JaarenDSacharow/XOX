@@ -1,0 +1,354 @@
+{
+ "anim": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_ClinchAttack",
+ "length_s": 3.967,
+ "gate": "m['hand_l_up'] >= 0 and m['hand_r_up'] >= 0",
+ "frames_passing_gate": 64,
+ "per_frame": [
+  {
+   "t": 0.0,
+   "hand_l_fwd": 17.2,
+   "hand_r_fwd": 32.5,
+   "hand_l_up": -18.2,
+   "hand_r_up": -20.6
+  },
+  {
+   "t": 0.1,
+   "hand_l_fwd": 16.6,
+   "hand_r_fwd": 31.8,
+   "hand_l_up": -17.1,
+   "hand_r_up": -21.1
+  },
+  {
+   "t": 0.2,
+   "hand_l_fwd": 16.5,
+   "hand_r_fwd": 31.1,
+   "hand_l_up": -15.8,
+   "hand_r_up": -20.5
+  },
+  {
+   "t": 0.3,
+   "hand_l_fwd": 16.5,
+   "hand_r_fwd": 30.8,
+   "hand_l_up": -14.5,
+   "hand_r_up": -19.9
+  },
+  {
+   "t": 0.4,
+   "hand_l_fwd": 15.3,
+   "hand_r_fwd": 30.3,
+   "hand_l_up": -12.9,
+   "hand_r_up": -19.3
+  },
+  {
+   "t": 0.5,
+   "hand_l_fwd": 14.2,
+   "hand_r_fwd": 31.5,
+   "hand_l_up": -9.7,
+   "hand_r_up": -16.6
+  },
+  {
+   "t": 0.6,
+   "hand_l_fwd": 18.5,
+   "hand_r_fwd": 37.9,
+   "hand_l_up": -2.7,
+   "hand_r_up": -10.0
+  },
+  {
+   "t": 0.7,
+   "hand_l_fwd": 28.3,
+   "hand_r_fwd": 41.9,
+   "hand_l_up": 8.0,
+   "hand_r_up": 2.3
+  },
+  {
+   "t": 0.8,
+   "hand_l_fwd": 25.7,
+   "hand_r_fwd": 39.9,
+   "hand_l_up": 10.8,
+   "hand_r_up": 13.1
+  },
+  {
+   "t": 0.9,
+   "hand_l_fwd": 19.1,
+   "hand_r_fwd": 40.9,
+   "hand_l_up": 11.6,
+   "hand_r_up": 12.5
+  },
+  {
+   "t": 1.0,
+   "hand_l_fwd": 17.6,
+   "hand_r_fwd": 39.3,
+   "hand_l_up": 9.5,
+   "hand_r_up": 9.7
+  },
+  {
+   "t": 1.1,
+   "hand_l_fwd": 16.0,
+   "hand_r_fwd": 38.8,
+   "hand_l_up": 7.5,
+   "hand_r_up": 7.6
+  },
+  {
+   "t": 1.2,
+   "hand_l_fwd": 14.8,
+   "hand_r_fwd": 39.6,
+   "hand_l_up": 3.5,
+   "hand_r_up": 4.8
+  },
+  {
+   "t": 1.3,
+   "hand_l_fwd": 14.2,
+   "hand_r_fwd": 40.0,
+   "hand_l_up": 1.5,
+   "hand_r_up": 4.6
+  },
+  {
+   "t": 1.4,
+   "hand_l_fwd": 14.2,
+   "hand_r_fwd": 41.0,
+   "hand_l_up": 1.2,
+   "hand_r_up": 4.4
+  },
+  {
+   "t": 1.5,
+   "hand_l_fwd": 14.2,
+   "hand_r_fwd": 41.4,
+   "hand_l_up": 3.0,
+   "hand_r_up": 5.6
+  },
+  {
+   "t": 1.6,
+   "hand_l_fwd": 13.9,
+   "hand_r_fwd": 41.0,
+   "hand_l_up": 4.9,
+   "hand_r_up": 7.6
+  },
+  {
+   "t": 1.7,
+   "hand_l_fwd": 14.1,
+   "hand_r_fwd": 41.1,
+   "hand_l_up": 5.3,
+   "hand_r_up": 8.0
+  },
+  {
+   "t": 1.8,
+   "hand_l_fwd": 14.4,
+   "hand_r_fwd": 42.2,
+   "hand_l_up": 5.0,
+   "hand_r_up": 7.1
+  },
+  {
+   "t": 1.9,
+   "hand_l_fwd": 13.4,
+   "hand_r_fwd": 42.7,
+   "hand_l_up": 5.0,
+   "hand_r_up": 5.5
+  },
+  {
+   "t": 2.0,
+   "hand_l_fwd": 11.3,
+   "hand_r_fwd": 42.3,
+   "hand_l_up": 5.0,
+   "hand_r_up": 3.3
+  },
+  {
+   "t": 2.1,
+   "hand_l_fwd": 9.6,
+   "hand_r_fwd": 41.3,
+   "hand_l_up": 4.7,
+   "hand_r_up": 0.8
+  },
+  {
+   "t": 2.2,
+   "hand_l_fwd": 9.4,
+   "hand_r_fwd": 40.6,
+   "hand_l_up": 5.8,
+   "hand_r_up": 0.4
+  },
+  {
+   "t": 2.3,
+   "hand_l_fwd": 11.9,
+   "hand_r_fwd": 40.6,
+   "hand_l_up": 8.2,
+   "hand_r_up": 1.4
+  },
+  {
+   "t": 2.4,
+   "hand_l_fwd": 14.4,
+   "hand_r_fwd": 41.4,
+   "hand_l_up": 9.6,
+   "hand_r_up": 1.4
+  },
+  {
+   "t": 2.5,
+   "hand_l_fwd": 15.6,
+   "hand_r_fwd": 42.0,
+   "hand_l_up": 10.5,
+   "hand_r_up": 1.6
+  },
+  {
+   "t": 2.6,
+   "hand_l_fwd": 16.7,
+   "hand_r_fwd": 41.8,
+   "hand_l_up": 11.1,
+   "hand_r_up": 2.5
+  },
+  {
+   "t": 2.7,
+   "hand_l_fwd": 17.7,
+   "hand_r_fwd": 42.3,
+   "hand_l_up": 11.2,
+   "hand_r_up": 2.8
+  },
+  {
+   "t": 2.8,
+   "hand_l_fwd": 20.4,
+   "hand_r_fwd": 44.2,
+   "hand_l_up": 9.1,
+   "hand_r_up": 0.5
+  },
+  {
+   "t": 2.9,
+   "hand_l_fwd": 25.5,
+   "hand_r_fwd": 46.4,
+   "hand_l_up": 4.3,
+   "hand_r_up": -3.7
+  },
+  {
+   "t": 3.0,
+   "hand_l_fwd": 24.3,
+   "hand_r_fwd": 44.9,
+   "hand_l_up": -0.5,
+   "hand_r_up": -11.3
+  },
+  {
+   "t": 3.1,
+   "hand_l_fwd": 20.0,
+   "hand_r_fwd": 39.6,
+   "hand_l_up": -4.9,
+   "hand_r_up": -15.3
+  },
+  {
+   "t": 3.2,
+   "hand_l_fwd": 19.0,
+   "hand_r_fwd": 38.4,
+   "hand_l_up": -4.9,
+   "hand_r_up": -12.8
+  },
+  {
+   "t": 3.3,
+   "hand_l_fwd": 18.4,
+   "hand_r_fwd": 39.1,
+   "hand_l_up": -5.6,
+   "hand_r_up": -11.3
+  },
+  {
+   "t": 3.4,
+   "hand_l_fwd": 17.7,
+   "hand_r_fwd": 38.8,
+   "hand_l_up": -7.3,
+   "hand_r_up": -12.6
+  },
+  {
+   "t": 3.5,
+   "hand_l_fwd": 17.2,
+   "hand_r_fwd": 38.3,
+   "hand_l_up": -8.4,
+   "hand_r_up": -13.7
+  },
+  {
+   "t": 3.6,
+   "hand_l_fwd": 16.9,
+   "hand_r_fwd": 37.8,
+   "hand_l_up": -9.1,
+   "hand_r_up": -14.2
+  },
+  {
+   "t": 3.7,
+   "hand_l_fwd": 16.9,
+   "hand_r_fwd": 36.4,
+   "hand_l_up": -10.3,
+   "hand_r_up": -15.2
+  },
+  {
+   "t": 3.8,
+   "hand_l_fwd": 17.4,
+   "hand_r_fwd": 34.2,
+   "hand_l_up": -11.6,
+   "hand_r_up": -17.1
+  },
+  {
+   "t": 3.9,
+   "hand_l_fwd": 18.2,
+   "hand_r_fwd": 32.8,
+   "hand_l_up": -12.1,
+   "hand_r_up": -17.6
+  }
+ ],
+ "top": [
+  {
+   "start_s": 1.467,
+   "end_s": 1.967,
+   "cost": 5.6,
+   "seam_cm": 3.29,
+   "vel_mismatch_cm_per_frame": 1.62,
+   "root_travel_cm": 7.5
+  },
+  {
+   "start_s": 1.5,
+   "end_s": 2.0,
+   "cost": 5.86,
+   "seam_cm": 3.52,
+   "vel_mismatch_cm_per_frame": 1.58,
+   "root_travel_cm": 7.7
+  },
+  {
+   "start_s": 1.467,
+   "end_s": 2.0,
+   "cost": 6.04,
+   "seam_cm": 3.55,
+   "vel_mismatch_cm_per_frame": 1.74,
+   "root_travel_cm": 8.1
+  },
+  {
+   "start_s": 1.433,
+   "end_s": 1.933,
+   "cost": 6.37,
+   "seam_cm": 4.03,
+   "vel_mismatch_cm_per_frame": 1.65,
+   "root_travel_cm": 7.6
+  },
+  {
+   "start_s": 1.433,
+   "end_s": 1.967,
+   "cost": 6.42,
+   "seam_cm": 3.92,
+   "vel_mismatch_cm_per_frame": 1.78,
+   "root_travel_cm": 8.1
+  },
+  {
+   "start_s": 1.433,
+   "end_s": 2.0,
+   "cost": 6.59,
+   "seam_cm": 3.91,
+   "vel_mismatch_cm_per_frame": 1.9,
+   "root_travel_cm": 8.6
+  },
+  {
+   "start_s": 1.467,
+   "end_s": 2.033,
+   "cost": 6.65,
+   "seam_cm": 3.98,
+   "vel_mismatch_cm_per_frame": 1.83,
+   "root_travel_cm": 8.8
+  },
+  {
+   "start_s": 1.5,
+   "end_s": 2.033,
+   "cost": 6.67,
+   "seam_cm": 4.14,
+   "vel_mismatch_cm_per_frame": 1.67,
+   "root_travel_cm": 8.5
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/Meshy/A_Fighter_ClinchAttack_HoldLoop.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_ClinchAttack_HoldLoop.A_Mocap_ClinchAttack_HoldLoop"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_ClinchAttack_HoldLoop.A_Mocap_ClinchAttack_HoldLoop",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 0.5,
+ "frames": 15,
+ "checks": [],
+ "all_pass": true
+}

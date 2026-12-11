@@ -1,0 +1,12 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Shared/Animation/Meshy/A_Fighter_ClinchAttack_Release.fbx",
+ "imported": [
+  "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_ClinchAttack_Release.A_Mocap_ClinchAttack_Release"
+ ],
+ "asset": "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_ClinchAttack_Release.A_Mocap_ClinchAttack_Release",
+ "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "length_s": 1.933,
+ "frames": 58,
+ "checks": [],
+ "all_pass": true
+}
