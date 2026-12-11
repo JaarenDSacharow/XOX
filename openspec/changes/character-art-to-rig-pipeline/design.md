@@ -71,6 +71,12 @@ Reference package ─► Blockout ─► High-poly sculpt ─► Retopology ─�
 
 **AI image-to-3D tools** (for example Meshy, Tripo, Rodin) MAY be used only for the **blockout** stage, to speed up proportion and silhouette exploration. Their output topology is not deformation-ready and their textures are not production quality, so they never ship.
 
+**Pilot route for C001 (director decision, 2026-12-11): wrap a clean base topology onto the approved Meshy likeness.** The studio's artist draws but doesn't sculpt, and the Meshy model (fit to the blockout, head v2, tuned textures) was approved as Rin's look. So the "high-poly sculpt" stage for C001 *is* that approved Meshy model, used as the shape and colour source only. Its topology and textures still never ship:
+1. **Base topology**: the MakeHuman base mesh (CC0 1.0, released September 2020; body + head with eye, mouth and eyelid loops, ~13k quads) is posed and wrapped onto the Meshy surface (landmark alignment + iterative projection with smoothing). Tight fight gear (top, shorts, wraps) lives in the body's textures; hair, gloves and the choker are separate low-poly shells.
+2. UVs on the wrapped mesh, then the Meshy colour is baked across and painted into the cel set (D10).
+3. Skin to the Fighter Skeleton in A-pose, then the custom ARKit blendshapes on the wrapped head (`facial-route.md`).
+4. The artist reviews each stage and paints corrections; the director signs off on likeness (6.2) against the reference package, using the approved Meshy model as the benchmark.
+
 ### D4. Character sheets are the required intake format
 Character sheets are strongly preferred, and they are required before modeling (see `specs/character-pipeline/reference-intake`).
 **Why**: modelers work from orthographic front, side and back views loaded as image planes. Loose posed illustrations hide proportions behind perspective, foreshortening and pose, and make the artist guess. Every guess is a likeness revision later. A single A-pose turnaround with a height callout removes most of that risk.
