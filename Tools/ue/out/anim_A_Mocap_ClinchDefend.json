@@ -7,22 +7,6 @@
  "skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
  "length_s": 3.967,
  "frames": 119,
- "checks": [
-  {
-   "name": "feet_on_floor_start",
-   "t": 0.0,
-   "pass": true
-  },
-  {
-   "name": "mid_pose",
-   "t": 2.0,
-   "pass": true
-  },
-  {
-   "name": "upright_end",
-   "t": 3.9,
-   "pass": true
-  }
- ],
+ "checks": [],
  "all_pass": true
 }

@@ -53,7 +53,34 @@ def rest_world_rot(obj, bone):
     return (obj.matrix_world @ obj.data.bones[bone].matrix_local).to_quaternion()
 
 
-offs = {t: rest_world_rot(src, s).inverted() @ rest_world_rot(tgt, t) for s, t in pairs}
+# Rest poses differ (Meshy: T-pose; Fighter: A-pose with bent elbows). Mapping rest-to-rest would stack every
+# source arm motion on top of the A-pose (arms cross through the body / twist behind the back), so first swing each
+# target bone so it points the way its source bone points at rest, then carry the source's world rotation delta.
+CHILD = {"meshy": {
+    "Pelvis": "Spine1", "Spine1": "Spine2", "Spine2": "Spine3", "Spine3": "Neck", "Neck": "Head",
+    **{f"{p}_{a}": f"{p}_{b}" for p in "LR" for a, b in (("Collar", "Shoulder"), ("Shoulder", "Elbow"), ("Elbow", "Wrist"),
+                                                         ("Wrist", "Middle1"), ("Hip", "Knee"), ("Knee", "Ankle"),
+                                                         ("Ankle", "Foot"))},
+    **{f"{p}_{f}{i}": f"{p}_{f}{i + 1}" for p in "LR" for f in ("Index", "Middle", "Ring", "Pinky", "Thumb") for i in (1, 2)},
+}}[MAP]
+TCHILD = {s: M[c] for s, c in CHILD.items() if c in M}       # same chain on the target
+
+
+def head_w(obj, bone):
+    return obj.matrix_world @ obj.data.bones[bone].head_local
+
+
+offs, aligned = {}, []
+for s, t in pairs:
+    tgt_rest = rest_world_rot(tgt, t)
+    c = CHILD.get(s)
+    if c and c in src.data.bones and TCHILD.get(s) and TCHILD[s] in tgt.data.bones:
+        sd = head_w(src, c) - head_w(src, s)
+        td = head_w(tgt, TCHILD[s]) - head_w(tgt, t)
+        if sd.length > 1e-4 and td.length > 1e-4:
+            tgt_rest = td.rotation_difference(sd) @ tgt_rest       # target bone swung onto the source rest direction
+            aligned.append(t)
+    offs[t] = rest_world_rot(src, s).inverted() @ tgt_rest
 sc.frame_set(f0)
 src_pelvis0 = src.matrix_world @ src.pose.bones["Pelvis"].head
 tgt_pelvis_rest = tgt.matrix_world @ tgt.data.bones["pelvis"].head_local
@@ -132,6 +159,6 @@ for i, fr in enumerate((0, (f1 - f0) // 3, 2 * (f1 - f0) // 3, f1 - f0)):
     bpy.ops.render.render(write_still=True)
 sc.frame_set(0)
 export_clip(tgt, OUT)
-json.dump({"pairs": len(pairs), "height_ratio": round(k, 3), "frames": f1 - f0 + 1, "check": check},
+json.dump({"pairs": len(pairs), "rest_aligned_bones": len(aligned), "height_ratio": round(k, 3), "frames": f1 - f0 + 1, "check": check},
           open(os.path.splitext(OUT)[0] + "_check.json", "w"), indent=1)
 print("[XOX] retarget:", json.dumps({"pairs": len(pairs), "k": round(k, 3), "end": check["end"]}))
