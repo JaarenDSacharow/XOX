@@ -37,3 +37,6 @@ ArtSource/Characters/*/01_Blockout/**/*.glb
 # Python caches
 __pycache__/
 *.pyc
+
+# rendered animation previews (regenerate with Tools/ue/render_clips.py + Tools/encode_clips.py)
+Tools/ue/out/anim_previews/
