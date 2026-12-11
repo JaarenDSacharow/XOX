@@ -231,6 +231,11 @@ dst = [0.0, t_crotch, t_arm_z, t_neck, t_top]
 order = np.argsort(src)
 P[:, 2] = np.interp(P[:, 2], np.array(src)[order], np.array(dst)[order])
 rep["height_map"] = {"src": [round(x, 1) for x in src], "dst": [round(x, 1) for x in dst]}
+for o_ in parts:                                  # eyes, teeth, tongue ride with the head through the same height map
+    if o_ is body:
+        continue
+    for v in o_.data.vertices:
+        v.co.z = float(np.interp(v.co.z, np.array(src)[order], np.array(dst)[order]))
 w_arm = {s_: group_weight([f"uarm_{s_}", f"farm_{s_}", f"hand_{s_}"]) for s_ in "lr"}
 for s_, sign in (("l", 1), ("r", -1)):
     shx = abs(pose_joint[f"uarm_{s_}"][0].x)
