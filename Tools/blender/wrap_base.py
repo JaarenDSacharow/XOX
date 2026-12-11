@@ -63,6 +63,7 @@ sm = proxy.modifiers.new("smooth", "SMOOTH")
 sm.factor, sm.iterations = 0.5, int(os.environ.get("XOX_WRAP_SMOOTH", 10))
 dgp = bpy.context.evaluated_depsgraph_get()
 tbvh = BVHTree.FromObject(proxy, dgp)
+tbvh_raw = BVHTree.FromPolygons(tgt_verts, tgt_polys, all_triangles=False)
 proxy.hide_render = True
 rep["wrap_proxy"] = {"voxel_cm": VOXEL, "smooth_iters": sm.iterations}
 t_top = TV[:, 2].max()
@@ -126,7 +127,13 @@ for s_ in "lr":
     p = bone(f"clav_{s_}", J(f"{s_}-clavicle"), J(f"{s_}-shoulder"), chest)
     p = bone(f"uarm_{s_}", J(f"{s_}-shoulder"), J(f"{s_}-elbow"), p)
     p = bone(f"farm_{s_}", J(f"{s_}-elbow"), J(f"{s_}-hand"), p)
-    bone(f"hand_{s_}", J(f"{s_}-hand"), J(f"{s_}-finger-3-1"), p)
+    hb = bone(f"hand_{s_}", J(f"{s_}-hand"), J(f"{s_}-finger-3-1"), p)
+    for f_ in range(1, 6):                       # finger N: joints N-1 (metacarpal) .. N-4; tip extrapolated
+        prevb = hb
+        js = [J(f"{s_}-finger-{f_}-{k}") for k in range(1, 5)]
+        js.append(js[-1] + (js[-1] - js[-2]) * 0.8)
+        for k in range(4):
+            prevb = bone(f"fing_{s_}_{f_}_{k + 1}", js[k], js[k + 1], prevb)
     p = bone(f"thigh_{s_}", J(f"{s_}-upper-leg"), J(f"{s_}-knee"), hips)
     p = bone(f"calf_{s_}", J(f"{s_}-knee"), J(f"{s_}-ankle"), p)
     bone(f"foot_{s_}", J(f"{s_}-ankle"), J(f"{s_}-toe-3-1"), p)
@@ -236,7 +243,7 @@ for o_ in parts:                                  # eyes, teeth, tongue ride wit
         continue
     for v in o_.data.vertices:
         v.co.z = float(np.interp(v.co.z, np.array(src)[order], np.array(dst)[order]))
-w_arm = {s_: group_weight([f"uarm_{s_}", f"farm_{s_}", f"hand_{s_}"]) for s_ in "lr"}
+w_arm = {s_: group_weight([f"uarm_{s_}", f"farm_{s_}", f"hand_{s_}", f"fing_{s_}_"]) for s_ in "lr"}
 for s_, sign in (("l", 1), ("r", -1)):
     shx = abs(pose_joint[f"uarm_{s_}"][0].x)
     side = (P[:, 0] * sign) > shx
@@ -293,6 +300,99 @@ torso_t = (TV[:, 2] > tc_ + 2) & (TV[:, 2] < t_neck - 3) & (np.abs(TV[:, 0]) < 2
 al["torso_y"] = slab_align(torso_b, torso_t, 2, [1])
 rep["slab_align_slices"] = al
 
+# ---------------- fingers: rotate each finger at its knuckle to best match the target finger ----------------
+def rot_mat(axis, deg):
+    a = math.radians(deg)
+    c, s_ = math.cos(a), math.sin(a)
+    x, y, z = axis
+    return np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s_, x * z * (1 - c) + y * s_],
+                     [y * x * (1 - c) + z * s_, c + y * y * (1 - c), y * z * (1 - c) - x * s_],
+                     [z * x * (1 - c) - y * s_, z * y * (1 - c) + x * s_, c + z * z * (1 - c)]])
+
+
+hand_fit = {}
+for s_, sign in (("l", 1), ("r", -1)):
+    wh_ = group_weight([f"hand_{s_}", f"fing_{s_}_"])
+    hv = wh_ > 0.5
+    if hv.sum() < 20:
+        continue
+    x0 = float(np.abs(P[hv, 0]).min())                         # wrist end of the hand
+    x1 = float(np.abs(P[hv, 0]).max())
+    xs = x0 + 0.35 * (x1 - x0)                                 # across the knuckles / glove
+    bm_ = hv & (np.abs(np.abs(P[:, 0]) - xs) < 0.6)
+    tm_ = (np.abs(TV[:, 0] * sign - xs) < 0.6) & (np.abs(TV[:, 2] - t_arm_z) < 10)
+    if bm_.sum() < 5 or tm_.sum() < 5:
+        continue
+    ky = float(np.ptp(TV[tm_, 1]) / max(np.ptp(P[bm_, 1]), 1e-3))
+    kz = float(np.ptp(TV[tm_, 2]) / max(np.ptp(P[bm_, 2]), 1e-3))
+    ky, kz = float(np.clip(ky, 0.8, 1.4)), float(np.clip(kz, 0.8, 1.6))
+    cy = (P[bm_, 1].min() + P[bm_, 1].max()) / 2
+    cz = (P[bm_, 2].min() + P[bm_, 2].max()) / 2
+    tcy = (TV[tm_, 1].min() + TV[tm_, 1].max()) / 2
+    tcz = (TV[tm_, 2].min() + TV[tm_, 2].max()) / 2
+    w_ = np.clip(wh_, 0, 1)
+    P[:, 1] = P[:, 1] + ((cy + (P[:, 1] - cy) * ky + (tcy - cy)) - P[:, 1]) * w_
+    P[:, 2] = P[:, 2] + ((cz + (P[:, 2] - cz) * kz + (tcz - cz)) - P[:, 2]) * w_
+    hand_fit[s_] = {"width_scale": round(ky, 3), "thickness_scale": round(kz, 3)}
+rep["hand_fit"] = hand_fit
+
+finger_fit = {}
+for s_ in "lr":
+    for f_ in range(1, 6):
+        wf_raw = group_weight([f"fing_{s_}_{f_}_{k}" for k in (2, 3, 4)])
+        ring = (wf_raw > 0.35) & (wf_raw < 0.65)
+        wf = np.clip((wf_raw - 0.3) / 0.6, 0, 1) ** 2          # palm verts with small finger weights stay put
+        sel = np.nonzero(wf > 0.02)[0]
+        core = np.nonzero(wf > 0.5)[0]
+        if ring.sum() < 3 or len(core) < 10:
+            continue
+        piv = P[ring].mean(axis=0)
+        Q = P[sel] - piv
+
+        def score(R):
+            pts = (Q @ R.T) * wf[sel][:, None] + Q * (1 - wf[sel][:, None]) + piv
+            cpts = pts[np.isin(sel, core)]
+            return float(np.mean([min(tbvh_raw.find_nearest(Vector(tuple(q)))[3], 5.0) for q in cpts[::2]]))
+
+        best = (score(np.eye(3)), 0, 0)
+        base_score = best[0]
+        lim = 30 if f_ == 1 else 15                         # gentle corrections; the thumb gets a wider search
+        twists = range(-30, 31, 10) if f_ == 1 else (0,)
+        best = (best[0], 0, 0, 0)
+        for tw in twists:                                   # thumb: rotation about the arm axis (X)
+            for bend in range(-lim, lim + 1, 5):            # flexion: about Y (arm along X, palm down)
+                for spread in range(-lim, lim + 1, 5):      # abduction: about Z
+                    R = rot_mat((1, 0, 0), tw) @ rot_mat((0, 0, 1), spread) @ rot_mat((0, 1, 0), bend)
+                    sc_ = score(R)
+                    if sc_ < best[0] - 0.02:                # prefer the smaller rotation on ties
+                        best = (sc_, bend, spread, tw)
+        R = rot_mat((1, 0, 0), best[3]) @ rot_mat((0, 0, 1), best[2]) @ rot_mat((0, 1, 0), best[1])
+        P[sel] = (Q @ R.T) * wf[sel][:, None] + Q * (1 - wf[sel][:, None]) + piv
+        finger_fit[f"{s_}{f_}"] = {"bend": best[1], "spread": best[2], "twist": best[3],
+                                   "score_cm": [round(base_score, 2), round(best[0], 2)]}
+rep["finger_fit"] = finger_fit
+# the target's fingers are fuller than the base's: inflate the fingers slightly along their normals
+_wf = group_weight(["fing_"])
+_N = None
+
+
+def _vn(Pa):
+    Nn = np.zeros_like(Pa)
+    for poly in body.data.polygons:
+        idx = list(poly.vertices)
+        pts = Pa[idx]
+        nrm = np.zeros(3)
+        for k in range(len(idx)):
+            a, b_ = pts[k], pts[(k + 1) % len(idx)]
+            nrm += np.array([(a[1] - b_[1]) * (a[2] + b_[2]), (a[2] - b_[2]) * (a[0] + b_[0]), (a[0] - b_[0]) * (a[1] + b_[1])])
+        Nn[idx] += nrm
+    return Nn / np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
+
+
+FINGER_INFLATE = float(os.environ.get("XOX_FINGER_INFLATE", 0.15))
+P = P + _vn(P) * (FINGER_INFLATE * np.clip(_wf * 1.5, 0, 1))[:, None]
+rep["finger_inflate_cm"] = FINGER_INFLATE
+
 # ---------------- wrap ----------------
 me = body.data
 P0 = P_REST
@@ -301,9 +401,10 @@ for e in me.edges:
     a, b_ = e.vertices
     nbr[a].append(b_)
     nbr[b_].append(a)
-w_hand = group_weight(["hand_"])
+w_hand = group_weight(["hand_", "fing_"])
 w_head = group_weight(["sp_head", "sp_neck"])
-mask = np.clip(1.0 - 1.5 * w_hand - 1.2 * w_head, 0, 1)
+mask = np.clip(1.0 - 3.0 * w_hand - 1.2 * w_head, 0, 1)     # hands: fitted by scale + finger angles, not wrapped
+                                                            # (the target's close-set fingers fuse under projection)
 
 
 def vertex_normals(Pa):
