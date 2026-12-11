@@ -33,6 +33,12 @@ for name, info in man.items():
         dr.text((12, 7), label, fill=(235, 235, 235), font=font)
         im.save(os.path.join(tmp, f"{i:04d}.png"))
     mp4 = os.path.join(OUT, f"{name}.mp4")
+    try:                                                     # a player holding the old file open locks it on Windows
+        if os.path.exists(mp4):
+            os.replace(mp4, mp4)
+            open(mp4, "ab").close()
+    except PermissionError:
+        mp4 = os.path.join(OUT, f"{name}_new.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, "%04d.png"),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", mp4], check=True)
     if "--keep" not in sys.argv:

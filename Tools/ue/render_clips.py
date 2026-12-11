@@ -161,11 +161,13 @@ def _tick():
         return
     t = state["frame"] / FPS
     if state["phase"] == 0:                                # pose this tick, capture after the pose has evaluated
-        unreal.LevelSequenceEditorBlueprintLibrary.set_current_time(state["frame"])
+        lsl = unreal.LevelSequenceEditorBlueprintLibrary
+        lsl.set_current_time(state["frame"])
+        lsl.refresh_current_level_sequence()                # force evaluation even when the editor is throttled
         state["phase"] = 1
         return
-    if state["phase"] == 1:
-        state["phase"] = 2
+    if state["phase"] in (1, 2):                           # two settle ticks
+        state["phase"] += 1
         return
     if state["frame"] % 15 == 0:
         c0 = state["actors"][0][1]

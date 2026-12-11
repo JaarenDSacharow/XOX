@@ -134,6 +134,17 @@ if rc.get_num_retarget_ops() == 0:
     except Exception as e:
         rep["auto_align"] = f"failed: {e}"
     rc.add_retarget_op("/Script/IKRig.IKRetargetBlendToSourceOp")
+# The Fighter has metacarpal chains the source lacks; EXACT/FUZZY mapping drives them from the source *finger*
+# chains, applying every finger curl/spread twice (wrists fold back, fingers splay). Leave them on the ref pose.
+unmapped = []
+for tgt_chain, src_chain in rc.get_chain_map().items():
+    if "Metacarpal" in str(tgt_chain) and str(src_chain) not in ("None", ""):
+        try:
+            rc.set_source_chain("None", tgt_chain)
+        except TypeError:
+            rc.set_source_chain("None", tgt_chain, "")
+        unmapped.append(str(tgt_chain))
+rep["unmapped_metacarpals"] = unmapped
 bi = rc.get_index_of_op_by_name("Blend to Source")
 boc = rc.get_op_controller(bi)
 bs = boc.get_settings()
