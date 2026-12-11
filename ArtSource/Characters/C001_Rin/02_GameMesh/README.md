@@ -8,8 +8,8 @@ Director decision, 2026-12-11 (design D3 pilot note). Source shape: `01_Blockout
 | M1 | Body wrap (fight gear, T-pose) | ✅ done 2026-12-11 |
 | M2 | Head and face fit (anime eyes and mouth on the base face loops), eyes and teeth | ✅ done 2026-12-11 |
 | M3 | Separate shells: hair (cards or shell), gloves, choker, ankle wraps | ✅ done 2026-12-11 |
-| M4 | A-pose to the Fighter Skeleton bind, UVs, bake the Meshy colour, cel texture set | next |
-| M5 | Skin to the Fighter Skeleton, LODs, export, UE import (tasks 7.1, 8.1) | |
+| M4 | A-pose to the Fighter Skeleton bind, UVs, bake the Meshy colour, cel texture set | ✅ done 2026-12-11 (paint-over items below) |
+| M5 | Skin to the Fighter Skeleton, LODs, export, UE import (tasks 7.1, 8.1) | next |
 
 ## M1 result (`Tools/blender/wrap_base.py`)
 ```
@@ -74,3 +74,40 @@ blender -b --python Tools/blender/build_parts.py -- ArtSource/Characters/C001_Ri
 **LOD0 total: 38,464 triangles** (body 26,756, eyes/teeth/tongue 920, hair 6,000, gloves 4,532, choker 256), against a budget of 60,000.
 
 **Outputs** (local, `work/`): `C001_Fight_parts.blend`, `C001_Fight_parts.json`, renders `C001_Fight_parts_*.png`.
+
+## M4 result
+```
+blender -b --python Tools/blender/uv_layout.py    -- work/C001_Fight_parts.blend work C001_Fight
+blender -b --python Tools/blender/bake_textures.py -- work/C001_Fight_uv.blend work/C001_Fight_parts.blend work C001_Fight
+blender -b --python Tools/blender/pose_to_bind.py -- work/C001_Fight_baked.blend ArtSource/Shared/FighterSkeleton/FighterSkeleton_Ref.blend work C001_Fight
+```
+(The bake needs plenty of free RAM: it loads the 2.2M-face Meshy model. Close the UE editor and browsers first.)
+
+**UVs** (`uv_layout.py`), 5 material slots:
+
+| Slot | Texture | UV overlap | Notes |
+|---|---|---|---|
+| Body | 4K | 0% | MakeHuman islands re-packed; 23.9 px/cm (spec ≥ 10.24) |
+| Face | 2K | 0.05% | Angle-based unwrap with a back seam; the mouth bag and eye sockets are separate islands. UV1 is a front projection (u = x, v = z), symmetric about u = 0.5, for the face shadow map. |
+| Hair | 2K | 0.8% | Folds left by the decimation (small) |
+| Gear (gloves, choker) | 2K | 0.06% | Glove rims |
+| Eyes (eyes, teeth, tongue) | 1K | 0% | |
+
+**Textures** (`bake_textures.py`, local in `work/textures/`):
+- BaseColor is a Cycles bake from the Meshy surfaces, using short rays: the skin within ~1 mm is hit, while the bangs and hair shell (more than 0.8 cm out) are not. Misses are filled by position: scalp texels get the hair colour, the rest get the median skin colour.
+- Irises are built from the painted iris (0.49 cm radius) on a white sclera.
+- ILM: specular per slot, and the shadow bias is lowered by baked AO in creases.
+- Face shadow threshold map (UV1): built from spherised normals for a key light sweeping from the front to the left, depth-tested.
+- ShadeColor reuses BaseColor; the material's ShadeTint shifts it (design D10).
+
+**Bind pose** (`pose_to_bind.py`):
+- The fit rig's joints come from the weight hand-over rings.
+- Each segment is aimed along the Fighter Skeleton's bind direction: the upper arm is 52.9° below horizontal, and the upper arm needed a 78.5° turn from the Meshy T-pose.
+- The gloves follow the body weights. The neck between the choker and the collarbones is smoothed.
+- Preview renders: `work/C001_Fight_A_{front,34,face,face34}.png`; model: `work/C001_Fight_A.blend`.
+
+**Paint-over items for the artist:**
+1. The choker band still shows a few light streaks.
+2. There are dark smudges on the sides of the neck under the hair, where the choker's black baked onto the skin.
+3. A few hair strands near the ears picked up skin colour.
+4. The shoulder area after the A-pose is slightly lumpy. Correct it in the M5 skinning or with a corrective shape.

@@ -48,9 +48,25 @@ bpy.ops.wm.open_mainfile(filepath=SRC)
 sc = bpy.context.scene
 for o in [o for o in bpy.data.objects if o.name.startswith(("TGT_", "SRC_"))]:
     bpy.data.objects.remove(o)
+for o in [o for o in bpy.data.objects if o.type == "MESH" and (o.name == "body" or o.name.startswith("body."))]:
+    bpy.data.objects.remove(o)                      # the 1:10 base mesh re-imported by fit_head for its joint markers
 body = next(o for o in bpy.data.objects if o.name.endswith("_Base_T"))
 me = body.data
 P = np.array([tuple(v.co) for v in me.vertices])
+# neck clean-up (between the choker and the collarbones; left crumpled by the head move): smoothing, no projection
+_nb = [[] for _ in range(len(P))]
+for e in me.edges:
+    a_, b_ = e.vertices
+    _nb[a_].append(b_)
+    _nb[b_].append(a_)
+neck_w = np.clip(1.0 - np.abs(P[:, 2] - 139.0) / 5.5, 0, 1) * np.clip(1.0 - (np.abs(P[:, 0]) - 7.0) / 3.0, 0, 1)
+for _ in range(25):
+    avg = np.array([P[n_].mean(axis=0) if n_ else P[i] for i, n_ in enumerate(_nb)])
+    P = P + 0.5 * (avg - P) * neck_w[:, None]
+for i, v in enumerate(me.vertices):
+    v.co = Vector(tuple(P[i]))
+me.update()
+rep["neck_smoothed_verts"] = int((neck_w > 0.05).sum())
 gname = {g.index: g.name for g in body.vertex_groups}
 W = {}
 for v in me.vertices:
@@ -213,6 +229,26 @@ for m in bpy.data.materials:
     bsdf = next((x for x in nt.nodes if x.type == "BSDF_PRINCIPLED"), None)
     if bsdf:
         nt.links.new(n.outputs["Color"], bsdf.inputs["Base Color"])
+# choker: flat black (its bake picks up neck skin where the band stands off the Meshy surface)
+gpath = os.path.join(TEXD, f"T_{NAME}_Gear_BC.png")
+choker = bpy.data.objects.get(f"{NAME}_Choker")
+if choker and os.path.exists(gpath):
+    gimg = bpy.data.images.load(gpath, check_existing=True)
+    gr = gimg.size[0]
+    gp = np.array(gimg.pixels[:]).reshape(gr, gr, 4)
+    uvd = choker.data.uv_layers[0].data
+    for poly in choker.data.polygons:
+        pts = np.array([tuple(uvd[li].uv) for li in poly.loop_indices]) * gr
+        x0, y0 = np.floor(pts.min(axis=0)).astype(int) - 2
+        x1, y1 = np.ceil(pts.max(axis=0)).astype(int) + 2
+        gp[max(y0, 0):min(y1, gr), max(x0, 0):min(x1, gr), :3] = (0.035, 0.035, 0.04)
+    gimg.pixels = gp.ravel()
+    gimg.save()
+    rep["choker_texture"] = "flat black"
+for o in bpy.data.objects:                          # smooth shading (the game mesh ships with smooth normals)
+    if o.type == "MESH":
+        for poly in o.data.polygons:
+            poly.use_smooth = True
 sc.render.engine = "BLENDER_WORKBENCH"
 shd = sc.display.shading
 shd.light, shd.color_type, shd.show_cavity = "STUDIO", "TEXTURE", False
