@@ -9,7 +9,7 @@ Director decision, 2026-12-11 (design D3 pilot note). Source shape: `01_Blockout
 | M2 | Head and face fit (anime eyes and mouth on the base face loops), eyes and teeth | ✅ done 2026-12-11 |
 | M3 | Separate shells: hair (cards or shell), gloves, choker, ankle wraps | ✅ done 2026-12-11 |
 | M4 | A-pose to the Fighter Skeleton bind, UVs, bake the Meshy colour, cel texture set | ✅ done 2026-12-11 (paint-over items below) |
-| M5 | Skin to the Fighter Skeleton, LODs, export, UE import (tasks 7.1, 8.1) | in progress: imported + validated; blocked on the SKEL_Fighter retargeting modes (below) |
+| M5 | Skin to the Fighter Skeleton, LODs, export, UE import (tasks 7.1, 8.1) | ✅ done 2026-12-11 (7.1 awaits the ROM review) |
 
 ## M1 result (`Tools/blender/wrap_base.py`)
 ```
@@ -135,3 +135,8 @@ UE: import_character.py (XOX_IMPORT_*), setup_c001.py (-AllowCommandletRendering
 - The mocap clips carry the 180 cm reference's bone translations. In the default (Animation) mode they override Rin's own bone lengths: her eyeballs float above her eyes, and her limbs stretch to the reference's lengths.
 - Fix (standard UE setup): root and ik_* bones = Animation, pelvis = AnimationScaled, everything else = Skeleton.
 - UE Python cannot set this (`Skeleton.bone_tree` is read-only, and there's no API setter), so it's a one-time editor step. `Tools/ue/set_retarget_modes.py` documents it, and its report verifies the result.
+
+**Resolved:**
+- SKEL_Fighter retargeting modes were set in the editor by the director. `set_retarget_modes.py` verifies them (`Tools/ue/out/retarget_modes.json`: pass). Rin's eyes and limbs now use her own bone lengths.
+- All 11 test clips play on her. Grapple station vs the reference (160 / 205 cm, attacking and defending): max hand error 0.22 cm.
+- Previews (local): `Tools/ue/out/anim_previews/C001_*.mp4`.

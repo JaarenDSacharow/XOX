@@ -30,7 +30,14 @@ REF_H = 180.17
 T_A, T_D = 1.80, 0.30   # attacker: collar-tie hold (Meshy v2 take); defender: upright guard
 MAX_TIPTOE_CM = 9.0      # bounded heel raise (full relevé for a 160 cm fighter is ~8-10 cm)
 TAG = "XOX_Grapple"
-PAIRS = [(160, 205), (205, 160), (160, 160), (205, 205)]
+REF = ("ref", MESH, REF_H)
+CHAR = os.environ.get("XOX_GRAPPLE_CHAR")              # e.g. /Game/Characters/C001/SK_C001_Body_Fight (task 8.4)
+CHAR_H = float(os.environ.get("XOX_GRAPPLE_CHAR_H", 165))
+if CHAR:
+    C = (CHAR.rsplit("/", 1)[1].split("_")[1], eal.load_asset(CHAR), CHAR_H)   # e.g. ("C001", mesh, 165): native size
+    PAIRS = [((C, CHAR_H), (REF, 160)), ((C, CHAR_H), (REF, 205)), ((REF, 160), (C, CHAR_H)), ((REF, 205), (C, CHAR_H))]
+else:
+    PAIRS = [((REF, a_), (REF, d_)) for a_, d_ in ((160, 205), (205, 160), (160, 160), (205, 205))]
 rep = {"pairs": {}, "notes": []}
 
 world = unreal.EditorLoadingAndSavingUtils.load_map("/Game/Maps/Dev/RigGym")
@@ -38,14 +45,16 @@ for a in eas.get_all_level_actors():
     if TAG in [str(t) for t in a.tags]:
         eas.destroy_actor(a)
 
-opts = unreal.AnimPoseEvaluationOptions()
-opts.should_retarget = False
-opts.optional_skeletal_mesh = MESH
+def _opts(mesh):
+    o = unreal.AnimPoseEvaluationOptions()
+    o.should_retarget = False
+    o.optional_skeletal_mesh = mesh
+    return o
 
 
-def pose_world(clip, t, xf):
-    """World transforms of every bone for clip at time t on an actor with transform xf."""
-    p = unreal.AnimPoseExtensions.get_anim_pose_at_time(clip, t, opts)
+def pose_world(clip, t, xf, mesh=MESH):
+    """World transforms of every bone for clip at time t on an actor with transform xf (mesh: its own bone lengths)."""
+    p = unreal.AnimPoseExtensions.get_anim_pose_at_time(clip, t, _opts(mesh))
     out = {}
     for b in unreal.AnimPoseExtensions.get_bone_names(p):
         cs = unreal.AnimPoseExtensions.get_bone_pose(p, b, unreal.AnimPoseSpaces.WORLD)
@@ -58,11 +67,11 @@ neck_bone = str(_ns.get_editor_property("bone_name"))
 neck_rel = MESH.find_socket("grab_neck").get_editor_property("relative_location")
 
 
-def spawn_fighter(label, loc, yaw, scale, clip, t):
+def spawn_fighter(label, loc, yaw, scale, clip, t, mesh=MESH):
     a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, loc, unreal.Rotator(roll=0, pitch=0, yaw=yaw))
     a.set_actor_scale3d(unreal.Vector(scale, scale, scale))
     c = a.skeletal_mesh_component
-    c.set_editor_property("skeletal_mesh_asset", MESH)
+    c.set_editor_property("skeletal_mesh_asset", mesh)
     c.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_SINGLE_NODE)
     pd = unreal.SingleAnimationPlayData()
     pd.set_editor_property("anim_to_play", clip)
@@ -72,7 +81,7 @@ def spawn_fighter(label, loc, yaw, scale, clip, t):
     a.tags = [TAG]
     a.set_actor_label(label)
     # the clip's root motion moves the body away from the actor: shift the actor back so the body stands at `loc`
-    pw = pose_world(clip, t, a.get_actor_transform())
+    pw = pose_world(clip, t, a.get_actor_transform(), mesh)
     off = pw["pelvis"].translation - a.get_actor_location()
     a.set_actor_location(a.get_actor_location() - unreal.Vector(off.x, off.y, 0), False, False)
     return a
@@ -98,23 +107,25 @@ def add_control_rig(actor):
 
 
 WS = unreal.ControlRigComponentSpace.WORLD_SPACE
-for i, (ah, dh) in enumerate(PAIRS):
-    sa, sd = ah / REF_H, dh / REF_H
+for i, ((A_, ah), (D_, dh)) in enumerate(PAIRS):
+    (alab, amesh, anat), (dlab, dmesh, dnat) = A_, D_
+    sa, sd = ah / anat, dh / dnat
     base = unreal.Vector(-600 + i * 400, -900, 0)
     spacing = 110 * (sa + sd) / 2        # start apart; the warp closes the distance
     # orientation warp: yaw each actor so the *body* faces the opponent (+Y / -Y) at the sampled time
-    a_yaw = 90.0 - body_facing_deg(A_CLIP, T_A, MESH)
-    d_yaw = -90.0 - body_facing_deg(D_CLIP, T_D, MESH)
-    att = spawn_fighter(f"Grapple_{ah}v{dh}_Attacker", base, a_yaw, sa, A_CLIP, T_A)
-    dfd = spawn_fighter(f"Grapple_{ah}v{dh}_Defender", base + unreal.Vector(0, spacing, 0), d_yaw, sd, D_CLIP, T_D)
+    a_yaw = 90.0 - body_facing_deg(A_CLIP, T_A, amesh)
+    d_yaw = -90.0 - body_facing_deg(D_CLIP, T_D, dmesh)
+    key = f"{alab}{ah:g}_vs_{dlab}{dh:g}"
+    att = spawn_fighter(f"Grapple_{key}_Attacker", base, a_yaw, sa, A_CLIP, T_A, amesh)
+    dfd = spawn_fighter(f"Grapple_{key}_Defender", base + unreal.Vector(0, spacing, 0), d_yaw, sd, D_CLIP, T_D, dmesh)
     # defender grab_neck target (+-4 cm lateral, scaled)
-    dpose = pose_world(D_CLIP, T_D, dfd.get_actor_transform())
+    dpose = pose_world(D_CLIP, T_D, dfd.get_actor_transform(), dmesh)
     nb = dpose[neck_bone]
     neck_w = nb.transform_location(neck_rel)
     d_right = unreal.Vector(1, 0, 0)          # bodies face +Y / -Y after the orientation warp: lateral axis is X
     targets = {"l": neck_w - d_right * (4 * sd), "r": neck_w + d_right * (4 * sd)}
     # warp: attacker forward so the targets sit at ~85% reach, not closer than chest contact
-    apose = pose_world(A_CLIP, T_A, att.get_actor_transform())
+    apose = pose_world(A_CLIP, T_A, att.get_actor_transform(), amesh)
     fwd = unreal.Vector(0, 1, 0)               # attacker body faces +Y at T_A after the orientation warp
     sh = (apose["upperarm_l"].translation + apose["upperarm_r"].translation) * 0.5
     reach = ((apose["lowerarm_l"].translation - apose["upperarm_l"].translation).length()
@@ -130,14 +141,14 @@ for i, (ah, dh) in enumerate(PAIRS):
     clamped = warp > chest_gap - min_sep
     warp = min(warp, chest_gap - min_sep)
     att.set_actor_location(att.get_actor_location() + fwd * warp, False, False)
-    apose = pose_world(A_CLIP, T_A, att.get_actor_transform())
+    apose = pose_world(A_CLIP, T_A, att.get_actor_transform(), amesh)
     # tiptoe: if the neck is still beyond arm reach after the warp, rise (bounded) so the IK can close it
     sh = (apose["upperarm_l"].translation + apose["upperarm_r"].translation) * 0.5
     short = max((targets[s] - sh).length() for s in "lr") - 0.97 * (reach + 0.08 * reach)   # + clavicle slack
     tiptoe = max(0.0, min(MAX_TIPTOE_CM, short))
     if tiptoe > 0:
         att.set_actor_location(att.get_actor_location() + unreal.Vector(0, 0, tiptoe), False, False)
-        apose = pose_world(A_CLIP, T_A, att.get_actor_transform())
+        apose = pose_world(A_CLIP, T_A, att.get_actor_transform(), amesh)
     res = {"yaw_warp_deg": {"attacker": round(a_yaw, 1), "defender": round(d_yaw - 180, 1)}, "warp_cm": round(warp, 1), "warp_clamped_by_body_contact": clamped, "arm_reach_cm": round(reach, 1),
            "tiptoe_cm": round(tiptoe, 1)}
     tl = lambda v: [round(v.x, 1), round(v.y, 1), round(v.z, 1)]
@@ -176,7 +187,7 @@ for i, (ah, dh) in enumerate(PAIRS):
             dz = min(max(worst - 2.0, 0.5), MAX_TIPTOE_CM - tiptoe)
             tiptoe += dz
             att.set_actor_location(att.get_actor_location() + unreal.Vector(0, 0, dz), False, False)
-            apose = pose_world(A_CLIP, T_A, att.get_actor_transform())
+            apose = pose_world(A_CLIP, T_A, att.get_actor_transform(), amesh)
             err = solve(apose)
         res["tiptoe_cm"] = round(tiptoe, 1)
         res["hand_error_cm"] = err
@@ -193,8 +204,8 @@ for i, (ah, dh) in enumerate(PAIRS):
                             "targets": {k: tl(v) for k, v in targets.items()}}
     except Exception as e:
         res["error"] = f"{type(e).__name__}: {e}"
-    rep["pairs"][f"{ah}_vs_{dh}"] = res
+    rep["pairs"][key] = res
 
 unreal.EditorLoadingAndSavingUtils.save_map(world, "/Game/Maps/Dev/RigGym")
-json.dump(rep, open(os.path.join(ROOT, "Tools", "ue", "out", "grapple_station.json"), "w"), indent=1)
+json.dump(rep, open(os.path.join(ROOT, "Tools", "ue", "out", f"grapple_station{'_' + C[0] if CHAR else ''}.json"), "w"), indent=1)
 unreal.log("[XOX] grapple station: " + json.dumps(rep))
