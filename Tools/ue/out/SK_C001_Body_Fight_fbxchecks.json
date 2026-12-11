@@ -1,0 +1,133 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Characters/C001_Rin/03_Export/SK_C001_Body_Fight.fbx",
+ "meshes": {
+  "C001_Fight_Body": {
+   "triangles": 26756,
+   "materials": [
+    "MI_C001_Fight_Body",
+    "MI_C001_Fight_Face"
+   ],
+   "uv_channels": 2,
+   "uv0_overlap_pixels_per_material": {
+    "1": 0,
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 4,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "C001_Fight_Choker": {
+   "triangles": 256,
+   "materials": [
+    "MI_C001_Fight_Gear"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 4,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "C001_Fight_Gloves": {
+   "triangles": 4532,
+   "materials": [
+    "MI_C001_Fight_Gear"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 4,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "C001_Fight_Hair": {
+   "triangles": 6000,
+   "materials": [
+    "MI_C001_Fight_Hair"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eye": {
+   "triangles": 140,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-lower-teeth": {
+   "triangles": 96,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eye": {
+   "triangles": 140,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-tongue": {
+   "triangles": 448,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-upper-teeth": {
+   "triangles": 96,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  }
+ }
+}

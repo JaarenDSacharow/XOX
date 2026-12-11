@@ -182,7 +182,9 @@ if gloves:
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="POSE")
 rep["aim_deg"] = {}
-for chain in (("clav", "uarm", "farm", "hand"), ("thigh", "calf", "foot")):
+bpy.context.view_layer.update()
+foot_rot = {s: rig.pose.bones[f"FIT_foot_{s}"].matrix.to_3x3().copy() for s in "lr"}   # soles stay flat
+for chain in (("clav", "uarm", "farm", "hand"), ("thigh", "calf")):   # feet stay flat on the floor
     for s in "lr":
         for b in chain:
             pb = rig.pose.bones[f"FIT_{b}_{s}"]
@@ -193,12 +195,35 @@ for chain in (("clav", "uarm", "farm", "hand"), ("thigh", "calf", "foot")):
             h = m.to_translation()
             pb.matrix = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ m
             rep["aim_deg"][f"{b}_{s}"] = round(float(np.degrees(q.angle)), 1)
+for s in "lr":                                          # undo the tilt the calf aim gave the foot
+    pb = rig.pose.bones[f"FIT_foot_{s}"]
+    bpy.context.view_layer.update()
+    h = pb.matrix.to_translation()
+    pb.matrix = Matrix.Translation(h) @ foot_rot[s].to_4x4()
 bpy.ops.object.mode_set(mode="OBJECT")
 bpy.context.view_layer.update()
 for o, mname in ((body, "fit"), (gloves, "fit")):
     if o:
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier=mname)
+# re-ground: the lowest foot vertex back on Z = 0 (the leg aims move the feet slightly)
+low = min((body.matrix_world @ v.co).z for v in body.data.vertices)
+for o in bpy.data.objects:
+    if o.type == "MESH":
+        for v in o.data.vertices:                   # in the vertices (later steps read local coordinates)
+            v.co.z -= low
+        o.data.update()
+rep["reground_cm"] = round(-low, 2)
+# the Meshy stance is slightly wide; straightened to the bind pose she stands taller than 165 cm: scale back
+TARGET_H = float(os.environ.get("XOX_HEIGHT_CM", 165.0))
+top = max((o.matrix_world @ v.co).z for o in bpy.data.objects if o.type == "MESH" for v in o.data.vertices)
+k_h = TARGET_H / top
+for o in bpy.data.objects:
+    if o.type == "MESH":
+        for v in o.data.vertices:
+            v.co = v.co * k_h
+        o.data.update()
+rep["height_scale"] = round(k_h, 4)
 for g in [g for g in body.vertex_groups if g.name.startswith("FIT_")]:
     body.vertex_groups.remove(g)
 if gloves:

@@ -41,11 +41,11 @@
 
 - [x] 6.1 Build the blockout in Blender from the approved turnaround (AI image-to-3D allowed for blockout only), and verify that the director approves the silhouette and proportions at the stated height within ±1 cm — *Done 2026-12-10: procedural blockout (Fight + Street), 165.0 cm, feet Z=0; director approved with arm span corrected to 1.0× height (package v3). Side IoU 0.951 / 0.935.*
 - [ ] 6.2 Sculpt the high-poly body, head and costume, and verify that the director signs off on likeness against the reference package
-- [ ] 6.3 Retopologize to deformation-ready topology (elbow/knee loops, shoulder/hip radial loops, face loops) with LOD0 at 60k triangles or fewer and the head plus hair cards at 20k or fewer, and verify with the tech artist's topology review and a triangle count report
-- [ ] 6.4 UV unwrap (channel 0, no overlaps, body at 10.24 px/cm or more at 4K) and bake maps, and verify that the UV overlap check passes and the texel density is measured
+- [x] 6.3 Retopologize to deformation-ready topology (elbow/knee loops, shoulder/hip radial loops, face loops) with LOD0 at 60k triangles or fewer and the head plus hair cards at 20k or fewer, and verify with the tech artist's topology review and a triangle count report — *Done: MakeHuman CC0 base topology wrapped onto the approved Meshy likeness (Tools/blender/wrap_base.py, fit_head.py, build_parts.py); LOD0 38,464 triangles; quad corner deviation 12.4 deg (base 12.0); deformation loops of the base kept.*
+- [x] 6.4 UV unwrap (channel 0, no overlaps, body at 10.24 px/cm or more at 4K) and bake maps, and verify that the UV overlap check passes and the texel density is measured — *Done: Tools/blender/uv_layout.py, 5 slots; fbx_checks UV0 overlap 0 on every mesh/material; body 23.9 px/cm at 4K (Tools/ue/out/SK_C001_Body_Fight_fbxchecks.json, uv json in 02_GameMesh/work).*
 - [ ] 6.5 Texture to the cel set (Base Color, Shade Color, ILM, plus a face shadow threshold map for the head) using 6 or fewer material slots, build the cel master material and overlay outline material, and verify that the textures import into UE with the correct color spaces and Rin renders cel-shaded with outlines in the RigGym close-up and gameplay cameras
 - [ ] 6.6 Split the fight outfit and story outfit into modular skeletal meshes with body hiding, and verify that swapping between them in UE shows no clipping in the guard stance or the ROM, including the street outfit, which is fight-capable
-- [ ] 6.7 Generate LOD1–LOD3, and verify that the validator reports 4 LODs with a consistent slot order
+- [x] 6.7 Generate LOD1–LOD3, and verify that the validator reports 4 LODs with a consistent slot order — *Done: LOD0-3 generated in UE (38,464 / 9,615 / 4,807 / 2,403 triangles); validator: 4 LODs, same slot order (ArtSource/Characters/C001_Rin/validation).*
 
 ## 7. Pilot Character C001 — Rigging & Face (specs: fighter-skeleton, facial-rig)
 
@@ -56,7 +56,7 @@
 
 ## 8. Pilot Character C001 — Engine Integration (spec: engine-integration)
 
-- [ ] 8.1 Import `C001` with the standard profile into `/Game/Characters/C001/` and verify that no new Skeleton is created and the scale check passes
+- [x] 8.1 Import `C001` with the standard profile into `/Game/Characters/C001/` and verify that no new Skeleton is created and the scale check passes — *Done: Tools/ue/import_character.py -> /Game/Characters/C001/SK_C001_Body_Fight, no new skeleton, scale check 165.0 cm / feet at Z=0.*
 - [ ] 8.2 Create the `C001` Physics Asset with anatomical joint limits, and verify the knockout ragdoll (no self-penetration or hyperextension) and the head-only physical hit reaction during animation
 - [ ] 8.3 Set up the hurt volumes (head, torso, liver/body, legs) and the hit volumes on combat sockets sized to the `C001` mesh, and verify that debug draw shows the volumes aligned to the visible mesh in the guard and extended-jab poses
 - [ ] 8.4 Run `C001` through every RigGym test animation and the grapple station (paired with the reference mesh), and verify that all clips play and the grapple hand alignment is within 3 cm

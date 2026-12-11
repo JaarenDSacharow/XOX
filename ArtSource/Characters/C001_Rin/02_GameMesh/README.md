@@ -9,7 +9,7 @@ Director decision, 2026-12-11 (design D3 pilot note). Source shape: `01_Blockout
 | M2 | Head and face fit (anime eyes and mouth on the base face loops), eyes and teeth | ✅ done 2026-12-11 |
 | M3 | Separate shells: hair (cards or shell), gloves, choker, ankle wraps | ✅ done 2026-12-11 |
 | M4 | A-pose to the Fighter Skeleton bind, UVs, bake the Meshy colour, cel texture set | ✅ done 2026-12-11 (paint-over items below) |
-| M5 | Skin to the Fighter Skeleton, LODs, export, UE import (tasks 7.1, 8.1) | next |
+| M5 | Skin to the Fighter Skeleton, LODs, export, UE import (tasks 7.1, 8.1) | in progress: imported + validated; blocked on the SKEL_Fighter retargeting modes (below) |
 
 ## M1 result (`Tools/blender/wrap_base.py`)
 ```
@@ -111,3 +111,27 @@ blender -b --python Tools/blender/pose_to_bind.py -- work/C001_Fight_baked.blend
 2. There are dark smudges on the sides of the neck under the hair, where the choker's black baked onto the skin.
 3. A few hair strands near the ears picked up skin colour.
 4. The shoulder area after the A-pose is slightly lumpy. Correct it in the M5 skinning or with a corrective shape.
+
+## M5 (in progress)
+```
+blender -b --python Tools/blender/skin_export.py -- work/C001_Fight_A.blend ArtSource/Shared/FighterSkeleton/FighterSkeleton_Ref.blend ArtSource/Characters/C001_Rin/03_Export/SK_C001_Body_Fight.fbx C001_Fight
+blender -b --factory-startup --python Tools/blender/fbx_checks.py -- 03_Export/SK_C001_Body_Fight.fbx Tools/ue/out/SK_C001_Body_Fight_fbxchecks.json
+UE: import_character.py (XOX_IMPORT_*), setup_c001.py (-AllowCommandletRendering), validate_character.py (XOX_VALIDATE_MESH, XOX_EXPECTED_HEIGHT_CM=165, XOX_FBX_CHECKS), place_c001.py
+```
+**Skeleton fit:**
+- The Fighter Skeleton bones are moved, never rotated (largest rotation change 2.7e-5), using 55 joints measured on the mesh.
+- The A-pose step keeps the soles flat, and the bind-pose mesh is scaled to exactly 165 cm: the Meshy stance was wide, so it stood 1.4% too tall once the legs were straightened.
+
+**Skinning:**
+- Automatic weights, at most 4 influences, normalised; no unweighted vertices.
+- Hair goes to the head bone; upper teeth to the head; lower teeth and tongue to the jaw; eyeballs to FACIAL_eye_l/r. Gloves and choker take the body's weights.
+
+**In UE** (`/Game/Characters/C001/`):
+- 5 cel material instances, outline overlay, LODs 38,464 / 9,615 / 4,807 / 2,403 triangles.
+- The face shadow map reads UV1 (the Custom-node input is named `FaceUV`: an input named `UV1` broke the SM5 compile).
+- Validator: 10 of 11 checks pass. The ARKit morph targets fail, as expected: they are task 7.2.
+
+**Blocking: bone translation retargeting on SKEL_Fighter.**
+- The mocap clips carry the 180 cm reference's bone translations. In the default (Animation) mode they override Rin's own bone lengths: her eyeballs float above her eyes, and her limbs stretch to the reference's lengths.
+- Fix (standard UE setup): root and ik_* bones = Animation, pelvis = AnimationScaled, everything else = Skeleton.
+- UE Python cannot set this (`Skeleton.bone_tree` is read-only, and there's no API setter), so it's a one-time editor step. `Tools/ue/set_retarget_modes.py` documents it, and its report verifies the result.

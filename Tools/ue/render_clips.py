@@ -24,7 +24,8 @@ W, H = 1280, 720
 HFOV = 40.0
 eal = unreal.EditorAssetLibrary
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-MESH = eal.load_asset("/Game/Characters/_Shared/SK_FighterRef_F")
+MESH = eal.load_asset(os.environ.get("XOX_MESH", "/Game/Characters/_Shared/SK_FighterRef_F"))
+PREFIX = os.environ.get("XOX_PREFIX", "")                  # e.g. "C001_" when rendering a character mesh
 M = "/Game/Characters/_Shared/Anims/Mocap/"
 T = "/Game/Characters/_Shared/Anims/Test/"
 JOBS = [(n, [(M + "A_Mocap_" + n, 0, 0)]) for n in
@@ -129,6 +130,7 @@ def start_job(i):
     cc.set_editor_property("capture_source", unreal.SceneCaptureSource.SCS_FINAL_COLOR_LDR)
     for o in others:
         cc.hide_actor_components(o, True)
+    name = PREFIX + name
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     state.update(actors=acts, cap=cap, rt=rt, frame=0, n=int(round(length * FPS)) + 1, phase=0)
     state["manifest"][name] = {"frames": state["n"], "seconds": round(length, 2),
@@ -186,7 +188,7 @@ def _tick():
         c0 = state["actors"][0][1]
         unreal.log(f"[XOX] f{state['frame']} hand_r {c0.get_socket_location('hand_r')}")
     state["cap"].capture_component2d.capture_scene()
-    name = JOBS[state["job"]][0]
+    name = PREFIX + JOBS[state["job"]][0]
     unreal.RenderingLibrary.export_render_target(world, state["rt"], os.path.join(OUT, name), f"{state['frame']:04d}.png")
     state["frame"] += 1
     state["phase"] = 0

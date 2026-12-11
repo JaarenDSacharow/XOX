@@ -1,0 +1,130 @@
+{
+ "textures": {
+  "T_C001_Fight_Body_BC": {
+   "srgb": true,
+   "size": [
+    4096,
+    4096
+   ]
+  },
+  "T_C001_Fight_Body_ILM": {
+   "srgb": false,
+   "size": [
+    4096,
+    4096
+   ]
+  },
+  "T_C001_Fight_Eyes_BC": {
+   "srgb": true,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_C001_Fight_Eyes_ILM": {
+   "srgb": false,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_C001_Fight_Face_BC": {
+   "srgb": true,
+   "size": [
+    2048,
+    2048
+   ]
+  },
+  "T_C001_Fight_Face_ILM": {
+   "srgb": false,
+   "size": [
+    2048,
+    2048
+   ]
+  },
+  "T_C001_Fight_Face_Shadow": {
+   "srgb": false,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_C001_Fight_Gear_BC": {
+   "srgb": true,
+   "size": [
+    2048,
+    2048
+   ]
+  },
+  "T_C001_Fight_Gear_ILM": {
+   "srgb": false,
+   "size": [
+    2048,
+    2048
+   ]
+  },
+  "T_C001_Fight_Hair_BC": {
+   "srgb": true,
+   "size": [
+    2048,
+    2048
+   ]
+  },
+  "T_C001_Fight_Hair_ILM": {
+   "srgb": false,
+   "size": [
+    2048,
+    2048
+   ]
+  }
+ },
+ "materials": {
+  "Body": "/Game/Characters/C001/Materials/MI_C001_Fight_Body",
+  "Face": "/Game/Characters/C001/Materials/MI_C001_Fight_Face",
+  "Hair": "/Game/Characters/C001/Materials/MI_C001_Fight_Hair",
+  "Gear": "/Game/Characters/C001/Materials/MI_C001_Fight_Gear",
+  "Eyes": "/Game/Characters/C001/Materials/MI_C001_Fight_Eyes"
+ },
+ "mesh_slots": [
+  {
+   "slot": "MI_C001_Fight_Body",
+   "material": "Body"
+  },
+  {
+   "slot": "MI_C001_Fight_Face",
+   "material": "Face"
+  },
+  {
+   "slot": "MI_C001_Fight_Gear",
+   "material": "Gear"
+  },
+  {
+   "slot": "MI_C001_Fight_Hair",
+   "material": "Hair"
+  },
+  {
+   "slot": "MI_C001_Fight_Eyes",
+   "material": "Eyes"
+  }
+ ],
+ "outline": true,
+ "lod_regenerate": true,
+ "lods": [
+  {
+   "lod": 0,
+   "triangles": 38464
+  },
+  {
+   "lod": 1,
+   "triangles": 9615
+  },
+  {
+   "lod": 2,
+   "triangles": 4806
+  },
+  {
+   "lod": 3,
+   "triangles": 2403
+  }
+ ]
+}

@@ -5,5 +5,5 @@
   "/All/Game/Characters/_Shared/Materials/MI_XOX_Cel_RefSkin.MI_XOX_Cel_RefSkin",
   "/All/Game/Characters/_Shared/Materials/MI_XOX_Cel_RefSkin.MI_XOX_Cel_RefSkin"
  ],
- "ref_mesh_overlay": "<Object '/Game/Characters/_Shared/Materials/MI_XOX_Outline_Default.MI_XOX_Outline_Default' (0x000001802F817000) Class 'MaterialInstanceConstant'>"
+ "ref_mesh_overlay": "<Object '/Game/Characters/_Shared/Materials/MI_XOX_Outline_Default.MI_XOX_Outline_Default' (0x00000280C9EE1000) Class 'MaterialInstanceConstant'>"
 }

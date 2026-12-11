@@ -1,0 +1,22 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Characters/C001_Rin/03_Export/SK_C001_Body_Fight.fbx",
+ "asset": "/Game/Characters/C001/SK_C001_Body_Fight",
+ "imported": [
+  "/Game/Characters/C001/SK_C001_Body_Fight.SK_C001_Body_Fight"
+ ],
+ "skeletons_before": [
+  "/Game/Characters/C901/body_final_v3_Skeleton",
+  "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+  "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+  "/Game/Characters/_Shared/SKEL_Fighter"
+ ],
+ "skeletons_after": [
+  "/Game/Characters/C901/body_final_v3_Skeleton",
+  "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+  "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+  "/Game/Characters/_Shared/SKEL_Fighter"
+ ],
+ "new_skeletons": [],
+ "mesh_skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "pass": true
+}

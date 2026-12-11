@@ -90,6 +90,7 @@ WHITE = "/Engine/EngineResources/WhiteSquareTexture"
 BLACK = "/Engine/EngineResources/Black"
 inputs = {
     "UV": node(unreal.MaterialExpressionTextureCoordinate, -1500, -900),
+    "FaceUV": node(unreal.MaterialExpressionTextureCoordinate, -1500, -860, coordinate_index=1),   # face shadow lookup (UV1)
     "N": node(unreal.MaterialExpressionVertexNormalWS, -1500, -820),
     "V": node(unreal.MaterialExpressionCameraVectorWS, -1500, -760),
     "L": mpcp("KeyLightDir", -700), "LightCol": mpcp("KeyLightColor", -640), "Ambient": mpcp("Ambient", -580),
@@ -140,7 +141,7 @@ float lit = smoothstep(th - Soft, th + Soft, hl);
 float3 lh = normalize(float3(l.xy, 0) + 1e-5);
 float fwd = dot(normalize(HF.xyz), lh);
 float rgt = dot(normalize(HR.xyz), lh);
-float2 uvF = rgt > 0 ? UV : float2(1 - UV.x, UV.y);
+float2 uvF = rgt > 0 ? FaceUV : float2(1 - FaceUV.x, FaceUV.y);   // UV1: front projection, symmetric about u = 0.5
 float sdf = Texture2DSample(SDFTex, SDFTexSampler, uvF).r;
 float ang = acos(clamp(fwd, -1, 1)) / 3.14159265;
 float faceLit = step(ang, sdf);

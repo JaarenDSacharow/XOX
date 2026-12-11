@@ -18,7 +18,7 @@ state = {"ticks": 0, "shot": 0, "handle": None}
 SHOTS = [("CAM_VN_CloseUp", "editor_closeup.png"), ("CAM_Gameplay", "editor_gameplay.png"), ("CAM_Overview", "editor_overview.png")]
 if os.environ.get("XOX_SHOTS"):  # e.g. XOX_SHOTS=CAM_SM_C001_Fight_LikenessRef_Full,CAM_SM_C001_Fight_LikenessRef_Face
     SHOTS = [(c, f"editor_{c}.png") for c in os.environ["XOX_SHOTS"].split(",")]
-WARMUP_TICKS = 600          # shaders/DDC settle (ticks run even when the window is unfocused)
+WARMUP_TICKS = int(os.environ.get("XOX_WARMUP", 600))   # shaders/DDC settle (ticks run even when the window is unfocused)
 BETWEEN = 30
 
 

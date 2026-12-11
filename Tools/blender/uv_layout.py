@@ -111,6 +111,69 @@ sc.tool_settings.use_uv_select_sync = True
 bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=0.004)
 bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
 bpy.ops.object.mode_set(mode="OBJECT")
+# lid folds (the eye socket under the upper lid) can still overlap: cut overlapping polys out as their own islands
+def overlapping_polys(mat_index, grid=1024, mesh=None):
+    mesh = mesh or me
+    mesh.calc_loop_triangles()
+    uvd = mesh.uv_layers[0].data
+    tris = [t for t in mesh.loop_triangles if t.material_index == mat_index]
+    owner = np.full((grid, grid), -1, np.int64)
+    bad = set()
+    for ti, t in enumerate(tris):
+        p_ = np.array([uvd[li].uv[:] for li in t.loops]) * grid
+        x0, x1 = int(max(0, np.floor(p_[:, 0].min()))), int(min(grid - 1, np.ceil(p_[:, 0].max())))
+        y0, y1 = int(max(0, np.floor(p_[:, 1].min()))), int(min(grid - 1, np.ceil(p_[:, 1].max())))
+        if x1 < x0 or y1 < y0:
+            continue
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+        (ax, ay), (bx, by), (cx, cy) = p_
+        d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(d) < 1e-12:
+            continue
+        l1 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / d
+        l2 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / d
+        ins = (l1 > 1e-4) & (l2 > 1e-4) & (1 - l1 - l2 > 1e-4)
+        iy, ix = np.nonzero(ins)
+        prev = owner[iy + y0, ix + x0]
+        for pv in np.unique(prev[prev >= 0]):
+            if not (set(tris[pv].vertices) & set(t.vertices)):
+                bad.add(tris[pv].polygon_index)
+                bad.add(t.polygon_index)
+        owner[iy + y0, ix + x0] = ti
+    return bad
+
+
+for rnd in range(3):
+    bad = overlapping_polys(1)
+    if not bad:
+        break
+    # grow by one ring so each cut-out island is a clean patch, seam its border, unwrap + pack the face again
+    grow = set(bad)
+    for e in me.edges:
+        pass
+    vset = {v for pi in bad for v in me.polygons[pi].vertices}
+    grow |= {p.index for p in me.polygons if is_face[p.index] and any(v in vset for v in p.vertices)}
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for e in bm.edges:
+        fs = [f.index for f in e.link_faces]
+        if len(fs) == 2 and bool(is_face[fs[0]]) and bool(is_face[fs[1]]) and ((fs[0] in grow) != (fs[1] in grow)):
+            e.seam = True
+    bm.to_mesh(me)
+    bm.free()
+    set_only([body], body)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="DESELECT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for p in me.polygons:
+        p.select = bool(is_face[p.index])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=0.004)
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    rep.setdefault("face_fold_fix", []).append({"round": rnd, "overlapping_polys": len(bad), "cut_out": len(grow)})
+rep["face_overlap_polys_final"] = len(overlapping_polys(1))
+
 # UV1: front projection for the face shadow map
 if len(me.uv_layers) < 2:
     me.uv_layers.new(name="UV1_FaceShadow")
@@ -158,6 +221,44 @@ def unwrap_pack(objs, slot, smart=True, margin=0.006):
 # hair: the Meshy UVs span the whole head atlas; give it its own layout (the M4 bake reads the Meshy texture)
 unwrap_pack([hair], "Hair", margin=0.003)
 unwrap_pack([gloves, choker], "Gear")
+
+
+def fix_folds(objs, slot, rounds=3):
+    """Decimation / solidify folds: re-project the overlapping polys as their own islands, then re-pack the slot."""
+    log = []
+    for rnd in range(rounds):
+        bad = {o.name: overlapping_polys(0, mesh=o.data) for o in objs}
+        n_bad = sum(len(b) for b in bad.values())
+        log.append(n_bad)
+        if not n_bad:
+            break
+        set_only(objs, objs[0])
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        for o in objs:
+            vset = {v for pi in bad[o.name] for v in o.data.polygons[pi].vertices}
+            for p in o.data.polygons:
+                p.select = p.index in bad[o.name] or any(v in vset for v in p.vertices)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(30), island_margin=0.003)
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.select_all(action="SELECT")
+        bpy.ops.uv.pack_islands(rotate=True, margin=0.003)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    rep.setdefault("fold_fix", {})[slot] = log
+
+
+# hair + gear: the decimated / solidified meshes fold, and any projection-based unwrap overlaps somewhere. Lightmap
+# pack gives every face its own island: no overlap by construction; their colours are near-uniform, the bake margin
+# hides the seams.
+for objs in ([hair], [gloves, choker]):
+    set_only(objs, objs[0])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.lightmap_pack(PREF_CONTEXT="ALL_FACES", PREF_PACK_IN_ONE=True, PREF_MARGIN_DIV=0.3)
+    bpy.ops.object.mode_set(mode="OBJECT")
+rep["hair_gear_uv"] = "lightmap pack (one island per face)"
 unwrap_pack(eyes, "Eyes", smart=False)                 # MakeHuman eye/teeth UVs, packed side by side
 
 
