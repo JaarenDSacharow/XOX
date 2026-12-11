@@ -2,7 +2,7 @@
 
 | Clip | Meshy task | Prompt (summary) | Cost |
 |---|---|---|---|
-| `A_Fighter_ClinchAttack.fbx` | `01a26251-c411-7449-b2a5-34908c2d4a3c` | orthodox guard → step in → collar tie, pull head down | 10 credits |
+| `A_Fighter_ClinchAttack.fbx` | `01a26503-e8f2-7526-9b0c-23b4ff43446c` (v2; v1 `01a26251-c411-…` put the hands over its own head) | orthodox guard → step in → both hands forward at shoulder height cupping the neck at arm's length, elbows tucked → pull down | 10 credits (+10 for v1) |
 | `A_Fighter_ClinchDefend.fbx` | `01a26251-cd60-7229-96cf-2b451e3999da` | caught in a collar tie: posture breaks, hands to biceps | 10 credits |
 
 **Pipeline:**
@@ -12,5 +12,5 @@
 4. The output is imported onto `SKEL_Fighter` with `Tools/ue/import_animation.py` → `/Game/Characters/_Shared/Anims/Mocap/A_Mocap_Clinch{Attack,Defend}`.
 
 **Notes:**
-- Before the grapple station's hand IK, the attacker's hands sit 12–51 cm from the opponent's neck grip; the IK closes that gap (≤ 0.81 cm in all four test pairings).
+- v2 reaches forward at head height through 1–2 s (hands ~50 cm in front of the head) and returns to guard by ~3 s. The grapple station samples the hold at 1.8 s; its hand IK puts the hands on the defender's neck (≤ 1.29 cm in all four test pairings).
 - The defender's clip shuffles about 1 m sideways; the station ignores that travel.
