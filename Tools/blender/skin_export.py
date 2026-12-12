@@ -266,14 +266,49 @@ if WEIGHTS == "quinn":
     bpy.ops.object.modifier_apply(modifier="qw")
     # side rule: nearest-surface copy lets inner thighs / armpits pick up the other side's bones; a vertex left of the
     # centre line (x > +2 cm) keeps only *_l / centre bones, right of it only *_r / centre bones; renormalise
+    # Below the crotch the side comes from which leg the vertex belongs to (mesh connectivity), not from its x: Rin's
+    # inner thighs and knees touch and cross the centre line, and an x rule gave a strip of each inner leg to the
+    # other leg (the skin "caught" between the legs in a kick).
     gid = {g.index: g.name for g in body.vertex_groups}
+    Pv = np.array([tuple(v.co) for v in body.data.vertices])
+    leg_side = {}
+    zc = 0.8 * NEW["thigh_l"].z
+    for _ in range(30):
+        sel = Pv[:, 2] < zc
+        par = {}
+        def find(i):
+            while par.setdefault(i, i) != i:
+                par[i] = par[par[i]]
+                i = par[i]
+            return i
+        for e in body.data.edges:
+            a_, b_ = e.vertices
+            if sel[a_] and sel[b_]:
+                ra, rb = find(a_), find(b_)
+                if ra != rb:
+                    par[ra] = rb
+        comps = {}
+        for i in np.nonzero(sel)[0]:
+            comps.setdefault(find(int(i)), []).append(int(i))
+        big = sorted(comps.values(), key=len, reverse=True)
+        if len(big) >= 2 and len(big[1]) > 0.3 * len(big[0]):
+            for c in big[:2]:
+                sd = "l" if Pv[c, 0].mean() > 0 else "r"
+                for i in c:
+                    leg_side[i] = sd
+            break
+        zc -= 1.0
+    rep["leg_split_z_cm"] = round(float(zc), 1) if leg_side else None
+    rep["leg_side_verts"] = len(leg_side)
     dropped = 0
     for v in body.data.vertices:
         x = v.co.x
-        legs = v.co.z < 0.8 * NEW["thigh_l"].z               # below the hips the legs are separate: no centre band
-        if abs(x) < (0.0 if legs else 2.0) or x == 0.0:
-            continue
-        bad_suffix = "_r" if x > 0 else "_l"
+        if v.index in leg_side:
+            bad_suffix = "_r" if leg_side[v.index] == "l" else "_l"
+        else:
+            if abs(x) < 2.0:
+                continue
+            bad_suffix = "_r" if x > 0 else "_l"
         for ge in list(v.groups):
             if gid[ge.group].endswith(bad_suffix) and ge.weight > 0:
                 body.vertex_groups[gid[ge.group]].remove([v.index])
@@ -353,7 +388,16 @@ rigid(helpers["helper-lower-teeth"], "FACIAL_jaw")
 rigid(helpers["helper-tongue"], "FACIAL_jaw")
 rigid(helpers["helper-l-eye"], "FACIAL_eye_l")
 rigid(helpers["helper-r-eye"], "FACIAL_eye_r")
-for o in (gloves, choker):                            # copy the skin weights under them (choker follows the neck skin)
+# choker: a rigid band (director, ROM round 3). Every vertex gets the same neck_01 / neck_02 blend, so it moves as one
+# piece and slides on the neck instead of stretching with the skin
+for g in list(choker.vertex_groups):
+    choker.vertex_groups.remove(g)
+for bn_, w_ in (("neck_01", 0.6), ("neck_02", 0.4)):
+    choker.vertex_groups.new(name=bn_).add(list(range(len(choker.data.vertices))), w_, "REPLACE")
+choker.parent = arm
+choker.matrix_parent_inverse = arm.matrix_world.inverted()
+(choker.modifiers.get("Armature") or choker.modifiers.new("Armature", "ARMATURE")).object = arm
+for o in (gloves,):                                   # copy the skin weights under them
     for g in list(o.vertex_groups):
         o.vertex_groups.remove(g)
     for g in body.vertex_groups:

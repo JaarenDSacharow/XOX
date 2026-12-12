@@ -15,7 +15,16 @@
    "uv0_overlap": false,
    "max_influences": 4,
    "vertices_over_influence_limit": 0,
-   "shape_keys": []
+   "shape_keys": [
+    "CS_ArmUp_L",
+    "CS_ArmUp_R",
+    "CS_HeadTurn_L",
+    "CS_HeadTurn_R",
+    "CS_HeadDown",
+    "CS_HeadUp",
+    "CS_HeadTilt_L",
+    "CS_HeadTilt_R"
+   ]
   },
   "C001_Fight_Choker": {
    "triangles": 256,
@@ -27,7 +36,7 @@
     "0": 0
    },
    "uv0_overlap": false,
-   "max_influences": 4,
+   "max_influences": 2,
    "vertices_over_influence_limit": 0,
    "shape_keys": []
   },
