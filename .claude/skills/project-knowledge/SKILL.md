@@ -72,6 +72,9 @@ MakeHuman's CC0 game-engine weights **by vertex index** (`XOX_WEIGHTS=makehuman`
 `Tools/ue/out/anim_previews/skin_test_refit.png`. Tried and rejected in the same test: robust weight transfer (about
 the same; `XOX_WEIGHT_COPY=robust` kept, off), UE geodesic voxel binding (binds to the shared skeleton's Quinn pose:
 broken). Old mesh-stage files are in `work/_pre_round12/`. Still open, accepted for now: elbow crimp at full bend.
+Top straps: `bake_textures.py` re-bakes texels the short rays miss with a longer reach (`XOX_BAKE_LONG_RAYS`, 2.5/5 cm)
+before filling skin colour, except on the front of the neck (the choker would smudge it). The straps now run over the
+shoulders; the racerback tops by the neck are still slightly ragged (hidden by hair from most angles).
 Next: when the director accepts, mark 7.1 done; then 8.3 hit/hurt volumes.
 
 The mesh pipeline must run from `wrap_base` for any change to the fit (all stages are automatic):

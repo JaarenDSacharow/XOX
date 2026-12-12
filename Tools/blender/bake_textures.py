@@ -118,6 +118,7 @@ slot_objs = {"Body": [body], "Face": [body], "Hair": [hair], "Gear": [gloves, ch
 # and lashes, which are hair-coloured)
 slot_src = {"Body": [body_t, head_t], "Face": [head_t, body_t], "Hair": [head_t], "Gear": [body_t, head_t],
             "Eyes": [head_t]}
+LONG_RAYS = tuple(float(x) for x in os.environ.get("XOX_BAKE_LONG_RAYS", "2.5,5.0").split(","))
 RAYS = {"Face": (0.5, 1.0), "Body": (0.6, 1.2), "Gear": (0.6, 1.2), "Hair": (1.0, 1.5), "Eyes": (1.0, 1.5)}
 
 
@@ -148,7 +149,7 @@ def set_active_image(slot, img):
                     other.node_tree.nodes.remove(x)
 
 
-def bake(slot, kind, bake_type, res, sources=True):
+def bake(slot, kind, bake_type, res, sources=True, rays=None):
     img = target_image(slot, kind, res, KEY if kind == "BC" else (1, 1, 1, 1))
     set_active_image(slot, img)
     objs = slot_objs[slot]
@@ -159,7 +160,7 @@ def bake(slot, kind, bake_type, res, sources=True):
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     bk.use_selected_to_active = sources
-    bk.cage_extrusion, bk.max_ray_distance = RAYS.get(slot, (1.0, 1.5))
+    bk.cage_extrusion, bk.max_ray_distance = rays or RAYS.get(slot, (1.0, 1.5))
     if bake_type == "DIFFUSE":
         bk.use_pass_direct = bk.use_pass_indirect = False
         bk.use_pass_color = True
@@ -255,8 +256,9 @@ def eye_texture(res):
 
 
 def raster_attr(o, slot, res):
-    """Per-texel world z and normal-y of this slot's surface (rasterised from the UV islands)."""
+    """Per-texel world z, normal-y and |x| of this slot's surface (rasterised from the UV islands)."""
     zz = np.full((res, res), -1e9, np.float32)
+    ax = np.full((res, res), 1e9, np.float32)
     ny = np.zeros((res, res), np.float32)
     m = o.data
     uvd = m.uv_layers[0].data
@@ -265,6 +267,7 @@ def raster_attr(o, slot, res):
             continue
         pts = [np.array(uvd[li].uv) * res for li in p.loop_indices]
         vz = [m.vertices[m.loops[li].vertex_index].co.z for li in p.loop_indices]
+        vx = [abs(m.vertices[m.loops[li].vertex_index].co.x) for li in p.loop_indices]
         for k in range(1, len(pts) - 1):
             a, b, c = pts[0], pts[k], pts[k + 1]
             x0, x1 = int(max(min(a[0], b[0], c[0]), 0)), int(min(max(a[0], b[0], c[0]) + 1, res))
@@ -280,7 +283,8 @@ def raster_attr(o, slot, res):
             ins = (l1 >= -1e-3) & (l2 >= -1e-3) & (1 - l1 - l2 >= -1e-3)
             zz[y0:y1, x0:x1] = np.where(ins, l1 * vz[0] + l2 * vz[k] + (1 - l1 - l2) * vz[k + 1], zz[y0:y1, x0:x1])
             ny[y0:y1, x0:x1] = np.where(ins, p.normal.y, ny[y0:y1, x0:x1])
-    return zz, ny
+            ax[y0:y1, x0:x1] = np.where(ins, l1 * vx[0] + l2 * vx[k] + (1 - l1 - l2) * vx[k + 1], ax[y0:y1, x0:x1])
+    return zz, ny, ax
 
 
 hair_ref = np.array([0.345, 0.22, 0.173])
@@ -299,11 +303,24 @@ for slot in ("Hair", "Face", "Body", "Gear", "Eyes"):
         sat = (rgb.max(axis=1) - rgb.min(axis=1)) / np.maximum(rgb.max(axis=1), 1e-6)
         skinlike = (rgb.max(axis=1) > 0.6) & (sat < 0.35)
         skin_ref = np.median(rgb[skinlike], axis=0) if skinlike.any() else np.array([0.95, 0.82, 0.76])
+    if slot == "Body" and miss.any():
+        # Second, longer-reach pass for the misses (ROM review round 12): around the neck the wrap only relaxes (choker,
+        # head seam), so the body sits 1.5-4 cm off the sculpt there and the short rays missed the top-strap straps
+        # that run up beside the neck; those texels became skin and the straps "vanished into the shoulders".
+        bc2 = bake(slot, "BC", "DIFFUSE", res, rays=LONG_RAYS)
+        key2 = (np.abs(bc2[..., 0] - 1) < 1e-3) & (bc2[..., 1] < 1e-3) & (np.abs(bc2[..., 2] - 1) < 1e-3)
+        bz, bny, bax = raster_attr(body, "Body", res)
+        neck = (((bax < 4.5) & (bz > 131.0)) | ((bax < 6.5) & (bz > 136.5))) & (bny < 0.0)   # front of the neck: long rays reach the choker there (dark smudges)
+        got = miss & ~neck & ~(key2 | (bc2[..., :3].sum(axis=2) < 0.003))
+        bc[got, :3] = bc2[got, :3]
+        rep["body_long_ray_refilled_texels"] = int(got.sum())
+        miss = miss & ~got
+        hit = isl & ~miss
     fill = skin_ref if slot in ("Face", "Body") and skin_ref is not None else np.median(bc[hit][:, :3], axis=0)
     bc[miss, :3] = fill
     if slot == "Face":
         # scalp misses (under the hair) take the hair colour so no skin shows through gaps in the hair shell
-        posz, posny = raster_attr(body, "Face", res)
+        posz, posny, _ax = raster_attr(body, "Face", res)
         brow_z = float(json.load(open(os.path.join(OUT, f"{NAME}_head.json")))["landmarks"]["eye_l_top"]["target"][2]) + 1.5
         scalp = miss & ((posz > brow_z + 1.0) | (posny > 0.15))
         bc[scalp, :3] = hair_ref
