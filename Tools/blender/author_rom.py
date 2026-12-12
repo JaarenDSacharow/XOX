@@ -52,6 +52,25 @@ def rot(bone, axis, deg):
     bpy.context.view_layer.update()
 
 
+def clav_follow(t, fwd_deg, up_deg):
+    """Shoulder-blade follow (scapulohumeral rhythm, ROM review round 6): real arm raises and reaches move the clavicle
+    too (the mocap does, 54-76 deg), and a frozen clavicle leaves the back of the shoulder behind. The clavicle swings
+    the shoulder joint forward (protraction, about UP) and up (elevation), then the upper arm's world rotation is put
+    back, so the arm points exactly where the pose put it; only the joint travels with the shoulder blade."""
+    ua, cl = arm.pose.bones[f"upperarm_{t}"], arm.pose.bones[f"clavicle_{t}"]
+    old = ua.matrix.to_3x3().to_4x4()
+    v = ua.head - cl.head
+    vh = Vector((v.x, v.y, 0)).normalized()
+    if fwd_deg:
+        rot(f"clavicle_{t}", UP, sgn(UP, vh, FWD) * fwd_deg)
+    if up_deg:
+        v = ua.head - cl.head
+        ax = v.cross(UP).normalized()                  # rotating v about v x UP lifts it toward UP
+        rot(f"clavicle_{t}", ax, up_deg)
+    ua.matrix = Matrix.Translation(ua.head) @ old
+    bpy.context.view_layer.update()
+
+
 def move(bone, vec):
     pb = arm.pose.bones[bone]
     pb.matrix = Matrix.Translation(vec) @ pb.matrix
@@ -91,6 +110,7 @@ def p_guard():  # orthodox guard: hands up by the chin, elbows tucked, knees sof
         rot(f"upperarm_{t}", FWD, s * -35)      # adduct towards the body (positive = raise, verified by arms_up)
         rot(f"upperarm_{t}", LEFT, F * 40)      # elbow forward
         rot(f"lowerarm_{t}", LEFT, F * 120)     # fold forearm up to the chin
+        clav_follow(t, 10, 5)
     rot("spine_03", LEFT, LEAN * 8)
 
 
@@ -98,6 +118,7 @@ def p_arms_up():
     rest()
     for s in (1, -1):
         rot(f"upperarm_{side(s)}", FWD, s * 125)
+        clav_follow(side(s), 0, 20)
 
 
 def p_arms_fwd():
@@ -106,6 +127,7 @@ def p_arms_fwd():
         t = side(s)
         rot(f"upperarm_{t}", FWD, s * 50)       # A-pose -> horizontal
         rot(f"upperarm_{t}", UP, SW(s) * 90)    # swing forward
+        clav_follow(t, 20, 10)
 
 
 def p_squat():
@@ -119,6 +141,7 @@ def p_squat():
         rot(f"foot_{t}", LEFT, F * 15)
         rot(f"upperarm_{t}", FWD, s * 50)
         rot(f"upperarm_{t}", UP, SW(s) * 80)
+        clav_follow(t, 18, 8)
     rot("spine_01", LEFT, LEAN * 25)
 
 

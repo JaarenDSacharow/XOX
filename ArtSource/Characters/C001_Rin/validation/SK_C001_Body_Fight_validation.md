@@ -1,7 +1,7 @@
 # Validation: `SK_C001_Body_Fight`
 
 - Asset: `/Game/Characters/C001/SK_C001_Body_Fight`
-- Validated: 2026-12-11T22:35:32 (UE 5.9.0-61469031+++UE5+Release-5.9)
+- Validated: 2026-12-11T23:31:21 (UE 5.9.0-61469031+++UE5+Release-5.9)
 - **Status: In Progress**  (automated FAIL, manual sign-offs incomplete)
 
 | Check | Result | Measured | Limit |

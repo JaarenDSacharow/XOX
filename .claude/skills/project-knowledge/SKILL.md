@@ -85,6 +85,7 @@ Pipeline:
 - **Driver curves:** `Tools/ue/bake_corrective_curves.py` bakes them into `A_Fighter_ROM` and the mocap clips, and flags them as morph curves on SKEL_Fighter.
 - **Full rebuild order:**
   - Blender: `skin_export` → `make_correctives`.
+  - Full rebuild after a ROM change: `author_rom` → `make_correctives` → UE `import_animation` (ROM) first.
   - UE: either commandlets with the editor closed, or inside the open editor over MCP (`execute_python` with `runpy.run_path` on each `Tools/ue/*.py`, env set in `os.environ`; script arg is a CodeBlock `{content, language: Python}`): `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → render.
   - Renders need their own editor instance (`render_clips.py` loads RigGym and quits the editor; never run it inside the user's editor). Use absolute paths for Blender script args, and an absolute `py C:/DEV/XOX/Tools/ue/render_clips.py` in `-ExecCmds` (a relative path resolves against the engine Binaries folder, the script never runs, and the editor idles forever).
   - Renders: `XOX_CLIPS=Fighter_ROM`, `XOX_PREFIX=C001_` and `C001_Front_` with `XOX_CAM_DIR=0,1,0.12`.
@@ -99,7 +100,8 @@ ROM review rounds:
   - Round 5: skin caught between the legs in the kick.
   - Round 6 (2026-12-11): arms-forward shoulders. Diagnosis: Quinn's weights had a hard arm/spine edge behind the shoulder, swapped sides across Rin's narrower armpit (shards), and up to 0.3 arm weight on the neck base. Re-weighted in `skin_export.py`; ArmUp gated by (1 − ArmFwd). Blender spike counts (>3 cm off neighbours) at ROM 2.6 s: 18 → 0; arms-up 44 → 0; guard 10 → 0.
 - **Awaiting the director's review of round 6.** Check renders at 2.0 s (arms up), 2.6 s (arms forward), 4.0 s (squat).
-  - Known limit: the ROM and test clips never rotate the clavicles (mocap does, 54–76°). A 90° forward swing with a frozen clavicle can't be fully fixed by weights; a squared top-back corner of the shoulder may remain. Tested in Blender: adding ~20° protraction / 10° elevation to the clavicle removes it. Director decision pending: add shoulder-blade follow to the ROM (`author_rom.py`) and/or a runtime auto-clavicle in the post-process AnimBP.
+  - Shoulder-blade follow added to the ROM (director-approved, 2026-12-11): `clav_follow()` in `author_rom.py` rotates the clavicle forward/up, then restores the upper arm's world rotation (arm direction unchanged, joint moves 3–5 cm). Arms forward 20°/10°, squat 18°/8°, arms up 0°/20°, guard 10°/5°. ROM re-imported in UE with `import_animation.py` (XOX_ANIM_FBX/DEST/NAME), then the full rebuild. The test clips (A_Test_*) still don't move the clavicles.
+  - For review: a small ridge where the trapezius meets the choker with the arms forward; squared-looking shoulder tops in the squat from the front (same as before the change: deltoid end-on plus the lumpy bind-pose shoulder).
   - Small flap on the right shoulder-cap top is the lumpy bind-pose shoulder (paint-over item 4), not weights.
 - **Then:** once the director approves the ROM, mark 7.1 done. Update its note in `tasks.md`.
 
