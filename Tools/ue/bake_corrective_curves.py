@@ -7,6 +7,7 @@ Per frame, in component space:
   CS_HeadTurn_L/R: head yaw relative to spine_05 (sign -> side), 1.0 at the ROM's neck_turn
   CS_HeadDown/Up : head pitch relative to spine_05, 1.0 at the ROM's neck_down / neck_up
   CS_HeadTilt_L/R: head roll relative to spine_05, 1.0 at the ROM's neck_tilt
+  CS_KneeBend_L/R: knee bend (thigh / shin angle) above bind, 1.0 at the ROM guard's bend (~30 deg) and beyond
 Report: Tools/ue/out/corrective_curves.json
 """
 import json
@@ -90,6 +91,12 @@ def leg_elev(p, s):         # thigh elevation (degrees above straight down), pel
     return math.degrees(math.asin(max(-1.0, min(1.0, seg_dir(p, f"thigh_{s}", f"calf_{s}", "pelvis", PQ0)[2])))) + 90.0
 
 
+def knee_flex(p, s):        # knee bend: angle between the thigh and the shin (degrees)
+    a = norm([x - y for x, y in zip(v3(bp(p, f"calf_{s}").translation), v3(bp(p, f"thigh_{s}").translation))])
+    b = norm([x - y for x, y in zip(v3(bp(p, f"foot_{s}").translation), v3(bp(p, f"calf_{s}").translation))])
+    return math.degrees(math.acos(max(-1.0, min(1.0, dot(a, b)))))
+
+
 e0 = {s: arm_elev(ref, s) for s in "lr"}
 rom = {k: pose(ROM, t) for k, t in (("arms_up", 2.0), ("turn", 260 / FPS), ("down", 280 / FPS), ("up", 300 / FPS),
                                      ("tilt", 320 / FPS))}
@@ -98,6 +105,8 @@ y_rom = angles(rom["turn"])[0]
 p_down, p_up = angles(rom["down"])[1], angles(rom["up"])[1]
 r_tilt = angles(rom["tilt"])[2]
 rom_fwd, rom_kick = pose(ROM, 2.6), pose(ROM, 5.3)
+K0 = {s: knee_flex(ref, s) for s in "lr"}
+K1 = knee_flex(pose(ROM, 20 / FPS), "l")           # the ROM guard (knees ~30 deg): CS_KneeBend's pose; full beyond it
 F0 = {s: arm_fwd(ref, s) for s in "lr"}
 F1 = {s: arm_fwd(rom_fwd, s) for s in "lr"}
 G0 = {s: leg_elev(ref, s) for s in "lr"}
@@ -106,7 +115,7 @@ DEADF, DEADG = 0.25, 20.0
 DEAD = 15.0                                        # degrees of arm raise before the shoulder corrective starts
 rep = {"bind_arm_elev": e0, "rom_arms_up_elev": e1, "rom_yaw": y_rom, "rom_pitch_down": p_down, "rom_pitch_up": p_up,
        "rom_roll": r_tilt, "arm_fwd_bind": F0, "arm_fwd_rom": F1, "leg_elev_bind": G0,
-       "leg_elev_rom_kick": G1, "clips": {}}
+       "leg_elev_rom_kick": G1, "knee_flex_bind": K0, "knee_flex_rom_guard": K1, "clips": {}}
 
 
 def clamp01(x):
@@ -114,7 +123,7 @@ def clamp01(x):
 
 
 NAMES = ["CS_ArmUp_L", "CS_ArmUp_R", "CS_HeadTurn_L", "CS_HeadTurn_R", "CS_HeadDown", "CS_HeadUp", "CS_HeadTilt_L",
-         "CS_HeadTilt_R", "CS_ArmFwd_L", "CS_ArmFwd_R", "CS_LegUp_L", "CS_LegUp_R"]
+         "CS_HeadTilt_R", "CS_ArmFwd_L", "CS_ArmFwd_R", "CS_LegUp_L", "CS_LegUp_R", "CS_KneeBend_L", "CS_KneeBend_R"]
 for anim in CLIPS:
     L = AL.get_sequence_length(anim)
     n = max(2, int(L * FPS) + 1)
@@ -134,6 +143,8 @@ for anim in CLIPS:
         leg = {s: clamp01((leg_elev(p, s) - G0[s] - DEADG) / max(G1 - G0["r"] - DEADG, 1.0)) for s in "lr"}
         for s, S, o_ in (("l", "L", "r"), ("r", "R", "l")):
             vals[f"CS_LegUp_{S}"].append(leg[s] * (1.0 - leg[o_]))
+        for s, S in (("l", "L"), ("r", "R")):
+            vals[f"CS_KneeBend_{S}"].append(clamp01((knee_flex(p, s) - K0[s]) / max(K1 - K0["l"], 1.0)))
         yaw, pitch, roll = angles(p)
         same = (yaw * y_rom) > 0
         vals["CS_HeadTurn_L"].append(clamp01(abs(yaw) / max(abs(y_rom), 1)) if same else 0.0)

@@ -24,6 +24,11 @@
   "r": 2.6722141916841764
  },
  "leg_elev_rom_kick": 113.08089279885301,
+ "knee_flex_bind": {
+  "l": 1.093468270811845,
+  "r": 1.0934629679625063
+ },
+ "knee_flex_rom_guard": 31.05688970209333,
  "clips": {
   "A_Fighter_ROM": {
    "CS_ArmUp_L": 1.0,
@@ -37,7 +42,9 @@
    "CS_ArmFwd_L": 1.0,
    "CS_ArmFwd_R": 1.0,
    "CS_LegUp_L": 0.25,
-   "CS_LegUp_R": 1.0
+   "CS_LegUp_R": 1.0,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_ClinchAttack": {
    "CS_ArmUp_L": 0.42,
@@ -51,7 +58,9 @@
    "CS_ArmFwd_L": 0.73,
    "CS_ArmFwd_R": 1.0,
    "CS_LegUp_L": 0.44,
-   "CS_LegUp_R": 0.51
+   "CS_LegUp_R": 0.51,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_ClinchAttack_Entry": {
    "CS_ArmUp_L": 0.42,
@@ -65,7 +74,9 @@
    "CS_ArmFwd_L": 0.7,
    "CS_ArmFwd_R": 1.0,
    "CS_LegUp_L": 0.36,
-   "CS_LegUp_R": 0.51
+   "CS_LegUp_R": 0.51,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_ClinchAttack_Held": {
    "CS_ArmUp_L": 0.42,
@@ -79,7 +90,9 @@
    "CS_ArmFwd_L": 0.73,
    "CS_ArmFwd_R": 1.0,
    "CS_LegUp_L": 0.44,
-   "CS_LegUp_R": 0.51
+   "CS_LegUp_R": 0.51,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_ClinchAttack_HoldLoop": {
    "CS_ArmUp_L": 0.19,
@@ -93,7 +106,9 @@
    "CS_ArmFwd_L": 0.7,
    "CS_ArmFwd_R": 0.64,
    "CS_LegUp_L": 0.02,
-   "CS_LegUp_R": 0.17
+   "CS_LegUp_R": 0.17,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_ClinchAttack_Release": {
    "CS_ArmUp_L": 0.35,
@@ -107,7 +122,9 @@
    "CS_ArmFwd_L": 0.73,
    "CS_ArmFwd_R": 1.0,
    "CS_LegUp_L": 0.44,
-   "CS_LegUp_R": 0.16
+   "CS_LegUp_R": 0.16,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_ClinchDefend": {
    "CS_ArmUp_L": 0.53,
@@ -121,7 +138,9 @@
    "CS_ArmFwd_L": 0.99,
    "CS_ArmFwd_R": 0.74,
    "CS_LegUp_L": 0.53,
-   "CS_LegUp_R": 0.46
+   "CS_LegUp_R": 0.46,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_CrossPunch": {
    "CS_ArmUp_L": 0.02,
@@ -135,7 +154,9 @@
    "CS_ArmFwd_L": 0.78,
    "CS_ArmFwd_R": 0.85,
    "CS_LegUp_L": 0.34,
-   "CS_LegUp_R": 0.16
+   "CS_LegUp_R": 0.16,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_FightingIdle": {
    "CS_ArmUp_L": 0.03,
@@ -149,7 +170,9 @@
    "CS_ArmFwd_L": 0.0,
    "CS_ArmFwd_R": 0.97,
    "CS_LegUp_L": 0.08,
-   "CS_LegUp_R": 0.0
+   "CS_LegUp_R": 0.0,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_LeadJab": {
    "CS_ArmUp_L": 0.39,
@@ -163,7 +186,9 @@
    "CS_ArmFwd_L": 0.47,
    "CS_ArmFwd_R": 0.79,
    "CS_LegUp_L": 0.17,
-   "CS_LegUp_R": 0.22
+   "CS_LegUp_R": 0.22,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_LongLeftSideStep": {
    "CS_ArmUp_L": 0.03,
@@ -177,7 +202,9 @@
    "CS_ArmFwd_L": 0.58,
    "CS_ArmFwd_R": 0.93,
    "CS_LegUp_L": 0.08,
-   "CS_LegUp_R": 0.21
+   "CS_LegUp_R": 0.21,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_LongRightSideStep": {
    "CS_ArmUp_L": 0.02,
@@ -191,7 +218,9 @@
    "CS_ArmFwd_L": 0.56,
    "CS_ArmFwd_R": 0.92,
    "CS_LegUp_L": 0.1,
-   "CS_LegUp_R": 0.27
+   "CS_LegUp_R": 0.27,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_RoundhouseKick": {
    "CS_ArmUp_L": 0.53,
@@ -205,7 +234,9 @@
    "CS_ArmFwd_L": 0.37,
    "CS_ArmFwd_R": 0.94,
    "CS_LegUp_L": 0.22,
-   "CS_LegUp_R": 0.31
+   "CS_LegUp_R": 0.31,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   },
   "A_Mocap_RoundhouseKickB": {
    "CS_ArmUp_L": 0.03,
@@ -219,7 +250,9 @@
    "CS_ArmFwd_L": 0.86,
    "CS_ArmFwd_R": 0.8,
    "CS_LegUp_L": 0.3,
-   "CS_LegUp_R": 0.53
+   "CS_LegUp_R": 0.53,
+   "CS_KneeBend_L": 1.0,
+   "CS_KneeBend_R": 1.0
   }
  },
  "skeleton_meta_before": {
@@ -234,7 +267,9 @@
   "CS_ArmFwd_L": true,
   "CS_ArmFwd_R": true,
   "CS_LegUp_L": true,
-  "CS_LegUp_R": true
+  "CS_LegUp_R": true,
+  "CS_KneeBend_L": true,
+  "CS_KneeBend_R": true
  },
  "skeleton_meta_after": {
   "CS_ArmUp_L": true,
@@ -248,6 +283,8 @@
   "CS_ArmFwd_L": true,
   "CS_ArmFwd_R": true,
   "CS_LegUp_L": true,
-  "CS_LegUp_R": true
+  "CS_LegUp_R": true,
+  "CS_KneeBend_L": true,
+  "CS_KneeBend_R": true
  }
 }

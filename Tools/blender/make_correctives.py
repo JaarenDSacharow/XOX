@@ -171,9 +171,20 @@ add_shape("CS_ArmFwd_R", mirrored(d))
 LEG_R = float(os.environ.get("XOX_CORR_LEG_RADIUS", 18.0))
 crotch = np.array([0.0, (bone_head("thigh_l")[1] + bone_head("thigh_r")[1]) / 2, bone_head("thigh_r")[2] - 12.0])
 leg_r = np.maximum(region(bone_head("thigh_r") + np.array([2.0, 0.0, -8.0]), LEG_R), region(crotch, 12.0)) *     (P0[:, 0] < 3.0) * (P0[:, 2] > bone_head("thigh_r")[2] - 35.0)
-d = corrective(TIMES["leg_up_r"], leg_r, iters=int(os.environ.get("XOX_CORR_LEG_ITERS", 80)))
+d = corrective(TIMES["leg_up_r"], leg_r, iters=int(os.environ.get("XOX_CORR_LEG_ITERS", 150)))
 add_shape("CS_LegUp_R", d)
 add_shape("CS_LegUp_L", mirrored(d))
+# knee bend (ROM review round 8): a bent knee with linear-blend skinning collapses the front of the thigh just above the
+# kneecap into a dent (director: the jab stance). Built on the left knee only (vertices weighted to the left leg), from
+# the ROM pose XOX_CORR_KNEE_T (guard 0.67 s: ~30 deg, the fighting-stance bend), mirrored for the right.
+KNEE_R = float(os.environ.get("XOX_CORR_KNEE_RADIUS", 13.0))
+left_leg = np.array([sum(w for n_, w in ws if n_.startswith(("thigh", "calf")) and n_.endswith("_l")) for ws in WV])
+_kx = bone_head("calf_l")[0]
+# not the inner side: there the knees touch, and the smoothed shape pushed the two into each other
+knee_l = region(bone_head("calf_l"), KNEE_R) * (left_leg > 0.5) * np.clip((P0[:, 0] - (_kx - 3.0)) / 3.0, 0, 1)
+d = corrective(float(os.environ.get("XOX_CORR_KNEE_T", 0.67)), knee_l, iters=int(os.environ.get("XOX_CORR_KNEE_ITERS", 100)))
+add_shape("CS_KneeBend_L", d)
+add_shape("CS_KneeBend_R", mirrored(d))
 # neck: the ROM turns / tilts to one side; mirror for the other
 side_turn = "L"
 d = corrective(TIMES["neck_turn"], neck_band)

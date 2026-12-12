@@ -67,7 +67,7 @@ These are not obvious from the code:
 
 **No tech artist.** The project has only a line (2D) artist. The director reviews the ROM, and Claude does all rigging and skinning fixes. Don't plan work that assumes a tech artist hand-paints weights.
 
-**In progress: task 7.1, the ROM review of C001's skinning.** Round 7 (shoulder fins from the bind mesh) is committed and awaits the director's review.
+**In progress: task 7.1, the ROM review of C001's skinning.** Round 8 (knees, kick crotch) is committed and awaits the director's review.
 
 Pipeline:
 
@@ -77,11 +77,12 @@ Pipeline:
   - pelvis fade on the inner thighs;
   - outlier repair, with the leg rules re-applied last;
   - shoulder smoothing;
+  - round 8 crotch fill (`XOX_CROTCH_FILL=1`): harmonic fill over |x| < 7 cm from 8 cm below to 10 cm above the leg split, then the leg rules again;
   - round 7 shoulder re-solve (`XOX_SHOULDER_ARAP=1`): each shoulder re-solved as-rigid-as-possible against the clean T-pose (`<name>_baked.blend`, same topology), torso and arm fixed; then a fold untangle pass (`XOX_UNTANGLE=1`, Taubin);
   - round 6 shoulder re-weight (`XOX_SHOULDER_REWEIGHT=1`): harmonic fill behind the shoulder with a clavicle bias on the scapula; armpit side rule by vertex normal; posterior-fold smoothing; no arm weight within 6–10 cm of the neck axis;
   - the choker is a rigid band (neck_01 0.6 / neck_02 0.4).
-- **Corrective shapes:** 12 shapes built by `Tools/blender/make_correctives.py`:
-  - `CS_ArmUp_L/R`, `CS_ArmFwd_L/R`, `CS_LegUp_L/R`;
+- **Corrective shapes:** 14 shapes built by `Tools/blender/make_correctives.py` (CS_ArmUp/ArmFwd zero since round 7, so UE holds 10 morphs):
+  - `CS_ArmUp_L/R`, `CS_ArmFwd_L/R`, `CS_LegUp_L/R` (150 iterations), `CS_KneeBend_L/R` (ROM guard, 100 iterations, not the inner knee);
   - `CS_HeadTurn_L/R`, `CS_HeadDown`, `CS_HeadUp`, `CS_HeadTilt_L/R`.
 - **Driver curves:** `Tools/ue/bake_corrective_curves.py` bakes them into `A_Fighter_ROM` and the mocap clips, and flags them as morph curves on SKEL_Fighter.
 - **Full rebuild order:**
@@ -103,7 +104,11 @@ ROM review rounds:
 - Round 7 (2026-12-11): director still saw fins on the shoulders whenever the arms extend forward (punching). Root cause: the bind mesh itself. `pose_to_bind.py`'s T→A arm drop stretched triangles over the shoulder (edges to 9.8 cm vs 1.7 median) and folded them; my spike metric missed it. Fixed by the ARAP re-solve in `skin_export.py`. On the clean shoulder the CS_ArmUp / CS_ArmFwd correctives made fins, so they are zero by default (`XOX_CORR_SHOULDER_ITERS` / `XOX_CORR_FWD_ITERS` > 0 bring them back); UE drops the empty morphs (8 morphs now), their curves drive nothing.
   - Measure with folded faces, not spikes: scratch `posed_folds.py` approach (adjacent face normals dot < −0.3 in the shoulder region, per frame over a clip). Jab 133 → 21, cross 141 → 23, guard 357 → 0, ROM key poses 83 → 54 (the rest: armpit/chest crease under the arm, elbow crease). Meshy clinch 965 → 596, not yet inspected.
   - Squat (4.0 s) fin under the seat: not the shorts; both CS_LegUp shapes fired and stacked at the crotch midline. Gated in `bake_corrective_curves.py`: LegUp_s × (1 − LegUp_other); kick keeps 1.0, squat ≤ 0.25. A ~2 cm ragged crotch seam remains under the seat.
-- **Awaiting the director's review of round 7.** Videos: C001_(Front_)Fighter_ROM, C001_(Front_)LeadJab, C001_(Front_)CrossPunch. Rendering several clips in two views: `render_clips.py` rewrites `manifest.json` per run, so merge or rewrite it before `encode_clips.py`.
+- Round 8 (2026-12-12): director flagged a sharp dent just above the knee (jab stance) and a white patch on the inner thigh in the ROM kick (5 s).
+  - Knee: bind geometry is clean; Quinn's thigh→calf handover sits wholly above the joint (calf 1.0 at the knee). Re-centring the weights only moved the dent to a kneecap lip, so it is a corrective instead: CS_KneeBend_L/R, driven by knee angle (thigh/shin), 1.0 at the guard's ~31° and beyond.
+  - Kick patch: NOT the texture. Rin's inner thighs are fused (one mesh) from the leg split 64.3 cm up to the shorts hem ~80 cm; in a high kick that strip stretches into a web. Crotch weights jumped (pelvis 0→0.8 across an edge): harmonic crotch fill; CS_LegUp at 150 iterations (folds 14→6). A small crumple may remain; removing it fully means separating the thighs in the mesh (modelling decision for the director).
+  - A wrong turn, reverted: I painted the "gusset" black assuming the skin between the thighs was unpainted shorts; the shorts were correct. Check textured renders at bind before any paint fix.
+- **Awaiting the director's review of round 8.** Videos: C001_(Front_)Fighter_ROM, C001_(Front_)LeadJab, C001_(Front_)CrossPunch. Rendering several clips in two views: `render_clips.py` rewrites `manifest.json` per run, so merge or rewrite it before `encode_clips.py`.
   - Shoulder-blade follow added to the ROM (director-approved, 2026-12-11): `clav_follow()` in `author_rom.py` rotates the clavicle forward/up, then restores the upper arm's world rotation (arm direction unchanged, joint moves 3–5 cm). Arms forward 20°/10°, squat 18°/8°, arms up 0°/20°, guard 10°/5°. ROM re-imported in UE with `import_animation.py` (XOX_ANIM_FBX/DEST/NAME), then the full rebuild. The test clips (A_Test_*) still don't move the clavicles.
   - For review: a small ridge where the trapezius meets the choker with the arms forward; squared-looking shoulder tops in the squat from the front (same as before the change: deltoid end-on plus the lumpy bind-pose shoulder).
   - Small flap on the right shoulder-cap top is the lumpy bind-pose shoulder (paint-over item 4), not weights.

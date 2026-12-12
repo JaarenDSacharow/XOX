@@ -890,6 +890,76 @@ if SHOULDER_REWEIGHT:
         ["spine_03", "spine_04", "spine_05", f"clavicle_{s}", f"upperarm_{s}", f"upperarm_twist_01_{s}",
          f"upperarm_twist_02_{s}"], iters=30) for s, sx in (("l", 1), ("r", -1)))
     rep["shoulder_reweight"]["neck_base_verts"] = neck_no_arm(body, NEW)
+# ---------- crotch handover (ROM review round 8) ----------
+# The crotch bridge around the leg split mixed pelvis and thigh weights abruptly from one vertex to the next (pelvis 0 ->
+# 0.8 across one edge); with a leg raised (kick) those vertices lagged and stuck out between the legs as a small skin
+# flap, which the cel shading lit as a white patch. The band is rebuilt as a harmonic fill from the surrounding weights,
+# then the leg rules are enforced again (own-side bones only below the split, pelvis / spine faded out).
+
+
+def harmonic_fill(obj, free, iters=1500):
+    me_ = obj.data
+    n_ = len(me_.vertices)
+    nb_ = [[] for _ in range(n_)]
+    for e in me_.edges:
+        a_, b_ = e.vertices
+        nb_[a_].append(b_)
+        nb_[b_].append(a_)
+    idx = np.asarray(free)
+    ring = set(idx.tolist())
+    for i in idx:
+        ring.update(nb_[i])
+    ring = np.array(sorted(ring))
+    names = sorted({obj.vertex_groups[ge.group].name for i in ring for ge in me_.vertices[int(i)].groups})
+    col = {nm: k for k, nm in enumerate(names)}
+    W_ = np.zeros((n_, len(names)))
+    for i in ring:
+        for ge in me_.vertices[int(i)].groups:
+            W_[i, col[obj.vertex_groups[ge.group].name]] = ge.weight
+    W_[ring] /= np.maximum(W_[ring].sum(axis=1, keepdims=True), 1e-9)
+    W_[idx] = W_[idx].mean(axis=0)
+    nb_idx = [np.array(nb_[i]) for i in idx]
+    deg = np.array([len(x) for x in nb_idx])
+    flat = np.concatenate(nb_idx)
+    rows = np.repeat(np.arange(len(idx)), deg)
+    for _ in range(iters):
+        acc = np.zeros((len(idx), len(names)))
+        np.add.at(acc, rows, W_[flat])
+        W_[idx] = acc / deg[:, None]
+    for k, nm in enumerate(names):
+        vg = obj.vertex_groups[nm]
+        for i in idx:
+            w = float(W_[i, k])
+            if w > 1e-4:
+                vg.add([int(i)], w, "REPLACE")
+            else:
+                vg.remove([int(i)])
+    return int(len(idx))
+
+
+if os.environ.get("XOX_CROTCH_FILL", "1") == "1" and WEIGHTS == "quinn" and leg_side:
+    Pc = np.array([tuple(v.co) for v in body.data.vertices])
+    band = np.nonzero((np.abs(Pc[:, 0]) < 7.0) & (Pc[:, 2] > zc - 8.0) & (Pc[:, 2] < zc + 10.0))[0]
+    rep["crotch_fill_verts"] = harmonic_fill(body, band)
+    gid = {g.index: g.name for g in body.vertex_groups}
+    for i in band:
+        sd = leg_side.get(int(i))
+        if sd is None:
+            continue
+        v = body.data.vertices[int(i)]
+        bad_suffix = "_r" if sd == "l" else "_l"
+        f_ = float(np.clip((v.co.z - (zc - 8.0)) / 8.0, 0.0, 1.0))
+        for ge in list(v.groups):
+            nm = gid[ge.group]
+            if nm.endswith(bad_suffix):
+                body.vertex_groups[nm].remove([int(i)])
+            elif (nm == "pelvis" or nm.startswith("spine_")) and f_ < 1.0:
+                if f_ <= 0.0:
+                    body.vertex_groups[nm].remove([int(i)])
+                else:
+                    body.vertex_groups[nm].add([int(i)], ge.weight * f_, "REPLACE")
+        if not any(ge.weight > 1e-4 for ge in v.groups):
+            body.vertex_groups[f"thigh_twist_01_{sd}"].add([int(i)], 1.0, "REPLACE")
 # influence limit + normalise
 for o in (body, gloves, choker):
     bpy.context.view_layer.objects.active = o
