@@ -62,22 +62,21 @@ These are not obvious from the code:
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
 
-### Task 8.2 IN PROGRESS (2026-12-12): physics asset built, ragdoll check FAILS
+### Task 8.2 PAUSED (2026-12-12): physics asset in place, knockout joint limits not passing
 
-- `/Game/Characters/C001/SK_C001_Body_Fight_PhysicsAsset` (assigned to the mesh): 17 capsules sized from the mesh,
-  joints with anatomical limits. Built by `Tools/ue/build_physics_asset.py` over MCP: `build(call_tool)`, then
-  `fix_frames` (AddConstraint leaves identity frames: knee pinned at the hip, heap), `finish_hinges` (one-way offsets
-  via ObjectToolset `defaultInstance.angularRotationOffset`), `harden_limits` (no soft limits). Solver set by hand:
-  solverSettings positionIterations 8, projectionIterations 2, maxDepenetrationVelocity 50.
-- Check: `Tools/ue/verify_physics.py` `run(call_tool)` (PIE; RigGym open). Results: no interpenetration (<1 cm) OK;
-  head-only hit reaction OK (head 5.7 cm off the animated twin, hands/pelvis 0.0). FAILS: joints exceed limits by
-  30-120 deg, EVEN dropped from the rest pose with no push (`XOX_KO_FROM_REF=1`) within 0.25 s. The control
-  (animated twin) measures clean, so the measurement is trusted.
-- Findings to act on next: (1) elbows bend BACKWARDS (-54..-90): the elbow hinge offset sign is wrong (knees look
-  right). (2) cone joints overshoot immediately from rest: suspect the limits are not being applied as expected
-  (check swing1/swing2 axis mapping vs the tool doc, which says swing1 = local Y; test one joint at a time with all
-  others locked). Frames were verified identical to Unreal's own auto-generated ones.
-- `SK_C001_Body_Fight.uasset` is LFS-locked by this task; unlock after the fix is committed.
+- Live: `/Game/Characters/C001/SK_C001_Body_Fight_PhysicsAsset`, the ENGINE-GENERATED variant
+  (`build_physics_asset.py` `build_auto`: CreateFromMesh pruned to the main chain, 14 bodies / 13 engine-made joints,
+  anatomical limits; hinges symmetric about straight, i.e. knees/elbows can hyperextend up to half their range).
+- Check `verify_physics.py` (PIE, RigGym; knockout now at (-130, 230): RigGym's ROM mannequin at the origin has
+  collision and made her jack-knife). PASS: head-only hit reaction (head 1-6 cm off the animated twin, hands and
+  pelvis 0.0). FAIL: joints measured 30-100 deg past their limits in the knockout, for the hand-built AND the
+  engine-generated asset alike, even dropped from rest; visually she lands contorted but intact.
+- Fixed along the way (hand-built variant `build_all`): AddConstraint leaves identity frames (`fix_frames`) and
+  parent-child collision ON (`harden_limits` sets bDisableCollision); right-side hinge offsets are mirrored; scans of
+  constraint templates must not stop at numbering gaps; the pelvis needs the hip vertices.
+- Unresolved: because the engine's own asset fails the same way, suspect the PIE test setup (how a SkeletalMeshActor
+  ragdolls when switched from an animation, or how bone transforms are read while simulating) before the asset.
+  Next step if resumed: watch one ragdoll live in the Physics Asset Editor's Simulate, then compare.
 
 ### Task 8.3 done (2026-12-12): hit and hurt volumes on `BP_C001_Fighter`
 

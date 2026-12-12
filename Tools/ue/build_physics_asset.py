@@ -1,9 +1,9 @@
 """Physics Asset for a fighter: ragdoll on knockout + physical hit reactions (task 8.2, spec engine-integration
 "Physics asset for ragdoll and hit reactions").
 
-Runs inside the open editor over MCP (it drives the PhysicsAssetToolset tools with call_tool):
+Runs inside the open editor over MCP (it drives the PhysicsAssetToolset tools with call_tool); build_all() runs every step:
     import runpy; ns = runpy.run_path("C:/DEV/XOX/Tools/ue/build_physics_asset.py")
-    await ns["build"](call_tool)            # env XOX_MESH (default C001)
+    await ns["build_all"](call_tool)        # env XOX_MESH (default C001)
 Writes Tools/ue/out/physics_<mesh>.json.
 
 Lean on purpose (minimum spec GTX 1050 Ti): 17 capsule bodies - pelvis, spine_02, spine_04, neck_01, head, and per side
@@ -139,7 +139,12 @@ def measure():
         return {"centre": tuple((l + h) / 2 for l, h in zip(lo, hi)), "axis": (1.0, 0.0, 0.0), "radius": rad,
                 "length": max((hi[0] - lo[0]) * 0.9 - 2 * rad, 0.0)}
 
-    shapes = {"pelvis": across(owner["body_a"]), "spine_02": across(owner["body_b"]),
+    # the pelvis spans the hips: every vertex between the hip joints and the lower spine (by segment, the hips and
+    # buttocks belong to the thighs, which left a 17 cm ball of a pelvis that the thighs overpowered)
+    hip_z0 = min(bw("thigh_l")[2], bw("thigh_r")[2]) - 4.0
+    hip_x = abs(bw("thigh_l")[0]) + 9.0
+    hips = [p for p in P if hip_z0 < p[2] < bw("spine_01")[2] and abs(p[0]) < hip_x]
+    shapes = {"pelvis": across(hips), "spine_02": across(owner["body_b"]),
               "spine_04": across(owner["chest_a"] + owner["chest_b"]),
               "neck_01": along([p for p in owner["neck"] if p[2] < bw("neck_02")[2] + 2], *seg["neck"], r_pct=55),
               "head": along(owner["head"] + [p for p in owner["neck"] if p[2] > bw("neck_02")[2]],
@@ -148,7 +153,7 @@ def measure():
         shapes[f"upperarm_{s}"] = along(owner[f"upperarm_{s}"], *seg[f"upperarm_{s}"])
         shapes[f"lowerarm_{s}"] = along(owner[f"lowerarm_{s}"], *seg[f"lowerarm_{s}"])
         shapes[f"hand_{s}"] = along(owner[f"hand_{s}"], *seg[f"hand_{s}"], r_pct=55, shrink=1.0, extend=True)
-        shapes[f"thigh_{s}"] = along(owner[f"thigh_{s}"], *seg[f"thigh_{s}"])
+        shapes[f"thigh_{s}"] = along(owner[f"thigh_{s}"], *seg[f"thigh_{s}"], r_pct=45)   # inner thighs touch
         shapes[f"calf_{s}"] = along(owner[f"calf_{s}"], *seg[f"calf_{s}"])
         shapes[f"foot_{s}"] = along(owner[f"foot_{s}"], *seg[f"foot_{s}"], r_pct=60, shrink=1.0, extend=True)
     # hinge axes in world: knee = the leg's side axis; elbow = perpendicular to the forearm and to forward (+Y)
@@ -162,6 +167,12 @@ def measure():
         hinge[f"lowerarm_{s}"] = (unit(cross(fa, (0.0, 1.0, 0.0))), el, bw(f"hand_{s}"), (0.0, 1.0, 0.0))
     eas.destroy_actor(actor)
     return shapes, bt, hinge
+
+
+def constraint_templates(pa, upto=5000):
+    """Every PhysicsConstraintTemplate sub-object of the asset. Their numbers are not contiguous: a fresh build removes
+    the auto-generated joints and adds new ones far up the numbering (a scan that stops at a gap misses them all)."""
+    return [o for o in (unreal.find_object(pa, f"PhysicsConstraintTemplate_{i}") for i in range(upto)) if o]
 
 
 def local_axis_of(tr, world_dir):
@@ -219,8 +230,11 @@ async def build(call_tool):
             axw = bt[child].transform_direction(unreal.Vector(*[1.0 if i == k else 0.0 for i in range(3)]))
             lever = sub(tip, j)
             sign = 1.0 if dot(cross((axw.x, axw.y, axw.z), lever), flex_dir) > 0 else -1.0
+            # the limit offset turns the other way on the mirrored right-side bones (found by the hyperextension test:
+            # the right elbow and knee bent backwards with the left side's offset sign)
+            off = -sign if child.endswith("_r") else sign
             rep["constraints"][child] = {"hinge_local_axis": "XYZ"[k], "axis_dot": round(la[k], 3), "uses": key,
-                                         "bend_sign": sign, "range": lim[1]}
+                                         "bend_sign": sign, "offset_sign": off, "range": lim[1]}
         else:
             info = {"bone1Name": child, "bone2Name": parent, "swing1Motion": "Limited", "swing1LimitDegrees": lim[0],
                     "swing2Motion": "Limited", "swing2LimitDegrees": lim[1], "twistMotion": "Limited",
@@ -242,13 +256,7 @@ async def finish_hinges(call_tool, rep=None):
         rep = json.load(open(os.path.join(ROOT, "Tools", "ue", "out", f"physics_{MESH_PATH.rsplit('/', 1)[1]}.json")))
     pa = eal.load_asset(MESH_PATH + "_PhysicsAsset")
     done, misses, i = {}, 0, 0
-    while misses < 60:
-        o = unreal.find_object(pa, f"PhysicsConstraintTemplate_{i}")
-        i += 1
-        if not o:
-            misses += 1
-            continue
-        misses = 0
+    for o in constraint_templates(pa):
         ref = {"refPath": o.get_path_name()}
         got = json.loads(await call_tool(O + "GetProperties", instance=ref,
                                          properties=["defaultInstance.constraintBone1", "defaultInstance.constraintBone2"]))
@@ -256,7 +264,7 @@ async def finish_hinges(call_tool, rep=None):
         h = rep["constraints"].get(b1, {})
         if "uses" not in h or PARENT.get(b1) != b2:
             continue
-        ang = h["bend_sign"] * h["range"] / 2.0
+        ang = h.get("offset_sign", h["bend_sign"]) * h["range"] / 2.0
         rot = {"pitch": ang if h["uses"] == "swing2" else 0.0, "yaw": ang if h["uses"] == "swing1" else 0.0, "roll": 0.0}
         await call_tool(O + "SetProperties", instance=ref, values=json.dumps({"defaultInstance.angularRotationOffset": rot}))
         done.setdefault(b1, []).append(o.get_name())
@@ -284,13 +292,7 @@ async def fix_frames(call_tool):
         return {"x": x.x, "y": x.y, "z": x.z}
 
     done, misses, i = {}, 0, 0
-    while misses < 60:
-        o = unreal.find_object(pa, f"PhysicsConstraintTemplate_{i}")
-        i += 1
-        if not o:
-            misses += 1
-            continue
-        misses = 0
+    for o in constraint_templates(pa):
         ref = {"refPath": o.get_path_name()}
         got = json.loads(await call_tool(O + "GetProperties", instance=ref,
                                          properties=["defaultInstance.constraintBone1", "defaultInstance.constraintBone2"]))
@@ -316,13 +318,7 @@ async def harden_limits(call_tool):
     O = "EditorToolset.ObjectToolset."
     pa = eal.load_asset(MESH_PATH + "_PhysicsAsset")
     done, misses, i = [], 0, 0
-    while misses < 60:
-        o = unreal.find_object(pa, f"PhysicsConstraintTemplate_{i}")
-        i += 1
-        if not o:
-            misses += 1
-            continue
-        misses = 0
+    for o in constraint_templates(pa):
         ref = {"refPath": o.get_path_name()}
         got = json.loads(await call_tool(O + "GetProperties", instance=ref,
                                          properties=["defaultInstance.constraintBone1", "defaultInstance.constraintBone2"]))
@@ -331,7 +327,104 @@ async def harden_limits(call_tool):
         p = "defaultInstance.profileInstance."
         await call_tool(O + "SetProperties", instance=ref, values=json.dumps({
             p + "coneLimit.bSoftConstraint": False, p + "twistLimit.bSoftConstraint": False,
-            p + "bEnableProjection": True, p + "bEnableMassConditioning": True}))
+            p + "bEnableProjection": True, p + "bEnableMassConditioning": True,
+            # parent and child bodies overlap at the joint: they must not collide (AddConstraint leaves this off), or
+            # the solver fights the joint against the push-apart and the joint gives
+            "defaultInstance.bDisableCollision": True}))
         done.append(str(got["defaultInstance.constraintBone1"]))
     eal.save_asset(MESH_PATH + "_PhysicsAsset")
     return done
+
+
+async def apply_limits(call_tool):
+    """(Re)apply the anatomical limits from LIMITS and the hinge axes recorded by build()."""
+    rep = json.load(open(os.path.join(ROOT, "Tools", "ue", "out", f"physics_{MESH_PATH.rsplit('/', 1)[1]}.json")))
+    pa = {"refPath": rep["physics_asset"]}
+    for child, parent in PARENT.items():
+        lim = LIMITS[child]
+        if lim[0] == "hinge":
+            key = rep["constraints"][child]["uses"]
+            info = {"bone1Name": child, "bone2Name": parent, "twistMotion": "Locked", "swing1Motion": "Locked",
+                    "swing2Motion": "Locked", key + "Motion": "Limited", key + "LimitDegrees": lim[1] / 2.0}
+        else:
+            info = {"bone1Name": child, "bone2Name": parent, "swing1Motion": "Limited", "swing1LimitDegrees": lim[0],
+                    "swing2Motion": "Limited", "swing2LimitDegrees": lim[1], "twistMotion": "Limited",
+                    "twistLimitDegrees": lim[2]}
+        await call_tool(T + "SetConstraintLimits", physicsAsset=pa, info=info)
+    eal.save_asset(MESH_PATH + "_PhysicsAsset")
+
+
+async def solver_settings(call_tool):
+    """Joint solver headroom; maxDepenetrationVelocity caps the push-out when bodies start overlapping (the guard
+    tucks the gloves against the face and chest)."""
+    await call_tool("EditorToolset.ObjectToolset.SetProperties",
+                    instance={"refPath": eal.load_asset(MESH_PATH + "_PhysicsAsset").get_path_name()},
+                    values=json.dumps({"solverSettings.maxDepenetrationVelocity": 50,
+                                       "solverSettings.positionIterations": 8,
+                                       "solverSettings.projectionIterations": 2}))
+    eal.save_asset(MESH_PATH + "_PhysicsAsset")
+
+
+async def build_all(call_tool):
+    """The whole Physics Asset, every step, in order."""
+    rep = await build(call_tool)
+    await fix_frames(call_tool)
+    await finish_hinges(call_tool, rep)
+    await harden_limits(call_tool)
+    await solver_settings(call_tool)
+    return rep
+
+
+# ---------- engine-generated variant (the hand-built joints above proved unreliable in the knockout test) ----------
+CHAIN = ["pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "neck_01", "neck_02", "head"]
+for _s in ("l", "r"):
+    CHAIN += [f"clavicle_{_s}", f"upperarm_{_s}", f"lowerarm_{_s}", f"hand_{_s}", f"thigh_{_s}", f"calf_{_s}",
+              f"foot_{_s}"]
+AUTO_LIMITS = {"spine_01": (12, 12, 8), "spine_02": (12, 12, 8), "spine_03": (12, 12, 8), "spine_04": (12, 12, 8),
+               "spine_05": (12, 12, 8), "neck_01": (20, 20, 20), "neck_02": (20, 20, 20), "head": (25, 25, 30)}
+for _s in ("l", "r"):
+    AUTO_LIMITS.update({f"clavicle_{_s}": (15, 15, 5), f"upperarm_{_s}": (75, 75, 45),
+                        f"lowerarm_{_s}": ("hinge", 145), f"hand_{_s}": (45, 35, 15),
+                        f"thigh_{_s}": (55, 40, 30), f"calf_{_s}": ("hinge", 140), f"foot_{_s}": (30, 20, 10)})
+
+
+async def build_auto(call_tool):
+    """Unreal's own generated Physics Asset, pruned to the main chain (every kept body keeps its engine-made joint to
+    its skeletal parent), with anatomical limits. Hinges: the bend axis only (+-range/2), the rest locked."""
+    pa_path = MESH_PATH + "_PhysicsAsset"
+    if eal.does_asset_exist(pa_path):
+        eal.load_asset(MESH_PATH).set_editor_property("physics_asset", None)
+        eal.delete_asset(pa_path)
+    res = await call_tool(T + "CreateFromMesh", meshPath=MESH_PATH, bAssignToMesh=True)
+    pa = {"refPath": res["refPath"] if "refPath" in res else res}
+    for n in await call_tool(T + "GetBodyNames", physicsAsset=pa):
+        if str(n) not in CHAIN:
+            await call_tool(T + "RemoveBody", physicsAsset=pa, boneName=str(n))
+    cons = await call_tool(T + "GetConstraints", physicsAsset=pa)
+    shapes, bt, hinge = measure()
+    rep = {"physics_asset": pa["refPath"], "variant": "engine-generated", "constraints": {},
+           "bodies": sorted(str(n) for n in await call_tool(T + "GetBodyNames", physicsAsset=pa))}
+    for c in cons:
+        child = c["bone1Name"]
+        lim = AUTO_LIMITS.get(child)
+        if lim is None:
+            continue
+        if lim[0] == "hinge":
+            ax = hinge[child][0]
+            la = local_axis_of(bt[child], ax)
+            k = max(range(3), key=lambda i: abs(la[i]))
+            key = "swing1" if k == 2 else "swing2"
+            info = {"bone1Name": child, "bone2Name": c["bone2Name"], "twistMotion": "Locked", "swing1Motion": "Locked",
+                    "swing2Motion": "Locked", key + "Motion": "Limited", key + "LimitDegrees": lim[1] / 2.0}
+            rep["constraints"][child] = {"uses": key, "range": lim[1], "parent": c["bone2Name"]}
+        else:
+            info = {"bone1Name": child, "bone2Name": c["bone2Name"], "swing1Motion": "Limited",
+                    "swing1LimitDegrees": lim[0], "swing2Motion": "Limited", "swing2LimitDegrees": lim[1],
+                    "twistMotion": "Limited", "twistLimitDegrees": lim[2]}
+            rep["constraints"][child] = {"limits": lim, "parent": c["bone2Name"]}
+        await call_tool(T + "SetConstraintLimits", physicsAsset=pa, info=info)
+    eal.save_asset(pa_path)
+    eal.save_asset(MESH_PATH)
+    json.dump(rep, open(os.path.join(ROOT, "Tools", "ue", "out", f"physics_{MESH_PATH.rsplit('/', 1)[1]}.json"), "w"),
+              indent=1)
+    return rep

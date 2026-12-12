@@ -1,289 +1,120 @@
 {
- "mesh": "/Game/Characters/C001/SK_C001_Body_Fight",
- "bodies": {
-  "pelvis": {
-   "radius": 8.72,
-   "length": 0.0,
-   "centre_world": [
-    0.4,
-    -4.0,
-    80.5
-   ]
-  },
-  "spine_02": {
-   "radius": 10.61,
-   "length": 5.83,
-   "centre_world": [
-    0.0,
-    -1.9,
-    93.9
-   ]
-  },
-  "spine_04": {
-   "radius": 9.07,
-   "length": 0.89,
-   "centre_world": [
-    -0.0,
-    -0.5,
-    121.0
-   ]
-  },
-  "neck_01": {
-   "radius": 5.64,
-   "length": 0.0,
-   "centre_world": [
-    -0.0,
-    0.3,
-    144.3
-   ]
-  },
-  "head": {
-   "radius": 7.65,
-   "length": 1.96,
-   "centre_world": [
-    -0.0,
-    3.1,
-    153.4
-   ]
-  },
-  "upperarm_l": {
-   "radius": 5.45,
-   "length": 11.3,
-   "centre_world": [
-    19.1,
-    -6.5,
-    124.3
-   ]
-  },
-  "lowerarm_l": {
-   "radius": 2.91,
-   "length": 14.15,
-   "centre_world": [
-    32.3,
-    1.4,
-    107.3
-   ]
-  },
-  "hand_l": {
-   "radius": 3.34,
-   "length": 10.6,
-   "centre_world": [
-    41.4,
-    14.1,
-    94.1
-   ]
-  },
-  "thigh_l": {
-   "radius": 8.2,
-   "length": 14.62,
-   "centre_world": [
-    7.5,
-    -0.6,
-    64.0
-   ]
-  },
-  "calf_l": {
-   "radius": 4.96,
-   "length": 24.68,
-   "centre_world": [
-    4.1,
-    -3.3,
-    26.6
-   ]
-  },
-  "foot_l": {
-   "radius": 3.25,
-   "length": 10.73,
-   "centre_world": [
-    5.2,
-    6.7,
-    4.6
-   ]
-  },
-  "upperarm_r": {
-   "radius": 5.45,
-   "length": 11.27,
-   "centre_world": [
-    -19.1,
-    -6.5,
-    124.1
-   ]
-  },
-  "lowerarm_r": {
-   "radius": 2.88,
-   "length": 14.2,
-   "centre_world": [
-    -32.2,
-    1.5,
-    107.2
-   ]
-  },
-  "hand_r": {
-   "radius": 3.39,
-   "length": 10.34,
-   "centre_world": [
-    -41.2,
-    14.1,
-    94.0
-   ]
-  },
-  "thigh_r": {
-   "radius": 8.3,
-   "length": 14.56,
-   "centre_world": [
-    -7.6,
-    -0.6,
-    64.3
-   ]
-  },
-  "calf_r": {
-   "radius": 4.98,
-   "length": 24.55,
-   "centre_world": [
-    -4.6,
-    -3.3,
-    26.8
-   ]
-  },
-  "foot_r": {
-   "radius": 3.28,
-   "length": 10.71,
-   "centre_world": [
-    -5.6,
-    6.8,
-    4.9
-   ]
-  }
- },
- "constraints": {
-  "spine_02": {
-   "limits": [
-    25,
-    25,
-    15
-   ]
-  },
-  "spine_04": {
-   "limits": [
-    25,
-    25,
-    15
-   ]
-  },
-  "neck_01": {
-   "limits": [
-    30,
-    30,
-    30
-   ]
-  },
-  "head": {
-   "limits": [
-    35,
-    35,
-    40
-   ]
-  },
-  "upperarm_l": {
-   "limits": [
-    80,
-    80,
-    50
-   ]
-  },
-  "lowerarm_l": {
-   "hinge_local_axis": "Z",
-   "axis_dot": 0.993,
-   "uses": "swing1",
-   "bend_sign": 1.0,
-   "range": 145
-  },
-  "hand_l": {
-   "limits": [
-    45,
-    35,
-    20
-   ]
-  },
-  "thigh_l": {
-   "limits": [
-    60,
-    45,
-    30
-   ]
-  },
-  "calf_l": {
-   "hinge_local_axis": "Z",
-   "axis_dot": -0.988,
-   "uses": "swing1",
-   "bend_sign": 1.0,
-   "range": 140
-  },
-  "foot_l": {
-   "limits": [
-    35,
-    20,
-    10
-   ]
-  },
-  "upperarm_r": {
-   "limits": [
-    80,
-    80,
-    50
-   ]
-  },
-  "lowerarm_r": {
-   "hinge_local_axis": "Z",
-   "axis_dot": 0.993,
-   "uses": "swing1",
-   "bend_sign": 1.0,
-   "range": 145
-  },
-  "hand_r": {
-   "limits": [
-    45,
-    35,
-    20
-   ]
-  },
-  "thigh_r": {
-   "limits": [
-    60,
-    45,
-    30
-   ]
-  },
-  "calf_r": {
-   "hinge_local_axis": "Z",
-   "axis_dot": -0.988,
-   "uses": "swing1",
-   "bend_sign": 1.0,
-   "range": 140
-  },
-  "foot_r": {
-   "limits": [
-    35,
-    20,
-    10
-   ]
-  }
- },
  "physics_asset": "/Game/Characters/C001/SK_C001_Body_Fight_PhysicsAsset.SK_C001_Body_Fight_PhysicsAsset",
- "hinge_offsets_set": {
-  "calf_r": [
-   "PhysicsConstraintTemplate_8",
-   "PhysicsConstraintTemplate_27"
-  ],
-  "calf_l": [
-   "PhysicsConstraintTemplate_11",
-   "PhysicsConstraintTemplate_21"
-  ],
-  "lowerarm_l": [
-   "PhysicsConstraintTemplate_18"
-  ],
-  "lowerarm_r": [
-   "PhysicsConstraintTemplate_24"
-  ]
- }
+ "variant": "engine-generated",
+ "constraints": {
+  "spine_01": {
+   "limits": [
+    12,
+    12,
+    8
+   ],
+   "parent": "pelvis"
+  },
+  "spine_05": {
+   "limits": [
+    12,
+    12,
+    8
+   ],
+   "parent": "spine_01"
+  },
+  "head": {
+   "limits": [
+    25,
+    25,
+    30
+   ],
+   "parent": "spine_05"
+  },
+  "upperarm_l": {
+   "limits": [
+    75,
+    75,
+    45
+   ],
+   "parent": "spine_05"
+  },
+  "hand_l": {
+   "limits": [
+    45,
+    35,
+    15
+   ],
+   "parent": "upperarm_l"
+  },
+  "upperarm_r": {
+   "limits": [
+    75,
+    75,
+    45
+   ],
+   "parent": "spine_05"
+  },
+  "hand_r": {
+   "limits": [
+    45,
+    35,
+    15
+   ],
+   "parent": "upperarm_r"
+  },
+  "thigh_r": {
+   "limits": [
+    55,
+    40,
+    30
+   ],
+   "parent": "pelvis"
+  },
+  "calf_r": {
+   "uses": "swing1",
+   "range": 140,
+   "parent": "thigh_r"
+  },
+  "foot_r": {
+   "limits": [
+    30,
+    20,
+    10
+   ],
+   "parent": "calf_r"
+  },
+  "thigh_l": {
+   "limits": [
+    55,
+    40,
+    30
+   ],
+   "parent": "pelvis"
+  },
+  "calf_l": {
+   "uses": "swing1",
+   "range": 140,
+   "parent": "thigh_l"
+  },
+  "foot_l": {
+   "limits": [
+    30,
+    20,
+    10
+   ],
+   "parent": "calf_l"
+  }
+ },
+ "bodies": [
+  "calf_l",
+  "calf_r",
+  "foot_l",
+  "foot_r",
+  "hand_l",
+  "hand_r",
+  "head",
+  "pelvis",
+  "spine_01",
+  "spine_05",
+  "thigh_l",
+  "thigh_r",
+  "upperarm_l",
+  "upperarm_r"
+ ]
 }

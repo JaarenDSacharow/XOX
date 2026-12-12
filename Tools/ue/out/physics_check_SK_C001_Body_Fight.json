@@ -4,963 +4,909 @@
   "samples": [
    {
     "t": 0.25,
-    "worst_penetration_cm": 1.7,
+    "worst_penetration_cm": 19.9,
     "penetrations": [
      [
-      "lowerarm_l",
-      "thigh_l",
-      1.7
+      "pelvis",
+      "upperarm_r",
+      9.1
      ],
      [
-      "hand_l",
-      "lowerarm_r",
-      1.7
+      "spine_01",
+      "upperarm_r",
+      19.9
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      9.6
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      4.5
      ]
     ],
     "over_limit": [
      [
-      "spine_02",
+      "spine_01",
       "swing",
-      59.4,
+      64.5,
       "twist",
-      35.2
+      94.9
      ],
      [
-      "spine_04",
+      "spine_05",
       "swing",
-      50.4,
-      "twist",
-      45.5
-     ],
-     [
-      "neck_01",
-      "swing",
-      36.9,
-      "twist",
-      7.2
-     ],
-     [
-      "head",
-      "swing",
-      58.4,
-      "twist",
-      3.7
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      118.6,
-      "twist",
-      69.0
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -89.7,
-      "twist",
-      49.5
-     ],
-     [
-      "hand_l",
-      "swing",
-      79.0,
-      "twist",
-      25.8
-     ],
-     [
-      "foot_l",
-      "swing",
-      22.5,
-      "twist",
-      51.8
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -54.0,
-      "twist",
-      11.3
-     ],
-     [
-      "calf_r",
-      "bend",
-      66.2,
-      "twist",
-      10.0
-     ],
-     [
-      "foot_r",
-      "swing",
-      47.0,
-      "twist",
-      47.0
-     ]
-    ],
-    "pelvis_z": 10.0
-   },
-   {
-    "t": 0.5,
-    "worst_penetration_cm": 1.5,
-    "penetrations": [
-     [
-      "lowerarm_l",
-      "calf_l",
-      1.5
-     ],
-     [
-      "hand_l",
-      "calf_l",
-      1.1
-     ],
-     [
-      "hand_l",
-      "lowerarm_r",
-      1.0
-     ]
-    ],
-    "over_limit": [
-     [
-      "spine_02",
-      "swing",
-      61.0,
-      "twist",
-      39.4
-     ],
-     [
-      "spine_04",
-      "swing",
-      47.6,
-      "twist",
-      42.6
-     ],
-     [
-      "neck_01",
-      "swing",
-      43.8,
-      "twist",
-      13.6
-     ],
-     [
-      "head",
-      "swing",
-      42.5,
-      "twist",
-      0.8
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      118.8,
-      "twist",
-      58.6
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -62.2,
-      "twist",
-      2.5
-     ],
-     [
-      "thigh_l",
-      "swing",
-      59.5,
-      "twist",
-      40.6
-     ],
-     [
-      "foot_l",
-      "swing",
-      48.0,
-      "twist",
-      56.1
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -74.3,
-      "twist",
-      1.2
-     ],
-     [
-      "thigh_r",
-      "swing",
-      54.7,
-      "twist",
-      40.4
-     ],
-     [
-      "calf_r",
-      "bend",
-      75.9,
-      "twist",
-      15.7
-     ],
-     [
-      "foot_r",
-      "swing",
-      50.2,
-      "twist",
-      49.0
-     ]
-    ],
-    "pelvis_z": 9.8
-   },
-   {
-    "t": 0.75,
-    "worst_penetration_cm": 1.9,
-    "penetrations": [
-     [
-      "neck_01",
-      "upperarm_l",
-      1.0
-     ],
-     [
-      "hand_l",
-      "calf_l",
-      1.9
-     ],
-     [
-      "hand_l",
-      "lowerarm_r",
-      1.2
-     ]
-    ],
-    "over_limit": [
-     [
-      "spine_02",
-      "swing",
-      59.5,
-      "twist",
-      39.0
-     ],
-     [
-      "spine_04",
-      "swing",
-      44.6,
-      "twist",
-      42.7
-     ],
-     [
-      "neck_01",
-      "swing",
-      43.6,
-      "twist",
-      1.6
-     ],
-     [
-      "head",
-      "swing",
-      62.0,
-      "twist",
-      8.8
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      115.4,
-      "twist",
-      60.0
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -65.8,
-      "twist",
-      4.7
-     ],
-     [
-      "thigh_l",
-      "swing",
-      59.9,
-      "twist",
-      43.2
-     ],
-     [
-      "calf_l",
-      "bend",
-      64.3,
-      "twist",
-      12.0
-     ],
-     [
-      "foot_l",
-      "swing",
-      23.9,
-      "twist",
-      24.2
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -76.5,
-      "twist",
-      8.3
-     ],
-     [
-      "thigh_r",
-      "swing",
-      58.5,
-      "twist",
-      43.2
-     ],
-     [
-      "calf_r",
-      "bend",
-      72.1,
-      "twist",
-      17.1
-     ],
-     [
-      "foot_r",
-      "swing",
-      49.1,
-      "twist",
-      48.1
-     ]
-    ],
-    "pelvis_z": 9.9
-   },
-   {
-    "t": 1.0,
-    "worst_penetration_cm": 1.9,
-    "penetrations": [
-     [
-      "neck_01",
-      "upperarm_l",
-      1.1
-     ],
-     [
-      "hand_l",
-      "calf_l",
-      1.9
-     ],
-     [
-      "hand_l",
-      "lowerarm_r",
-      1.3
-     ]
-    ],
-    "over_limit": [
-     [
-      "spine_02",
-      "swing",
-      59.3,
-      "twist",
-      39.4
-     ],
-     [
-      "spine_04",
-      "swing",
-      46.1,
-      "twist",
-      42.9
-     ],
-     [
-      "neck_01",
-      "swing",
-      41.9,
-      "twist",
-      1.2
-     ],
-     [
-      "head",
-      "swing",
-      45.9,
-      "twist",
-      6.2
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      115.3,
-      "twist",
-      61.3
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -66.9,
-      "twist",
-      4.0
-     ],
-     [
-      "thigh_l",
-      "swing",
-      59.9,
-      "twist",
-      42.7
-     ],
-     [
-      "calf_l",
-      "bend",
-      64.4,
-      "twist",
-      12.3
-     ],
-     [
-      "foot_l",
-      "swing",
-      23.8,
-      "twist",
-      24.7
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -77.3,
-      "twist",
-      8.2
-     ],
-     [
-      "thigh_r",
-      "swing",
-      58.1,
-      "twist",
-      42.7
-     ],
-     [
-      "calf_r",
-      "bend",
-      72.0,
-      "twist",
-      16.9
-     ],
-     [
-      "foot_r",
-      "swing",
-      49.2,
-      "twist",
-      48.1
-     ]
-    ],
-    "pelvis_z": 9.9
-   },
-   {
-    "t": 1.5,
-    "worst_penetration_cm": 2.1,
-    "penetrations": [
-     [
-      "hand_l",
-      "calf_l",
-      2.1
-     ],
-     [
-      "hand_l",
-      "lowerarm_r",
-      1.7
-     ]
-    ],
-    "over_limit": [
-     [
-      "spine_02",
-      "swing",
-      59.8,
-      "twist",
-      39.0
-     ],
-     [
-      "spine_04",
-      "swing",
-      44.0,
-      "twist",
-      42.7
-     ],
-     [
-      "neck_01",
-      "swing",
-      42.6,
-      "twist",
-      1.0
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      115.3,
-      "twist",
-      60.4
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -66.4,
-      "twist",
-      2.0
-     ],
-     [
-      "thigh_l",
-      "swing",
-      59.6,
-      "twist",
-      42.9
-     ],
-     [
-      "calf_l",
-      "bend",
-      64.8,
-      "twist",
-      11.9
-     ],
-     [
-      "foot_l",
-      "swing",
-      23.9,
-      "twist",
-      23.8
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -76.0,
-      "twist",
-      11.8
-     ],
-     [
-      "thigh_r",
-      "swing",
-      58.4,
-      "twist",
-      43.5
-     ],
-     [
-      "foot_r",
-      "swing",
-      34.5,
-      "twist",
-      21.0
-     ]
-    ],
-    "pelvis_z": 9.8
-   },
-   {
-    "t": 2.0,
-    "worst_penetration_cm": 1.9,
-    "penetrations": [
-     [
-      "hand_l",
-      "calf_l",
-      1.9
-     ],
-     [
-      "hand_l",
-      "lowerarm_r",
-      1.7
-     ]
-    ],
-    "over_limit": [
-     [
-      "spine_02",
-      "swing",
-      60.3,
-      "twist",
-      38.9
-     ],
-     [
-      "spine_04",
-      "swing",
-      43.3,
-      "twist",
-      42.4
-     ],
-     [
-      "neck_01",
-      "swing",
-      42.2,
-      "twist",
-      1.4
-     ],
-     [
-      "head",
-      "swing",
-      42.8,
-      "twist",
-      4.3
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      115.6,
-      "twist",
-      60.1
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -65.9,
-      "twist",
-      5.7
-     ],
-     [
-      "thigh_l",
-      "swing",
-      59.8,
+      73.2,
       "twist",
       43.4
      ],
      [
-      "calf_l",
-      "bend",
-      64.6,
-      "twist",
-      11.7
-     ],
-     [
-      "foot_l",
-      "swing",
-      24.0,
-      "twist",
-      23.8
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -75.7,
-      "twist",
-      10.2
-     ],
-     [
-      "thigh_r",
-      "swing",
-      59.2,
-      "twist",
-      43.8
-     ],
-     [
-      "foot_r",
-      "swing",
-      25.9,
-      "twist",
-      39.9
-     ]
-    ],
-    "pelvis_z": 9.9
-   },
-   {
-    "t": 3.0,
-    "worst_penetration_cm": 2.2,
-    "penetrations": [
-     [
-      "hand_l",
-      "calf_l",
-      2.2
-     ],
-     [
-      "hand_l",
-      "lowerarm_r",
-      1.5
-     ]
-    ],
-    "over_limit": [
-     [
-      "spine_02",
-      "swing",
-      60.4,
-      "twist",
-      38.2
-     ],
-     [
-      "spine_04",
-      "swing",
-      43.2,
-      "twist",
-      43.1
-     ],
-     [
-      "neck_01",
-      "swing",
-      40.0,
-      "twist",
-      2.0
-     ],
-     [
       "head",
       "swing",
-      50.6,
+      54.7,
       "twist",
-      3.6
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      115.9,
-      "twist",
-      57.7
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -61.2,
-      "twist",
-      3.4
-     ],
-     [
-      "thigh_l",
-      "swing",
-      59.7,
-      "twist",
-      43.5
-     ],
-     [
-      "calf_l",
-      "bend",
-      65.0,
-      "twist",
-      11.8
-     ],
-     [
-      "foot_l",
-      "swing",
-      23.7,
-      "twist",
-      23.8
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -76.1,
-      "twist",
-      13.9
-     ],
-     [
-      "thigh_r",
-      "swing",
-      59.0,
-      "twist",
-      43.9
-     ],
-     [
-      "foot_r",
-      "swing",
-      34.3,
-      "twist",
-      21.1
-     ]
-    ],
-    "pelvis_z": 9.9
-   },
-   {
-    "t": 4.0,
-    "worst_penetration_cm": 2.1,
-    "penetrations": [
-     [
-      "hand_l",
-      "calf_l",
-      2.1
+      32.7
      ],
      [
       "hand_l",
-      "lowerarm_r",
-      1.8
-     ]
-    ],
-    "over_limit": [
-     [
-      "spine_02",
       "swing",
-      60.7,
+      52.0,
       "twist",
-      38.2
+      52.7
      ],
      [
-      "spine_04",
+      "hand_r",
       "swing",
-      42.5,
+      28.7,
       "twist",
-      43.1
-     ],
-     [
-      "neck_01",
-      "swing",
-      39.7,
-      "twist",
-      2.5
-     ],
-     [
-      "head",
-      "swing",
-      51.2,
-      "twist",
-      3.1
-     ],
-     [
-      "upperarm_l",
-      "swing",
-      115.6,
-      "twist",
-      58.7
-     ],
-     [
-      "lowerarm_l",
-      "bend",
-      -65.6,
-      "twist",
-      4.3
-     ],
-     [
-      "thigh_l",
-      "swing",
-      59.6,
-      "twist",
-      43.7
-     ],
-     [
-      "calf_l",
-      "bend",
-      65.1,
-      "twist",
-      11.6
-     ],
-     [
-      "foot_l",
-      "swing",
-      23.7,
-      "twist",
-      24.0
-     ],
-     [
-      "lowerarm_r",
-      "bend",
-      -75.7,
-      "twist",
-      11.0
-     ],
-     [
-      "thigh_r",
-      "swing",
-      58.6,
-      "twist",
-      44.2
+      42.4
      ],
      [
       "calf_r",
       "bend",
-      72.2,
+      52.9,
       "twist",
-      17.6
+      40.3
      ],
      [
       "foot_r",
       "swing",
-      45.2,
+      64.2,
       "twist",
-      43.8
+      39.7
+     ],
+     [
+      "calf_l",
+      "bend",
+      -38.6,
+      "twist",
+      58.0
+     ],
+     [
+      "foot_l",
+      "swing",
+      46.0,
+      "twist",
+      35.9
      ]
     ],
-    "pelvis_z": 9.8
+    "pelvis_z": 16.1
+   },
+   {
+    "t": 0.5,
+    "worst_penetration_cm": 19.7,
+    "penetrations": [
+     [
+      "pelvis",
+      "upperarm_r",
+      8.9
+     ],
+     [
+      "spine_01",
+      "upperarm_r",
+      19.7
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      9.2
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      4.2
+     ]
+    ],
+    "over_limit": [
+     [
+      "spine_01",
+      "swing",
+      61.8,
+      "twist",
+      95.0
+     ],
+     [
+      "spine_05",
+      "swing",
+      74.8,
+      "twist",
+      43.5
+     ],
+     [
+      "head",
+      "swing",
+      70.4,
+      "twist",
+      43.7
+     ],
+     [
+      "hand_l",
+      "swing",
+      54.9,
+      "twist",
+      51.6
+     ],
+     [
+      "hand_r",
+      "swing",
+      31.6,
+      "twist",
+      40.3
+     ],
+     [
+      "calf_r",
+      "bend",
+      32.1,
+      "twist",
+      45.5
+     ],
+     [
+      "foot_r",
+      "swing",
+      66.5,
+      "twist",
+      50.1
+     ],
+     [
+      "calf_l",
+      "bend",
+      -33.8,
+      "twist",
+      54.6
+     ],
+     [
+      "foot_l",
+      "swing",
+      42.6,
+      "twist",
+      33.2
+     ]
+    ],
+    "pelvis_z": 16.7
+   },
+   {
+    "t": 0.75,
+    "worst_penetration_cm": 20.4,
+    "penetrations": [
+     [
+      "pelvis",
+      "upperarm_r",
+      8.3
+     ],
+     [
+      "spine_01",
+      "upperarm_r",
+      20.4
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      7.8
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      2.2
+     ]
+    ],
+    "over_limit": [
+     [
+      "spine_01",
+      "swing",
+      51.8,
+      "twist",
+      91.9
+     ],
+     [
+      "spine_05",
+      "swing",
+      77.0,
+      "twist",
+      45.6
+     ],
+     [
+      "head",
+      "swing",
+      71.9,
+      "twist",
+      45.1
+     ],
+     [
+      "hand_l",
+      "swing",
+      63.4,
+      "twist",
+      46.0
+     ],
+     [
+      "hand_r",
+      "swing",
+      28.9,
+      "twist",
+      39.8
+     ],
+     [
+      "calf_r",
+      "bend",
+      25.3,
+      "twist",
+      47.0
+     ],
+     [
+      "foot_r",
+      "swing",
+      66.5,
+      "twist",
+      38.1
+     ],
+     [
+      "thigh_l",
+      "swing",
+      52.5,
+      "twist",
+      41.9
+     ],
+     [
+      "calf_l",
+      "bend",
+      -49.7,
+      "twist",
+      59.6
+     ],
+     [
+      "foot_l",
+      "swing",
+      34.1,
+      "twist",
+      31.7
+     ]
+    ],
+    "pelvis_z": 16.5
+   },
+   {
+    "t": 1.0,
+    "worst_penetration_cm": 20.9,
+    "penetrations": [
+     [
+      "pelvis",
+      "upperarm_r",
+      8.9
+     ],
+     [
+      "spine_01",
+      "upperarm_r",
+      20.9
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      7.8
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      2.6
+     ]
+    ],
+    "over_limit": [
+     [
+      "spine_01",
+      "swing",
+      51.8,
+      "twist",
+      91.4
+     ],
+     [
+      "spine_05",
+      "swing",
+      76.1,
+      "twist",
+      48.7
+     ],
+     [
+      "head",
+      "swing",
+      74.7,
+      "twist",
+      44.8
+     ],
+     [
+      "hand_l",
+      "swing",
+      54.9,
+      "twist",
+      52.7
+     ],
+     [
+      "hand_r",
+      "swing",
+      27.0,
+      "twist",
+      41.5
+     ],
+     [
+      "calf_r",
+      "bend",
+      -0.0,
+      "twist",
+      39.4
+     ],
+     [
+      "foot_r",
+      "swing",
+      53.3,
+      "twist",
+      49.5
+     ],
+     [
+      "thigh_l",
+      "swing",
+      52.6,
+      "twist",
+      41.0
+     ],
+     [
+      "calf_l",
+      "bend",
+      -46.2,
+      "twist",
+      57.4
+     ],
+     [
+      "foot_l",
+      "swing",
+      34.4,
+      "twist",
+      29.1
+     ]
+    ],
+    "pelvis_z": 16.9
+   },
+   {
+    "t": 1.5,
+    "worst_penetration_cm": 21.3,
+    "penetrations": [
+     [
+      "pelvis",
+      "upperarm_r",
+      8.9
+     ],
+     [
+      "spine_01",
+      "upperarm_r",
+      21.3
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      7.4
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      2.3
+     ]
+    ],
+    "over_limit": [
+     [
+      "spine_01",
+      "swing",
+      49.2,
+      "twist",
+      90.9
+     ],
+     [
+      "spine_05",
+      "swing",
+      72.5,
+      "twist",
+      52.2
+     ],
+     [
+      "head",
+      "swing",
+      70.0,
+      "twist",
+      46.0
+     ],
+     [
+      "hand_l",
+      "swing",
+      64.5,
+      "twist",
+      43.2
+     ],
+     [
+      "hand_r",
+      "swing",
+      29.0,
+      "twist",
+      41.7
+     ],
+     [
+      "calf_r",
+      "bend",
+      -37.9,
+      "twist",
+      23.2
+     ],
+     [
+      "foot_r",
+      "swing",
+      60.2,
+      "twist",
+      51.3
+     ],
+     [
+      "thigh_l",
+      "swing",
+      51.9,
+      "twist",
+      40.9
+     ],
+     [
+      "calf_l",
+      "bend",
+      -36.4,
+      "twist",
+      59.4
+     ],
+     [
+      "foot_l",
+      "swing",
+      44.8,
+      "twist",
+      31.0
+     ]
+    ],
+    "pelvis_z": 16.8
+   },
+   {
+    "t": 2.0,
+    "worst_penetration_cm": 20.6,
+    "penetrations": [
+     [
+      "pelvis",
+      "upperarm_r",
+      8.5
+     ],
+     [
+      "spine_01",
+      "upperarm_r",
+      20.6
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      7.2
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      2.1
+     ]
+    ],
+    "over_limit": [
+     [
+      "spine_01",
+      "swing",
+      50.2,
+      "twist",
+      90.1
+     ],
+     [
+      "spine_05",
+      "swing",
+      72.7,
+      "twist",
+      54.5
+     ],
+     [
+      "head",
+      "swing",
+      73.2,
+      "twist",
+      45.3
+     ],
+     [
+      "hand_l",
+      "swing",
+      63.3,
+      "twist",
+      44.2
+     ],
+     [
+      "hand_r",
+      "swing",
+      24.1,
+      "twist",
+      43.3
+     ],
+     [
+      "calf_r",
+      "bend",
+      -34.7,
+      "twist",
+      22.9
+     ],
+     [
+      "foot_r",
+      "swing",
+      56.9,
+      "twist",
+      39.5
+     ],
+     [
+      "thigh_l",
+      "swing",
+      54.1,
+      "twist",
+      45.2
+     ],
+     [
+      "calf_l",
+      "bend",
+      -30.6,
+      "twist",
+      55.7
+     ],
+     [
+      "foot_l",
+      "swing",
+      38.7,
+      "twist",
+      26.7
+     ]
+    ],
+    "pelvis_z": 17.4
+   },
+   {
+    "t": 3.0,
+    "worst_penetration_cm": 21.1,
+    "penetrations": [
+     [
+      "pelvis",
+      "upperarm_r",
+      8.8
+     ],
+     [
+      "spine_01",
+      "upperarm_r",
+      21.1
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      7.4
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      2.2
+     ]
+    ],
+    "over_limit": [
+     [
+      "spine_01",
+      "swing",
+      49.6,
+      "twist",
+      90.2
+     ],
+     [
+      "spine_05",
+      "swing",
+      72.8,
+      "twist",
+      52.9
+     ],
+     [
+      "head",
+      "swing",
+      69.6,
+      "twist",
+      45.4
+     ],
+     [
+      "hand_l",
+      "swing",
+      63.1,
+      "twist",
+      43.5
+     ],
+     [
+      "hand_r",
+      "swing",
+      25.4,
+      "twist",
+      43.5
+     ],
+     [
+      "calf_r",
+      "bend",
+      -32.5,
+      "twist",
+      20.9
+     ],
+     [
+      "foot_r",
+      "swing",
+      60.0,
+      "twist",
+      40.4
+     ],
+     [
+      "thigh_l",
+      "swing",
+      52.4,
+      "twist",
+      40.7
+     ],
+     [
+      "calf_l",
+      "bend",
+      -38.3,
+      "twist",
+      57.9
+     ],
+     [
+      "foot_l",
+      "swing",
+      46.1,
+      "twist",
+      27.4
+     ]
+    ],
+    "pelvis_z": 17.2
+   },
+   {
+    "t": 4.0,
+    "worst_penetration_cm": 20.9,
+    "penetrations": [
+     [
+      "pelvis",
+      "upperarm_r",
+      8.6
+     ],
+     [
+      "spine_01",
+      "upperarm_r",
+      20.9
+     ],
+     [
+      "spine_01",
+      "thigh_l",
+      7.1
+     ],
+     [
+      "upperarm_r",
+      "thigh_l",
+      2.1
+     ]
+    ],
+    "over_limit": [
+     [
+      "spine_01",
+      "swing",
+      49.5,
+      "twist",
+      90.9
+     ],
+     [
+      "spine_05",
+      "swing",
+      73.3,
+      "twist",
+      54.3
+     ],
+     [
+      "head",
+      "swing",
+      73.3,
+      "twist",
+      45.8
+     ],
+     [
+      "hand_l",
+      "swing",
+      56.9,
+      "twist",
+      51.9
+     ],
+     [
+      "hand_r",
+      "swing",
+      26.8,
+      "twist",
+      41.1
+     ],
+     [
+      "calf_r",
+      "bend",
+      -35.2,
+      "twist",
+      21.0
+     ],
+     [
+      "foot_r",
+      "swing",
+      58.7,
+      "twist",
+      38.0
+     ],
+     [
+      "thigh_l",
+      "swing",
+      54.3,
+      "twist",
+      45.7
+     ],
+     [
+      "calf_l",
+      "bend",
+      -30.3,
+      "twist",
+      55.4
+     ],
+     [
+      "foot_l",
+      "swing",
+      40.7,
+      "twist",
+      25.8
+     ]
+    ],
+    "pelvis_z": 17.3
    }
   ],
   "worst_over_by_joint": {
-   "spine_02": 61.0,
-   "spine_04": 50.4,
-   "neck_01": 43.8,
-   "head": 62.0,
-   "upperarm_l": 118.8,
-   "lowerarm_l": 89.7,
-   "hand_l": 79.0,
-   "foot_l": 48.0,
-   "lowerarm_r": 77.3,
-   "calf_r": 75.9,
-   "foot_r": 50.2,
-   "thigh_l": 59.9,
-   "thigh_r": 59.2,
-   "calf_l": 65.1
+   "spine_01": 64.5,
+   "spine_05": 77.0,
+   "head": 74.7,
+   "hand_l": 64.5,
+   "hand_r": 31.6,
+   "calf_r": 52.9,
+   "foot_r": 66.5,
+   "calf_l": 49.7,
+   "foot_l": 46.1,
+   "thigh_l": 54.3
   },
-  "max_penetration_cm": 2.2,
+  "max_penetration_cm": 21.3,
   "any_over_limit": true
  },
  "hit_reaction": {
   "track": [
    {
     "t": 0.05,
-    "head_off_cm": 3.0,
+    "head_off_cm": 1.4,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.1,
-    "head_off_cm": 2.7,
+    "head_off_cm": 1.4,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.15,
-    "head_off_cm": 3.1,
+    "head_off_cm": 1.2,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.2,
-    "head_off_cm": 2.7,
+    "head_off_cm": 1.2,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.25,
-    "head_off_cm": 3.7,
+    "head_off_cm": 0.9,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.3,
-    "head_off_cm": 4.3,
+    "head_off_cm": 1.2,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.35,
-    "head_off_cm": 4.3,
+    "head_off_cm": 1.2,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.4,
-    "head_off_cm": 4.2,
+    "head_off_cm": 1.4,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.45,
-    "head_off_cm": 4.4,
+    "head_off_cm": 1.4,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.5,
-    "head_off_cm": 4.4,
+    "head_off_cm": 1.2,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.55,
-    "head_off_cm": 4.0,
+    "head_off_cm": 1.1,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    },
    {
     "t": 0.6,
-    "head_off_cm": 4.0,
+    "head_off_cm": 1.0,
     "hands_off_cm": 0.0,
     "pelvis_off_cm": 0.0
    }
   ],
-  "max_head_off_cm": 4.4,
+  "max_head_off_cm": 1.4,
   "max_hands_off_cm": 0.0,
   "max_pelvis_off_cm": 0.0
  },
+ "hinge_min_bend": {
+  "calf_r": -37.9,
+  "calf_l": -49.7
+ },
  "control_animated_over_limit": [
+  [
+   "spine_05",
+   "swing",
+   36.3,
+   "twist",
+   6.8
+  ],
+  [
+   "head",
+   "swing",
+   11.1,
+   "twist",
+   38.9
+  ],
   [
    "hand_l",
    "swing",
-   8.6,
+   61.0,
    "twist",
-   27.4
+   10.5
   ],
   [
    "hand_r",
    "swing",
-   7.7,
+   77.5,
    "twist",
-   27.7
+   18.3
   ]
  ]
 }

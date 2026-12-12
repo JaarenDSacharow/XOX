@@ -22,6 +22,7 @@ import unreal
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MESH_PATH = os.environ.get("XOX_MESH", "/Game/Characters/C001/SK_C001_Body_Fight")
 IDLE = "/Game/Characters/_Shared/Anims/Mocap/A_Mocap_FightingIdle"
+KO_AT = unreal.Vector(-130, 230, 0)
 NAME = MESH_PATH.rsplit("/", 1)[1]
 OUT = os.path.join(ROOT, "Tools", "ue", "out")
 SHOTS = os.path.join(OUT, "anim_previews", f"physics_{NAME}")
@@ -79,6 +80,13 @@ async def run(call_tool):
     bp = runpy.run_path(os.path.join(os.path.dirname(__file__), "build_physics_asset.py"))
     PARENT, LIMITS = bp["PARENT"], bp["LIMITS"]
     phys = json.load(open(os.path.join(OUT, f"physics_{NAME}.json")))
+    if phys.get("variant") == "engine-generated":
+        PARENT = {ch: c["parent"] for ch, c in phys["constraints"].items()}
+        LIMITS = bp["AUTO_LIMITS"]
+        for ch, c in phys["constraints"].items():
+            if "uses" in c:
+                c["bend_sign"] = 1.0
+                c["symmetric"] = True
     pa_ref = {"refPath": phys["physics_asset"]}
     caps = {}
     for b in ["pelvis"] + list(PARENT):
@@ -110,12 +118,12 @@ async def run(call_tool):
         return a
 
     place("XOXP_REF", unreal.Vector(0, 2000, 300), False)
-    place("XOXP_KO", unreal.Vector(0, 0, 0), os.environ.get("XOX_KO_FROM_REF") != "1")
+    place("XOXP_KO", KO_AT, os.environ.get("XOX_KO_FROM_REF") != "1")   # clear floor: RigGym's ROM mannequin stands at the origin
     place("XOXP_HIT", unreal.Vector(-60, -260, 0), True)
     place("XOXP_TWIN", unreal.Vector(60, -260, 0), True)
-    capl = unreal.Vector(160, 230, 120)
+    capl = KO_AT + unreal.Vector(160, 230, 120)
     capa = eas.spawn_actor_from_class(unreal.SceneCapture2D, capl,
-                                      unreal.MathLibrary.find_look_at_rotation(capl, unreal.Vector(-60, 0, 40)))
+                                      unreal.MathLibrary.find_look_at_rotation(capl, KO_AT + unreal.Vector(-60, 0, 40)))
     capa.tags = ["XOXP_CAP"]
     placed.append(capa)
     try:
@@ -193,11 +201,24 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
                 h = phys["constraints"][ch]
                 k = {"swing1": 2, "swing2": 1}[h["uses"]]
                 bend = h["bend_sign"] * math.degrees(2 * math.atan2(d[k], d[3]))
-                if bend < -5 or bend > lim[1] + 5 or twist > 10:
+                lo, hi = (-lim[1] / 2.0, lim[1] / 2.0) if h.get("symmetric") else (0.0, lim[1])
+                if bend < lo - 5 or bend > hi + 5 or twist > 10:
                     over.append((ch, "bend", round(bend, 1), "twist", round(twist, 1)))
             elif swing > max(lim[0], lim[1]) + 5 or twist > lim[2] + 5:
                 over.append((ch, "swing", round(swing, 1), "twist", round(twist, 1)))
         return worst_pen, pens, over
+
+    def hinge_bends(c):
+        out = {}
+        for ch, h in phys["constraints"].items():
+            if "uses" not in h:
+                continue
+            d = qmul(qinv(ref_rel[ch]), rel_rot(c, ch))
+            if d[3] < 0:
+                d = tuple(-x for x in d)
+            k = {"swing1": 2, "swing2": 1}[h["uses"]]
+            out[ch] = h["bend_sign"] * math.degrees(2 * math.atan2(d[k], d[3]))
+        return out
 
     # ---------- knockout ----------
     ko, ko_c = find("XOXP_KO")
@@ -222,13 +243,19 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
     ko_c.set_all_bodies_simulate_physics(True)
     ko_c.set_simulate_physics(True)
     ko_c.wake_all_rigid_bodies()
-    if os.environ.get("XOX_KO_FROM_REF") != "1":
+    if os.environ.get("XOX_HINGE_TEST") == "1":            # try to hyperextend: hands backwards, feet forwards
+        for sd in ("l", "r"):
+            ko_c.add_impulse(unreal.Vector(0, -400, 0), f"hand_{sd}", True)
+            ko_c.add_impulse(unreal.Vector(0, 400, 0), f"foot_{sd}", True)
+    elif os.environ.get("XOX_KO_FROM_REF") != "1":
         ko_c.add_impulse(unreal.Vector(-350, 0, 60), "spine_04", True)   # ~3.5 m/s backwards: a knockout punch
     samples, prev = [], 0.0
     for t in (0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0):
         await asyncio.sleep(t - prev)
         prev = t
         wp, pens, over = measure(ko_c)
+        for ch, b in hinge_bends(ko_c).items():
+            rep.setdefault("hinge_min_bend", {})[ch] = round(min(rep.get("hinge_min_bend", {}).get(ch, 999), b), 1)
         samples.append({"t": t, "worst_penetration_cm": round(wp, 1), "penetrations": pens, "over_limit": over,
                         "pelvis_z": round(ko_c.get_socket_location("pelvis").z, 1)})
         if t in (0.5, 1.0, 4.0):
@@ -238,7 +265,7 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
                 cap.set_actor_location(cl, False, False)
                 cap.set_actor_rotation(unreal.MathLibrary.find_look_at_rotation(cl, pel), False)
                 shot(f"ko_{t}_{nm}")
-            cap.set_actor_location(unreal.Vector(160, 230, 120), False, False)
+            cap.set_actor_location(KO_AT + unreal.Vector(160, 230, 120), False, False)
     worst = {}
     for smp in samples:
         for o in smp["over_limit"]:
@@ -282,5 +309,5 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
                            "max_pelvis_off_cm": max(x["pelvis_off_cm"] for x in track)}
     json.dump(rep, open(os.path.join(OUT, f"physics_check_{NAME}.json"), "w"), indent=1)
     return {"ko_max_pen": rep["knockout"]["max_penetration_cm"], "ko_over": rep["knockout"]["any_over_limit"],
-            "ko_worst": rep["knockout"]["worst_over_by_joint"], "ko_samples": [(x["t"], x["over_limit"]) for x in rep["knockout"]["samples"][:3]], "control": rep["control_animated_over_limit"],
+            "ko_worst": rep["knockout"]["worst_over_by_joint"], "hinge_min_bend": rep.get("hinge_min_bend"), "ko_samples": [(x["t"], x["over_limit"]) for x in rep["knockout"]["samples"][:3]], "control": rep["control_animated_over_limit"],
             "ko_last": samples[-1], "hit": {k: v for k, v in rep["hit_reaction"].items() if k != "track"}}
