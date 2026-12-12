@@ -1,0 +1,337 @@
+"""Physics Asset for a fighter: ragdoll on knockout + physical hit reactions (task 8.2, spec engine-integration
+"Physics asset for ragdoll and hit reactions").
+
+Runs inside the open editor over MCP (it drives the PhysicsAssetToolset tools with call_tool):
+    import runpy; ns = runpy.run_path("C:/DEV/XOX/Tools/ue/build_physics_asset.py")
+    await ns["build"](call_tool)            # env XOX_MESH (default C001)
+Writes Tools/ue/out/physics_<mesh>.json.
+
+Lean on purpose (minimum spec GTX 1050 Ti): 17 capsule bodies - pelvis, spine_02, spine_04, neck_01, head, and per side
+upperarm, lowerarm, hand, thigh, calf, foot - sized from the mesh's own vertices (a vertex belongs to the bone segment it
+is nearest to). Torso capsules lie across the body. Every other auto-generated body is removed.
+Joints get anatomical limits (half-angles: swing 1, swing 2, twist). Knees and elbows are hinges: the axis they bend
+about is found from the bone frames (knee: the leg's side axis; elbow: perpendicular to the arm and forward), the other
+swing is locked, and the bend axis is limited (the limit range is centred on the bend by finish_hinges()).
+"""
+import json
+import math
+import os
+
+import unreal
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+MESH_PATH = os.environ.get("XOX_MESH", "/Game/Characters/C001/SK_C001_Body_Fight")
+T = "PhysicsToolsets.PhysicsAssetToolset."
+eal = unreal.EditorAssetLibrary
+eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+
+PARENT = {"spine_02": "pelvis", "spine_04": "spine_02", "neck_01": "spine_04", "head": "neck_01"}
+for _s in ("l", "r"):
+    PARENT.update({f"upperarm_{_s}": "spine_04", f"lowerarm_{_s}": f"upperarm_{_s}", f"hand_{_s}": f"lowerarm_{_s}",
+                   f"thigh_{_s}": "pelvis", f"calf_{_s}": f"thigh_{_s}", f"foot_{_s}": f"calf_{_s}"})
+KEEP = ["pelvis"] + list(PARENT)
+# (swing 1, swing 2, twist) half-angles in degrees; "hinge" = one-way joint, value = full bend range
+LIMITS = {"spine_02": (25, 25, 15), "spine_04": (25, 25, 15), "neck_01": (30, 30, 30), "head": (35, 35, 40)}
+for _s in ("l", "r"):
+    LIMITS.update({f"upperarm_{_s}": (80, 80, 50), f"lowerarm_{_s}": ("hinge", 145), f"hand_{_s}": (45, 35, 20),
+                   f"thigh_{_s}": (60, 45, 30), f"calf_{_s}": ("hinge", 140), f"foot_{_s}": (35, 20, 10)})
+
+
+def V(v):
+    return (v.x, v.y, v.z)
+
+
+def sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def add(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def mul(a, k):
+    return (a[0] * k, a[1] * k, a[2] * k)
+
+
+def dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def norm(a):
+    return math.sqrt(dot(a, a))
+
+
+def unit(a):
+    n = norm(a)
+    return mul(a, 1.0 / n) if n > 1e-9 else (0.0, 0.0, 1.0)
+
+
+def pct(vals, p):
+    s = sorted(vals)
+    return s[min(len(s) - 1, max(0, int(round(p / 100.0 * (len(s) - 1)))))] if s else 0.0
+
+
+def measure():
+    """World-space (= mesh-space: actor at the origin, unrotated) capsules for every kept body."""
+    mesh = eal.load_asset(MESH_PATH)
+    actor = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
+    skm = actor.skeletal_mesh_component
+    skm.set_skinned_asset_and_update(mesh)
+    bt = {}
+
+    def bw(n):
+        return V(skm.get_socket_location(n))
+
+    for b in KEEP + ["spine_01", "spine_03", "spine_05", "neck_02", "ball_l", "ball_r", "middle_03_l", "middle_03_r",
+                     "clavicle_l", "clavicle_r"]:
+        bt[b] = skm.get_socket_transform(b, unreal.RelativeTransformSpace.RTS_WORLD)
+    dm = unreal.DynamicMesh()
+    r = unreal.GeometryScript_AssetUtils.copy_mesh_from_skeletal_mesh(
+        mesh, dm, unreal.GeometryScriptCopyMeshFromAssetOptions(), unreal.GeometryScriptMeshReadLOD())
+    dm = r[0] if isinstance(r, tuple) else dm
+    q = unreal.GeometryScript_MeshQueries.get_all_vertex_positions(dm, False)
+    vl = next(x for x in (q if isinstance(q, tuple) else (q,)) if isinstance(x, unreal.GeometryScriptVectorList))
+    mw = skm.get_world_transform()
+    P = [V(mw.transform_location(p)) for p in vl.convert_vector_list_to_array()]
+    top = max(p[2] for p in P)
+    seg = {"body_a": (bw("pelvis"), bw("spine_01")), "body_b": (bw("spine_01"), bw("spine_03")),
+           "chest_a": (bw("spine_03"), bw("spine_05")), "chest_b": (bw("spine_05"), bw("neck_01")),
+           "neck": (bw("neck_01"), bw("head")), "head": (bw("head"), (bw("head")[0], bw("head")[1], top))}
+    for s in ("l", "r"):
+        seg.update({f"clav_{s}": (bw(f"clavicle_{s}"), bw(f"upperarm_{s}")),
+                    f"upperarm_{s}": (bw(f"upperarm_{s}"), bw(f"lowerarm_{s}")),
+                    f"lowerarm_{s}": (bw(f"lowerarm_{s}"), bw(f"hand_{s}")),
+                    f"hand_{s}": (bw(f"hand_{s}"), bw(f"middle_03_{s}")),
+                    f"thigh_{s}": (bw(f"thigh_{s}"), bw(f"calf_{s}")),
+                    f"calf_{s}": (bw(f"calf_{s}"), bw(f"foot_{s}")),
+                    f"foot_{s}": (bw(f"foot_{s}"), bw(f"ball_{s}"))})
+    owner = {n: [] for n in seg}
+    for p in P:
+        best, bn = 1e9, None
+        for n, (a, b) in seg.items():
+            ab = sub(b, a)
+            t = max(0.0, min(1.0, dot(sub(p, a), ab) / max(dot(ab, ab), 1e-9)))
+            d = norm(sub(p, add(a, mul(ab, t))))
+            if d < best:
+                best, bn = d, n
+        owner[bn].append(p)
+
+    def along(pts, a, b, r_pct=65, shrink=0.9, extend=False):
+        ax = unit(sub(b, a))
+        ts = [dot(sub(p, a), ax) for p in pts]
+        perp = [sub(sub(p, a), mul(ax, t)) for p, t in zip(pts, ts)]
+        off = mul(tuple(sum(c) for c in zip(*perp)), 1.0 / len(perp))
+        rad = pct([norm(sub(v, off)) for v in perp], r_pct)
+        t0, t1 = (pct(ts, 2), pct(ts, 98)) if extend else (max(pct(ts, 2), 0.0), min(pct(ts, 98), norm(sub(b, a))))
+        mid = (t0 + t1) / 2.0
+        length = max((t1 - t0) * shrink - 2 * rad, 0.0)
+        return {"centre": add(add(a, mul(ax, mid)), off), "axis": ax, "radius": rad, "length": length}
+
+    def across(pts):
+        """A capsule lying across the body (side to side: world X; the mesh faces +Y)."""
+        lo = [pct([p[i] for p in pts], 5) for i in range(3)]
+        hi = [pct([p[i] for p in pts], 95) for i in range(3)]
+        rad = 0.5 * (hi[1] - lo[1]) * 0.9
+        return {"centre": tuple((l + h) / 2 for l, h in zip(lo, hi)), "axis": (1.0, 0.0, 0.0), "radius": rad,
+                "length": max((hi[0] - lo[0]) * 0.9 - 2 * rad, 0.0)}
+
+    shapes = {"pelvis": across(owner["body_a"]), "spine_02": across(owner["body_b"]),
+              "spine_04": across(owner["chest_a"] + owner["chest_b"]),
+              "neck_01": along([p for p in owner["neck"] if p[2] < bw("neck_02")[2] + 2], *seg["neck"], r_pct=55),
+              "head": along(owner["head"] + [p for p in owner["neck"] if p[2] > bw("neck_02")[2]],
+                            (bw("head")[0], bw("head")[1], bw("neck_02")[2]), seg["head"][1], r_pct=75, shrink=1.0)}
+    for s in ("l", "r"):
+        shapes[f"upperarm_{s}"] = along(owner[f"upperarm_{s}"], *seg[f"upperarm_{s}"])
+        shapes[f"lowerarm_{s}"] = along(owner[f"lowerarm_{s}"], *seg[f"lowerarm_{s}"])
+        shapes[f"hand_{s}"] = along(owner[f"hand_{s}"], *seg[f"hand_{s}"], r_pct=55, shrink=1.0, extend=True)
+        shapes[f"thigh_{s}"] = along(owner[f"thigh_{s}"], *seg[f"thigh_{s}"])
+        shapes[f"calf_{s}"] = along(owner[f"calf_{s}"], *seg[f"calf_{s}"])
+        shapes[f"foot_{s}"] = along(owner[f"foot_{s}"], *seg[f"foot_{s}"], r_pct=60, shrink=1.0, extend=True)
+    # hinge axes in world: knee = the leg's side axis; elbow = perpendicular to the forearm and to forward (+Y)
+    hinge = {}
+    for s in ("l", "r"):
+        knee = bw(f"calf_{s}")
+        shin = unit(sub(bw(f"foot_{s}"), knee))
+        hinge[f"calf_{s}"] = (unit(cross(shin, (0.0, 1.0, 0.0))), knee, bw(f"foot_{s}"), (0.0, -1.0, 0.0))
+        el = bw(f"lowerarm_{s}")
+        fa = unit(sub(bw(f"hand_{s}"), el))
+        hinge[f"lowerarm_{s}"] = (unit(cross(fa, (0.0, 1.0, 0.0))), el, bw(f"hand_{s}"), (0.0, 1.0, 0.0))
+    eas.destroy_actor(actor)
+    return shapes, bt, hinge
+
+
+def local_axis_of(tr, world_dir):
+    d = tr.inverse_transform_direction(unreal.Vector(*world_dir))
+    return (d.x, d.y, d.z)
+
+
+async def build(call_tool):
+    rep = {"mesh": MESH_PATH, "bodies": {}, "constraints": {}}
+    pa_path = MESH_PATH + "_PhysicsAsset"
+    if eal.does_asset_exist(pa_path):
+        mesh = eal.load_asset(MESH_PATH)
+        mesh.set_editor_property("physics_asset", None)
+        eal.delete_asset(pa_path)
+    res = await call_tool(T + "CreateFromMesh", meshPath=MESH_PATH, bAssignToMesh=True)
+    pa = {"refPath": res["refPath"] if "refPath" in res else res}
+    rep["physics_asset"] = pa["refPath"]
+    names = await call_tool(T + "GetBodyNames", physicsAsset=pa)
+    for n in names:
+        if str(n) not in KEEP:
+            await call_tool(T + "RemoveBody", physicsAsset=pa, boneName=str(n))
+    have = [str(n) for n in await call_tool(T + "GetBodyNames", physicsAsset=pa)]
+    for b in KEEP:                       # fresh empty bodies (auto shapes can be unnamed, so not removable by name)
+        if b in have:
+            await call_tool(T + "RemoveBody", physicsAsset=pa, boneName=b)
+        await call_tool(T + "AddBody", physicsAsset=pa, boneName=b)
+    shapes, bt, hinge = measure()
+    for b in KEEP:
+        f = shapes[b]
+        tr = bt[b]
+        c = tr.inverse_transform_location(unreal.Vector(*f["centre"]))
+        rot = unreal.MathLibrary.make_rot_from_z(unreal.Vector(*local_axis_of(tr, f["axis"])))
+        await call_tool(T + "SetCapsule", physicsAsset=pa, boneName=b, shapeName=f"{b}_capsule",
+                        center={"x": c.x, "y": c.y, "z": c.z},
+                        rotation={"pitch": rot.pitch, "yaw": rot.yaw, "roll": rot.roll},
+                        radius=max(f["radius"], 1.0), length=f["length"])
+        rep["bodies"][b] = {"radius": round(f["radius"], 2), "length": round(f["length"], 2),
+                            "centre_world": [round(x, 1) for x in f["centre"]]}
+    for cst in await call_tool(T + "GetConstraints", physicsAsset=pa):
+        await call_tool(T + "RemoveConstraint", physicsAsset=pa, bone1Name=cst["bone1Name"], bone2Name=cst["bone2Name"])
+    for child, parent in PARENT.items():
+        await call_tool(T + "AddConstraint", physicsAsset=pa, bone1Name=child, bone2Name=parent)
+        lim = LIMITS[child]
+        if lim[0] == "hinge":
+            ax, j, tip, flex_dir = hinge[child]
+            la = local_axis_of(bt[child], ax)
+            k = max(range(3), key=lambda i: abs(la[i]))        # 0 = X (twist), 1 = Y, 2 = Z
+            info = {"bone1Name": child, "bone2Name": parent, "twistMotion": "Locked",
+                    "swing1Motion": "Locked", "swing2Motion": "Locked"}
+            # UE: swing 1 turns about the frame's Z, swing 2 about its Y
+            key = "swing1" if k == 2 else "swing2"
+            info[key + "Motion"] = "Limited"
+            info[key + "LimitDegrees"] = lim[1] / 2.0
+            # which way a positive turn about the local axis moves the tip: the bend should move it along flex_dir
+            axw = bt[child].transform_direction(unreal.Vector(*[1.0 if i == k else 0.0 for i in range(3)]))
+            lever = sub(tip, j)
+            sign = 1.0 if dot(cross((axw.x, axw.y, axw.z), lever), flex_dir) > 0 else -1.0
+            rep["constraints"][child] = {"hinge_local_axis": "XYZ"[k], "axis_dot": round(la[k], 3), "uses": key,
+                                         "bend_sign": sign, "range": lim[1]}
+        else:
+            info = {"bone1Name": child, "bone2Name": parent, "swing1Motion": "Limited", "swing1LimitDegrees": lim[0],
+                    "swing2Motion": "Limited", "swing2LimitDegrees": lim[1], "twistMotion": "Limited",
+                    "twistLimitDegrees": lim[2]}
+            rep["constraints"][child] = {"limits": lim}
+        await call_tool(T + "SetConstraintLimits", physicsAsset=pa, info=info)
+    eal.save_asset(pa["refPath"].split(".")[0])
+    eal.save_asset(MESH_PATH)
+    out = os.path.join(ROOT, "Tools", "ue", "out", f"physics_{MESH_PATH.rsplit('/', 1)[1]}.json")
+    json.dump(rep, open(out, "w"), indent=1)
+    return rep
+
+
+async def finish_hinges(call_tool, rep=None):
+    """One-way knees and elbows: the limit range (+-range/2 about the bend axis) is rotated by range/2 so it runs from
+    straight to fully bent. The constraint templates are reached through the ObjectToolset (Python can't read them)."""
+    O = "EditorToolset.ObjectToolset."
+    if rep is None:
+        rep = json.load(open(os.path.join(ROOT, "Tools", "ue", "out", f"physics_{MESH_PATH.rsplit('/', 1)[1]}.json")))
+    pa = eal.load_asset(MESH_PATH + "_PhysicsAsset")
+    done, misses, i = {}, 0, 0
+    while misses < 60:
+        o = unreal.find_object(pa, f"PhysicsConstraintTemplate_{i}")
+        i += 1
+        if not o:
+            misses += 1
+            continue
+        misses = 0
+        ref = {"refPath": o.get_path_name()}
+        got = json.loads(await call_tool(O + "GetProperties", instance=ref,
+                                         properties=["defaultInstance.constraintBone1", "defaultInstance.constraintBone2"]))
+        b1, b2 = str(got["defaultInstance.constraintBone1"]), str(got["defaultInstance.constraintBone2"])
+        h = rep["constraints"].get(b1, {})
+        if "uses" not in h or PARENT.get(b1) != b2:
+            continue
+        ang = h["bend_sign"] * h["range"] / 2.0
+        rot = {"pitch": ang if h["uses"] == "swing2" else 0.0, "yaw": ang if h["uses"] == "swing1" else 0.0, "roll": 0.0}
+        await call_tool(O + "SetProperties", instance=ref, values=json.dumps({"defaultInstance.angularRotationOffset": rot}))
+        done.setdefault(b1, []).append(o.get_name())
+    eal.save_asset(MESH_PATH + "_PhysicsAsset")
+    rep["hinge_offsets_set"] = done
+    json.dump(rep, open(os.path.join(ROOT, "Tools", "ue", "out", f"physics_{MESH_PATH.rsplit('/', 1)[1]}.json"), "w"),
+              indent=1)
+    return done
+
+
+async def fix_frames(call_tool):
+    """Constraint frames from the reference pose. AddConstraint leaves both frames at identity, which pins the child's
+    joint to the PARENT bone's origin (the knee at the hip...): a ragdoll that folds into a heap. Frame 1 = the child
+    bone itself; frame 2 = the same point and axes in the parent bone's space."""
+    O = "EditorToolset.ObjectToolset."
+    mesh = eal.load_asset(MESH_PATH)
+    actor = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
+    skm = actor.skeletal_mesh_component
+    skm.set_skinned_asset_and_update(mesh)
+    W = {b: skm.get_socket_transform(b, unreal.RelativeTransformSpace.RTS_WORLD) for b in KEEP}
+    eas.destroy_actor(actor)
+    pa = eal.load_asset(MESH_PATH + "_PhysicsAsset")
+
+    def v(x):
+        return {"x": x.x, "y": x.y, "z": x.z}
+
+    done, misses, i = {}, 0, 0
+    while misses < 60:
+        o = unreal.find_object(pa, f"PhysicsConstraintTemplate_{i}")
+        i += 1
+        if not o:
+            misses += 1
+            continue
+        misses = 0
+        ref = {"refPath": o.get_path_name()}
+        got = json.loads(await call_tool(O + "GetProperties", instance=ref,
+                                         properties=["defaultInstance.constraintBone1", "defaultInstance.constraintBone2"]))
+        c, p = str(got["defaultInstance.constraintBone1"]), str(got["defaultInstance.constraintBone2"])
+        if PARENT.get(c) != p:
+            continue
+        tc, tp = W[c], W[p]
+        vals = {"defaultInstance.pos1": {"x": 0, "y": 0, "z": 0}, "defaultInstance.priAxis1": {"x": 1, "y": 0, "z": 0},
+                "defaultInstance.secAxis1": {"x": 0, "y": 1, "z": 0},
+                "defaultInstance.pos2": v(tp.inverse_transform_location(tc.translation)),
+                "defaultInstance.priAxis2": v(tp.inverse_transform_direction(tc.transform_direction(unreal.Vector(1, 0, 0)))),
+                "defaultInstance.secAxis2": v(tp.inverse_transform_direction(tc.transform_direction(unreal.Vector(0, 1, 0))))}
+        await call_tool(O + "SetProperties", instance=ref, values=json.dumps(vals))
+        done.setdefault(c, []).append(o.get_name())
+    eal.save_asset(MESH_PATH + "_PhysicsAsset")
+    return done
+
+
+async def harden_limits(call_tool):
+    """Hard limits: soft cone/twist limits let a falling body push joints 10-25 deg past their anatomical limit (and a
+    knee folded backwards in the knockout test). Projection and mass conditioning keep light bodies (hands, feet) from
+    being yanked through their joints."""
+    O = "EditorToolset.ObjectToolset."
+    pa = eal.load_asset(MESH_PATH + "_PhysicsAsset")
+    done, misses, i = [], 0, 0
+    while misses < 60:
+        o = unreal.find_object(pa, f"PhysicsConstraintTemplate_{i}")
+        i += 1
+        if not o:
+            misses += 1
+            continue
+        misses = 0
+        ref = {"refPath": o.get_path_name()}
+        got = json.loads(await call_tool(O + "GetProperties", instance=ref,
+                                         properties=["defaultInstance.constraintBone1", "defaultInstance.constraintBone2"]))
+        if PARENT.get(str(got["defaultInstance.constraintBone1"])) != str(got["defaultInstance.constraintBone2"]):
+            continue
+        p = "defaultInstance.profileInstance."
+        await call_tool(O + "SetProperties", instance=ref, values=json.dumps({
+            p + "coneLimit.bSoftConstraint": False, p + "twistLimit.bSoftConstraint": False,
+            p + "bEnableProjection": True, p + "bEnableMassConditioning": True}))
+        done.append(str(got["defaultInstance.constraintBone1"]))
+    eal.save_asset(MESH_PATH + "_PhysicsAsset")
+    return done
