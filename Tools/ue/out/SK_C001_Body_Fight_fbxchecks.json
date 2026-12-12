@@ -27,7 +27,7 @@
     "0": 0
    },
    "uv0_overlap": false,
-   "max_influences": 1,
+   "max_influences": 4,
    "vertices_over_influence_limit": 0,
    "shape_keys": []
   },

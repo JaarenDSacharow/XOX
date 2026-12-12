@@ -211,11 +211,123 @@ for g in list(body.vertex_groups):
 nondeform = [b.name for b in arm.data.bones if b.name.startswith("ik_") or b.name.startswith("FACIAL_eye")]
 for b in arm.data.bones:
     b.use_deform = b.name not in nondeform
-bpy.ops.object.select_all(action="DESELECT")
-body.select_set(True)
-arm.select_set(True)
-bpy.context.view_layer.objects.active = arm
-bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+WEIGHTS = os.environ.get("XOX_WEIGHTS", "quinn")
+if WEIGHTS == "quinn":
+    # Quinn's hand-painted weights (same skeleton): reshape Quinn to Rin's bone positions, then copy by nearest surface.
+    with bpy.data.libraries.load(FREF, link=False) as (src_, dst_):
+        dst_.objects = [n_ for n_ in src_.objects if n_.startswith("SK_FighterRef")]
+    q = dst_.objects[0]
+    sc.collection.objects.link(q)
+    for m_ in list(q.modifiers):
+        q.modifiers.remove(m_)
+    q.parent = None
+    q.matrix_world = Matrix.Identity(4)
+    QP = np.array([tuple(v.co) for v in q.data.vertices])
+    qg = {g.index: g.name for g in q.vertex_groups}
+    # per-bone displacement, interpolated along the bone toward its (measured) child
+    D = {b: np.array(tuple(NEW[b] - ORIG[b][0])) for b in NEW}
+    prim = {}
+    for b in NEW:
+        kids = [c for c in CHILD_OF.get(b, []) if c in NEW and not c.startswith("ik_")]
+        kids_m = [c for c in kids if c in T]
+        prim[b] = (kids_m or kids or [None])[0]
+    disp = np.zeros_like(QP)
+    wsum = np.zeros(len(QP))
+    for v in q.data.vertices:
+        for ge in v.groups:
+            b = qg.get(ge.group)
+            if b not in D or ge.weight <= 0:
+                continue
+            c = prim.get(b)
+            d_ = D[b]
+            if c is not None:
+                h0, h1 = np.array(tuple(ORIG[b][0])), np.array(tuple(ORIG[c][0]))
+                seg = h1 - h0
+                t_ = float(np.clip(np.dot(QP[v.index] - h0, seg) / max(np.dot(seg, seg), 1e-6), 0, 1))
+                d_ = (1 - t_) * D[b] + t_ * D[c]
+            disp[v.index] += ge.weight * d_
+            wsum[v.index] += ge.weight
+    QP2 = QP + disp / np.maximum(wsum, 1e-6)[:, None] * (wsum > 0)[:, None]
+    for i, v in enumerate(q.data.vertices):
+        v.co = Vector(tuple(QP2[i]))
+    q.data.update()
+    # nearest-surface weight copy
+    for g in q.vertex_groups:
+        if arm.data.bones.get(g.name) and arm.data.bones[g.name].use_deform:
+            body.vertex_groups.new(name=g.name)
+    dt = body.modifiers.new("qw", "DATA_TRANSFER")
+    dt.object = q
+    dt.use_vert_data = True
+    dt.data_types_verts = {"VGROUP_WEIGHTS"}
+    dt.vert_mapping = "POLYINTERP_NEAREST"
+    dt.layers_vgroup_select_src = "ALL"
+    dt.layers_vgroup_select_dst = "NAME"
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.modifier_apply(modifier="qw")
+    # side rule: nearest-surface copy lets inner thighs / armpits pick up the other side's bones; a vertex left of the
+    # centre line (x > +2 cm) keeps only *_l / centre bones, right of it only *_r / centre bones; renormalise
+    gid = {g.index: g.name for g in body.vertex_groups}
+    dropped = 0
+    for v in body.data.vertices:
+        x = v.co.x
+        legs = v.co.z < 0.8 * NEW["thigh_l"].z               # below the hips the legs are separate: no centre band
+        if abs(x) < (0.0 if legs else 2.0) or x == 0.0:
+            continue
+        bad_suffix = "_r" if x > 0 else "_l"
+        for ge in list(v.groups):
+            if gid[ge.group].endswith(bad_suffix) and ge.weight > 0:
+                body.vertex_groups[gid[ge.group]].remove([v.index])
+                dropped += 1
+    rep["side_rule_dropped_weights"] = dropped
+    # outlier repair: a vertex whose weights differ strongly from its neighbours' average (an isolated wrong-limb pick
+    # from the nearest-surface copy) or that has none takes the neighbours' average
+    names_ = [g.name for g in body.vertex_groups]
+    Wq = np.zeros((len(body.data.vertices), len(names_)))
+    for v in body.data.vertices:
+        for ge in v.groups:
+            Wq[v.index, ge.group] = ge.weight
+    nbq = [[] for _ in range(len(Wq))]
+    for e in body.data.edges:
+        a_, b_ = e.vertices
+        nbq[a_].append(b_)
+        nbq[b_].append(a_)
+    fixed = set()
+    for _ in range(4):
+        rs = Wq.sum(axis=1, keepdims=True)
+        Wn = Wq / np.maximum(rs, 1e-9)
+        avg = np.array([Wn[nb].mean(axis=0) if nb else Wn[i] for i, nb in enumerate(nbq)])
+        diff = np.abs(Wn - avg).sum(axis=1)
+        bad = np.nonzero((diff > 0.9) | (rs[:, 0] < 1e-6))[0]
+        if not len(bad):
+            break
+        Wq[bad] = avg[bad]
+        fixed.update(int(i) for i in bad)
+    for gi_, nm in enumerate(names_):
+        vg = body.vertex_groups[nm]
+        for i in fixed:
+            if Wq[i, gi_] > 1e-4:
+                vg.add([i], float(Wq[i, gi_]), "REPLACE")
+            else:
+                vg.remove([i])
+    rep["outlier_weights_repaired"] = len(fixed)
+    # how well Quinn fits Rin after the reshape (distance from Rin's vertices to Quinn's surface)
+    from mathutils.bvhtree import BVHTree as _BVH
+    qb = _BVH.FromObject(q, bpy.context.evaluated_depsgraph_get())
+    dd = np.array([qb.find_nearest(v.co)[3] for v in body.data.vertices])
+    rep["quinn_fit_cm"] = {"mean": round(float(dd.mean()), 2), "p95": round(float(np.percentile(dd, 95)), 2)}
+    bpy.data.objects.remove(q)
+    body.parent = arm
+    body.matrix_parent_inverse = arm.matrix_world.inverted()
+    am = body.modifiers.new("Armature", "ARMATURE")
+    am.object = arm
+    rep["weights_source"] = "Quinn (SK_FighterRef_F), reshaped to C001 bone positions, nearest-surface copy"
+else:
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    rep["weights_source"] = "automatic (heat)"
 rep["body_groups_after_auto"] = len(body.vertex_groups)
 for n in ("FACIAL_eye_l", "FACIAL_eye_r"):
     arm.data.bones[n].use_deform = True
@@ -241,8 +353,7 @@ rigid(helpers["helper-lower-teeth"], "FACIAL_jaw")
 rigid(helpers["helper-tongue"], "FACIAL_jaw")
 rigid(helpers["helper-l-eye"], "FACIAL_eye_l")
 rigid(helpers["helper-r-eye"], "FACIAL_eye_r")
-rigid(choker, "neck_01")                              # a rigid band: follows one neck bone, not the stretchy skin
-for o in (gloves,):
+for o in (gloves, choker):                            # copy the skin weights under them (choker follows the neck skin)
     for g in list(o.vertex_groups):
         o.vertex_groups.remove(g)
     for g in body.vertex_groups:
@@ -297,10 +408,12 @@ def smooth_weights(obj, centre_fn, groups, iters=25):
     return len(idx)
 
 
+DO_SMOOTH = os.environ.get("XOX_WEIGHT_SMOOTH", "0" if WEIGHTS == "quinn" else "1") == "1"
+SMOOTH_SHOULDERS = DO_SMOOTH or os.environ.get("XOX_SHOULDER_SMOOTH", "1") == "1"   # armpit folds from Quinn's spine
 neck_z, head_z = NEW["neck_01"].z, NEW["head"].z
 chin_y = NEW["head"].y
-rep["weight_smooth_verts"] = {
-    "neck": smooth_weights(body, lambda p: float(np.clip(1 - abs(p[2] - (neck_z + head_z) / 2) / ((head_z - neck_z) / 2 + 3), 0, 1))
+rep["weight_smooth_verts"] = {} if not (DO_SMOOTH or SMOOTH_SHOULDERS) else {
+    "neck": 0 if not DO_SMOOTH else smooth_weights(body, lambda p: float(np.clip(1 - abs(p[2] - (neck_z + head_z) / 2) / ((head_z - neck_z) / 2 + 3), 0, 1))
                            * float(abs(p[0]) < 11) * float(p[1] > chin_y - 2 or p[2] < neck_z + 3),
                            ["spine_05", "neck_01", "neck_02", "head", "clavicle_l", "clavicle_r"]),
     "shoulders": sum(smooth_weights(body, lambda p, s=s: float(np.clip(1 - (Vector(tuple(p)) - NEW[f"upperarm_{s}"]).length / 9.0, 0, 1)),
@@ -308,7 +421,7 @@ rep["weight_smooth_verts"] = {
                                      f"upperarm_twist_02_{s}"]) for s in "lr"),
 }
 # influence limit + normalise
-for o in (body, gloves):
+for o in (body, gloves, choker):
     bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
     bpy.ops.object.vertex_group_clean(group_select_mode="ALL", limit=0.01)
