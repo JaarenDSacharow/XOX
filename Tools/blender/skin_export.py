@@ -90,8 +90,55 @@ for s in "lr":
             T[f"{n_}_01_{s}"] = ring(f"fing_{s}_{f}_1", f"fing_{s}_{f}_2")
             T[f"{n_}_02_{s}"] = ring(f"fing_{s}_{f}_2", f"fing_{s}_{f}_3")
             T[f"{n_}_03_{s}"] = ring(f"fing_{s}_{f}_3", f"fing_{s}_{f}_4")
+# Anatomical pivots: the MakeHuman base's joint markers carried through the wrap (each joint moves with the mean
+# displacement of its nearest base vertices; same topology). The weight-ring centroids above sit on the shoulder blade
+# (7 cm behind the real shoulder joint), which humped the shoulders and sheared the neck in the ROM.
+BASE_OBJ = os.environ.get("XOX_BASE_OBJ", os.path.join(os.path.dirname(__file__), "..", "..", "ArtSource", "Shared",
+                                                      "BaseMesh", "makehuman_base.obj"))
+wrap = json.load(open(os.path.join(os.path.dirname(SRC), f"{NAME}_wrap.json")))
+before_ = set(bpy.data.objects)
+bpy.ops.wm.obj_import(filepath=os.path.abspath(BASE_OBJ), use_split_groups=True)
+new_objs = [o for o in bpy.data.objects if o not in before_]
+bj = {}
+for o in new_objs:
+    if o.name.startswith("joint-"):
+        vs = [o.matrix_world @ v.co for v in o.data.vertices]
+        bj[o.name[6:].split(".")[0]] = sum(vs, Vector()) / len(vs)
+bbody = next(o for o in new_objs if o.name.split(".")[0] == "body")
+BR = np.array([tuple(bbody.matrix_world @ v.co) for v in bbody.data.vertices])
+for o in new_objs:
+    bpy.data.objects.remove(o)
+g0 = bj["ground"]
+sc_ = wrap["base_scale_to_cm"]
+BR = (BR - np.array(tuple(g0))) * sc_
+bj = {k: (v - g0) * sc_ for k, v in bj.items()}
+src_, dst_ = wrap["height_map"]["src"], wrap["height_map"]["dst"]
+if len(BR) == len(P):
+    def carry(jn, k=10):
+        j = np.array(tuple(bj[jn]))
+        d = np.linalg.norm(BR - j, axis=1)
+        idx = np.argsort(d)[:k]
+        w = 1.0 / np.maximum(d[idx], 0.5)
+        w /= w.sum()
+        return Vector(tuple(j + ((P[idx] - BR[idx]) * w[:, None]).sum(axis=0)))
+    JM = {"neck_01": "neck", "head": "head"}
+    for s in "lr":
+        JM.update({f"clavicle_{s}": f"{s}-clavicle", f"upperarm_{s}": f"{s}-shoulder", f"lowerarm_{s}": f"{s}-elbow",
+                   f"hand_{s}": f"{s}-hand", f"thigh_{s}": f"{s}-upper-leg", f"calf_{s}": f"{s}-knee",
+                   f"foot_{s}": f"{s}-ankle", f"thumb_01_{s}": f"{s}-finger-1-1", f"thumb_02_{s}": f"{s}-finger-1-2",
+                   f"thumb_03_{s}": f"{s}-finger-1-3"})
+        for n_, f in (("index", 2), ("middle", 3), ("ring", 4), ("pinky", 5)):
+            JM.update({f"{n_}_metacarpal_{s}": f"{s}-finger-{f}-1", f"{n_}_01_{s}": f"{s}-finger-{f}-2",
+                       f"{n_}_02_{s}": f"{s}-finger-{f}-3", f"{n_}_03_{s}": f"{s}-finger-{f}-4"})
+    rep["joints_from_base_markers"] = {}
+    for fb, mj in JM.items():
+        if mj in bj and fb in ORIG:
+            new = carry(mj)
+            if fb in T and T[fb] is not None:
+                rep["joints_from_base_markers"][fb] = round((new - T[fb]).length, 1)
+            T[fb] = new
 T = {k: v for k, v in T.items() if v is not None and k in ORIG}
-head_t = ring(neck_g, head_g) if neck_g else None
+head_t = T.get("head") or (ring(neck_g, head_g) if neck_g else None)
 hips_rin = (T["thigh_l"] + T["thigh_r"]) / 2
 hips_f = (ORIG["thigh_l"][0] + ORIG["thigh_r"][0]) / 2
 T["pelvis"] = ORIG["pelvis"][0] + (hips_rin - hips_f)
@@ -101,7 +148,7 @@ if head_t is not None:
 pf, hf = ORIG["pelvis"][0], ORIG["head"][0]
 pr, hr = T["pelvis"], T.get("head", hf + (T["pelvis"] - pf))
 for b in ("spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "neck_01", "neck_02"):
-    if b in ORIG:
+    if b in ORIG and b not in T:                    # the anatomical neck marker wins
         t = (ORIG[b][0] - pf).dot(hf - pf) / max((hf - pf).length_squared, 1e-6)
         perp = (ORIG[b][0] - pf) - (hf - pf) * t
         k = (hr - pr).length / max((hf - pf).length, 1e-6)
@@ -194,7 +241,8 @@ rigid(helpers["helper-lower-teeth"], "FACIAL_jaw")
 rigid(helpers["helper-tongue"], "FACIAL_jaw")
 rigid(helpers["helper-l-eye"], "FACIAL_eye_l")
 rigid(helpers["helper-r-eye"], "FACIAL_eye_r")
-for o in (gloves, choker):
+rigid(choker, "neck_01")                              # a rigid band: follows one neck bone, not the stretchy skin
+for o in (gloves,):
     for g in list(o.vertex_groups):
         o.vertex_groups.remove(g)
     for g in body.vertex_groups:
@@ -212,8 +260,55 @@ for o in (gloves, choker):
     o.matrix_parent_inverse = arm.matrix_world.inverted()
     m = o.modifiers.new("Armature", "ARMATURE")
     m.object = arm
+# weight smoothing: auto weights leave hard hand-overs at the neck (the head 'dislocates' on a turn) and the shoulders
+def smooth_weights(obj, centre_fn, groups, iters=25):
+    me_ = obj.data
+    Pm = np.array([tuple(v.co) for v in me_.vertices])
+    region = np.array([centre_fn(p) for p in Pm])
+    idx = np.nonzero(region > 0)[0]
+    if not len(idx):
+        return 0
+    nb = [[] for _ in range(len(Pm))]
+    for e in me_.edges:
+        a_, b_ = e.vertices
+        nb[a_].append(b_)
+        nb[b_].append(a_)
+    gidx = {g.name: g.index for g in obj.vertex_groups}
+    names = [g for g in groups if g in gidx]
+    Wm = np.zeros((len(Pm), len(names)))
+    for v in me_.vertices:
+        for ge in v.groups:
+            for k, n_ in enumerate(names):
+                if ge.group == gidx[n_]:
+                    Wm[v.index, k] = ge.weight
+    tot0 = Wm.sum(axis=1)
+    for _ in range(iters):
+        avg = np.array([Wm[nb[i]].mean(axis=0) if nb[i] else Wm[i] for i in range(len(Pm))])
+        Wm[idx] = Wm[idx] + 0.5 * region[idx, None] * (avg[idx] - Wm[idx])
+    s_ = Wm.sum(axis=1)
+    Wm = Wm * (tot0 / np.maximum(s_, 1e-9))[:, None]                    # keep these groups' share per vertex
+    for k, n_ in enumerate(names):
+        vg = obj.vertex_groups[n_]
+        for i in idx:
+            if Wm[i, k] > 1e-4:
+                vg.add([int(i)], float(Wm[i, k]), "REPLACE")
+            else:
+                vg.remove([int(i)])
+    return len(idx)
+
+
+neck_z, head_z = NEW["neck_01"].z, NEW["head"].z
+chin_y = NEW["head"].y
+rep["weight_smooth_verts"] = {
+    "neck": smooth_weights(body, lambda p: float(np.clip(1 - abs(p[2] - (neck_z + head_z) / 2) / ((head_z - neck_z) / 2 + 3), 0, 1))
+                           * float(abs(p[0]) < 11) * float(p[1] > chin_y - 2 or p[2] < neck_z + 3),
+                           ["spine_05", "neck_01", "neck_02", "head", "clavicle_l", "clavicle_r"]),
+    "shoulders": sum(smooth_weights(body, lambda p, s=s: float(np.clip(1 - (Vector(tuple(p)) - NEW[f"upperarm_{s}"]).length / 9.0, 0, 1)),
+                                    ["spine_05", "spine_04", f"clavicle_{s}", f"upperarm_{s}", f"upperarm_twist_01_{s}",
+                                     f"upperarm_twist_02_{s}"]) for s in "lr"),
+}
 # influence limit + normalise
-for o in (body, gloves, choker):
+for o in (body, gloves):
     bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
     bpy.ops.object.vertex_group_clean(group_select_mode="ALL", limit=0.01)
@@ -257,8 +352,19 @@ rep["rom"] = {
 edge_stretch({})                                            # back to the bind pose
 
 # ---------- export ----------
+# meshes UNPARENTED (skinned through their Armature modifier only): parented under the `root` armature node they sit
+# below a bone node in the FBX and their bind matrices don't match the hierarchy ("relative matrices do not match"),
+# so UE rebinds the skin and fighters with moved bones distort (C001: humped shoulders, neck)
 for o in (body, hair, gloves, choker, *helpers.values()):
-    o.parent = arm
+    mw = o.matrix_world.copy()
+    o.parent = None
+    o.matrix_world = mw
+    if not any(m.type == "ARMATURE" for m in o.modifiers):
+        m = o.modifiers.new("Armature", "ARMATURE")
+        m.object = arm
+    for m in o.modifiers:
+        if m.type == "ARMATURE":
+            m.object = arm
 bpy.ops.object.select_all(action="DESELECT")
 arm.select_set(True)
 for o in (body, hair, gloves, choker, *helpers.values()):

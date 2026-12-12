@@ -5,6 +5,8 @@ Idempotent: replaces actors tagged XOX_C001. Rin plays the fight idle at (0, 420
 Cameras: CAM_C001_CloseUp (85 mm, head ~65% of frame height), CAM_C001_Gameplay (24 mm, full body, side-on).
 Shoot with: XOX_SHOTS=CAM_C001_CloseUp,CAM_C001_Gameplay  (Tools/ue/editor_screenshots.py)
 """
+import os
+
 import unreal
 
 eal = unreal.EditorAssetLibrary
@@ -20,12 +22,13 @@ LOC = unreal.Vector(0, 420, 0)
 rin = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, LOC, unreal.Rotator(roll=0, pitch=0, yaw=180))
 c = rin.skeletal_mesh_component
 c.set_editor_property("skeletal_mesh_asset", mesh)
-c.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_SINGLE_NODE)
-pd = unreal.SingleAnimationPlayData()
-pd.set_editor_property("anim_to_play", idle)
-pd.set_editor_property("saved_looping", True)
-pd.set_editor_property("saved_playing", True)
-c.set_editor_property("animation_data", pd)
+if os.environ.get("XOX_C001_BIND", "0") != "1":        # XOX_C001_BIND=1: no animation (bind / reference pose check)
+    c.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+    pd = unreal.SingleAnimationPlayData()
+    pd.set_editor_property("anim_to_play", idle)
+    pd.set_editor_property("saved_looping", True)
+    pd.set_editor_property("saved_playing", True)
+    c.set_editor_property("animation_data", pd)
 rin.tags = [TAG]
 rin.set_actor_label("C001_Rin")
 

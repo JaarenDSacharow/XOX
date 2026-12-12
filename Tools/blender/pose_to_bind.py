@@ -53,6 +53,30 @@ for o in [o for o in bpy.data.objects if o.type == "MESH" and (o.name == "body" 
 body = next(o for o in bpy.data.objects if o.name.endswith("_Base_T"))
 me = body.data
 P = np.array([tuple(v.co) for v in me.vertices])
+# back to the base's own A-pose: invert the per-vertex A->T matrices recorded by wrap_base.py (the base's modelled
+# shoulders return, carrying Rin's shape; only a small aim to the Fighter bind angles is left for the fit rig below)
+lbs_path = os.path.join(os.path.dirname(SRC), f"{NAME}_lbs_A_to_T.npy")
+if os.path.exists(lbs_path) and os.environ.get("XOX_UNPOSE", "0") == "1":   # tested: folds at the shoulder tops
+    LBS = np.load(lbs_path)
+    INV = np.linalg.inv(LBS)
+    PT = P.copy()
+    P = np.einsum("nij,nj->ni", INV, np.hstack([P, np.ones((len(P), 1))]))[:, :3]
+    gl = bpy.data.objects.get(f"{NAME}_Gloves")
+    if gl is not None:
+        from mathutils.kdtree import KDTree
+        kd = KDTree(len(PT))
+        for i, q in enumerate(PT):
+            kd.insert(q, i)
+        kd.balance()
+        for v in gl.data.vertices:
+            j = kd.find(v.co)[1]
+            q = INV[j] @ np.array([v.co.x, v.co.y, v.co.z, 1.0])
+            v.co = Vector(tuple(q[:3]))
+        gl.data.update()
+    rep["unposed_from_T"] = True
+    for i, v in enumerate(me.vertices):
+        v.co = Vector(tuple(P[i]))
+    me.update()
 # neck clean-up (between the choker and the collarbones; left crumpled by the head move): smoothing, no projection
 _nb = [[] for _ in range(len(P))]
 for e in me.edges:
@@ -159,6 +183,24 @@ bpy.ops.object.mode_set(mode="OBJECT")
 mod = body.modifiers.new("fit", "ARMATURE")
 mod.object = rig
 mod.use_vertex_groups = True
+# Corrective Smooth after the armature, bound to the T shape and masked to the shoulders: lowering the arms ~80 deg with
+# linear-blend skinning crushes the deltoids into a hump; this smooths the skinning artefacts while keeping the detail
+cs_mask = body.vertex_groups.new(name="CS_mask")
+for s_ in "lr":
+    jj = np.array(tuple(J[f"uarm_{s_}"]))
+    d_ = np.linalg.norm(P - jj, axis=1)
+    w_ = np.clip(1.0 - d_ / 13.0, 0, 1)
+    for i in np.nonzero(w_ > 0.01)[0]:
+        cs_mask.add([int(i)], float(min(1.0, w_[i] * 1.6)), "ADD")
+cs = body.modifiers.new("cs", "CORRECTIVE_SMOOTH")
+cs.rest_source = "BIND"
+cs.smooth_type = "LENGTH_WEIGHTED"
+cs.iterations = int(os.environ.get("XOX_CS_ITERS", 30))
+cs.factor = 0.9
+cs.use_pin_boundary = False
+cs.vertex_group = "CS_mask"
+bpy.context.view_layer.objects.active = body
+bpy.ops.object.correctivesmooth_bind(modifier="cs")
 
 # gloves follow the body hand weights
 gloves = bpy.data.objects.get(f"{NAME}_Gloves")
@@ -202,10 +244,54 @@ for s in "lr":                                          # undo the tilt the calf
     pb.matrix = Matrix.Translation(h) @ foot_rot[s].to_4x4()
 bpy.ops.object.mode_set(mode="OBJECT")
 bpy.context.view_layer.update()
-for o, mname in ((body, "fit"), (gloves, "fit")):
-    if o:
-        bpy.context.view_layer.objects.active = o
-        bpy.ops.object.modifier_apply(modifier=mname)
+dg_ = bpy.context.evaluated_depsgraph_get()
+ev = body.evaluated_get(dg_).to_mesh()
+Pev = [v.co.copy() for v in ev.vertices]
+body.evaluated_get(dg_).to_mesh_clear()
+for m_ in list(body.modifiers):
+    body.modifiers.remove(m_)
+for i, v in enumerate(me.vertices):
+    v.co = Pev[i]
+me.update()
+if gloves:
+    bpy.context.view_layer.objects.active = gloves
+    bpy.ops.object.modifier_apply(modifier="fit")
+# shoulder girdle: the Meshy T-pose leaves the deltoid tissue out at the side once the arms come down (measured
+# 22-41% wider than the reference at 165 cm). Move the arms inward (fading across the clavicle) and pull the deltoid
+# cap toward the upper-arm axis. Gloves follow through the same weights.
+NARROW = float(os.environ.get("XOX_SHOULDER_NARROW_CM", 5.0))      # -> bideltoid ~ the reference at 165 cm
+CAP = float(os.environ.get("XOX_DELTOID_CAP", 0.72))
+
+
+def fit_w(obj, names):
+    gi = {g.name: g.index for g in obj.vertex_groups}
+    w = np.zeros(len(obj.data.vertices))
+    for v in obj.data.vertices:
+        for ge in v.groups:
+            if any(ge.group == gi.get(n_) for n_ in names):
+                w[v.index] += ge.weight
+    return np.clip(w, 0, 1)
+
+
+bpy.context.view_layer.update()
+for o_ in [x for x in (body, gloves) if x]:
+    Pq = np.array([tuple(v.co) for v in o_.data.vertices])
+    for s_, sign in (("l", 1), ("r", -1)):
+        w_arm = fit_w(o_, [f"FIT_uarm_{s_}", f"FIT_farm_{s_}", f"FIT_hand_{s_}"])
+        w_cl = fit_w(o_, [f"FIT_clav_{s_}"])
+        Pq[:, 0] -= sign * NARROW * np.clip(w_arm + 0.5 * w_cl, 0, 1)
+        if o_ is body:
+            # deltoid cap: verts near the shoulder joint, mostly upper-arm weighted -> toward the joint, laterally
+            sj = np.array(tuple(rig.pose.bones[f"FIT_uarm_{s_}"].head))    # posed shoulder joint
+            sj[0] -= sign * NARROW
+            near = np.clip(1.0 - np.linalg.norm(Pq - sj, axis=1) / 11.0, 0, 1) * fit_w(o_, [f"FIT_uarm_{s_}"])
+            lat = (Pq[:, 0] - sj[0]) * sign
+            Pq[:, 0] -= sign * np.clip(lat, 0, None) * (1 - CAP) * near
+    for i, v in enumerate(o_.data.vertices):
+        v.co = Vector(tuple(Pq[i]))
+    o_.data.update()
+rep["shoulder_narrow_cm"] = NARROW
+rep["deltoid_cap_scale"] = CAP
 # re-ground: the lowest foot vertex back on Z = 0 (the leg aims move the feet slightly)
 low = min((body.matrix_world @ v.co).z for v in body.data.vertices)
 for o in bpy.data.objects:
@@ -224,7 +310,7 @@ for o in bpy.data.objects:
             v.co = v.co * k_h
         o.data.update()
 rep["height_scale"] = round(k_h, 4)
-for g in [g for g in body.vertex_groups if g.name.startswith("FIT_")]:
+for g in [g for g in body.vertex_groups if g.name.startswith("FIT_") or g.name == "CS_mask"]:
     body.vertex_groups.remove(g)
 if gloves:
     for g in list(gloves.vertex_groups):

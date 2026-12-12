@@ -49,6 +49,11 @@ def build_options():
     return o
 
 
+# Interchange (UE 5.x default for FBX) flags Blender's bind poses as invalid and rebinds the skin, which distorts
+# fighters whose bones were moved to their own proportions (C001: humped shoulders, neck). The legacy FBX importer
+# reads the skin clusters' bind matrices directly.
+if os.environ.get("XOX_LEGACY_FBX", "1") == "1":
+    unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX false")
 before = skeletons()
 t = unreal.AssetImportTask()
 t.filename = FBX

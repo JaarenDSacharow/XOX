@@ -214,6 +214,20 @@ dg = bpy.context.evaluated_depsgraph_get()
 posed = body.evaluated_get(dg).to_mesh()
 P = np.array([tuple(v.co) for v in posed.vertices])
 body.evaluated_get(dg).to_mesh_clear()
+# per-vertex linear-blend matrices of this A->T pose: pose_to_bind inverts them to bring the wrapped mesh back to the
+# base's own A-pose (its modelled shoulders) instead of re-posing T->A with a rough rig (crushed deltoids)
+_dm = {pb.name: np.array(pb.matrix @ pb.bone.matrix_local.inverted()) for pb in rig.pose.bones}
+_gn = {g_.index: g_.name for g_ in body.vertex_groups}
+LBS = np.zeros((len(body.data.vertices), 4, 4))
+for v in body.data.vertices:
+    tot = 0.0
+    for ge in v.groups:
+        m_ = _dm.get(_gn[ge.group])
+        if m_ is not None and ge.weight > 0:
+            LBS[v.index] += ge.weight * m_
+            tot += ge.weight
+    LBS[v.index] = LBS[v.index] / tot if tot > 1e-6 else np.eye(4)
+np.save(os.path.join(OUT, f"{NAME}_lbs_A_to_T.npy"), LBS)
 pose_joint = {}
 for pb in rig.pose.bones:
     pose_joint[pb.name] = (pb.head.copy(), pb.tail.copy())
