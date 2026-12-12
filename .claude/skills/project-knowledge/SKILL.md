@@ -62,7 +62,12 @@ These are not obvious from the code:
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
 
-### Where task 7.1 stands: ROM round 11 awaits the director's review
+### Where task 7.1 stands: SHELVED by the director after round 11 (2026-12-12)
+
+The director judged round 11 worse than before and is considering starting the rig over. Don't start another
+weights/correctives pass on the current pipeline without the director asking. Claude's renders said "looks right" in
+rounds 10 and 11 and the director disagreed both times: Claude's own review isn't a reliable bar for this character.
+Round 11 changes are reversible by env: `XOX_KNEE_Z=0` (old knee height), `XOX_KNEE_FILL=1` (round 9).
 
 Round 11 (latest commit) fixes the ROOT CAUSE of the leg trouble from rounds 8-10: the knee joint sat ~6 cm below Rin's
 sculpted and painted knee (MakeHuman's marker gives a standard-proportion knee; Rin has short thighs and long shins).
