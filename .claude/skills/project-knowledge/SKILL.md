@@ -62,7 +62,18 @@ These are not obvious from the code:
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
 
-### Where task 7.1 stands: round 12 is live (the re-fit); waiting for the director's final acceptance
+### Task 8.3 done (2026-12-12): hit and hurt volumes on `BP_C001_Fighter`
+
+- `Tools/ue/build_combat_volumes.py` measures the volumes from the mesh and creates or updates the Blueprint. Updating
+  (the default when it exists) runs in the open editor over MCP and keeps the construction script. Creating anew
+  (`XOX_RECREATE=1`) needs an editor started after the collision profiles were added (a second instance with
+  `XOX_MAP=/Game/Maps/Dev/RigGym`), then the construction script written with the MCP `BlueprintDslToolset.Write` from
+  `Tools/ue/combat_volumes_ucs.dsl`: CreateFromActor drops bone attachments, and Python can't set them.
+- The open editor shows the volumes' collision as "Custom" until it is restarted (profiles in `DefaultEngine.ini`).
+- Debug view: `render_clips.py` with `XOX_ACTOR_BP=/Game/Characters/C001/BP_C001_Fighter XOX_SHOW_VOLUMES=1`.
+- Next: 8.2 physics asset (ragdoll + head hit reaction); MCP has `PhysicsToolsets.PhysicsAssetToolset`.
+
+### Task 7.1 done (round 12, accepted by the director 2026-12-12)
 
 After 11 rounds of weight and corrective patches, a capped side-by-side test found the root cause: the base-body fit
 (`wrap_base.py`) had no knee landmark, so MakeHuman's knee landed 6 cm below Rin's sculpted and painted knee, and joint,

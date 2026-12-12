@@ -75,6 +75,41 @@ state = {"job": -1, "frame": 0, "phase": 0, "actors": [], "cap": None, "rt": Non
          "handle": None, "manifest": {}}
 
 
+ACTOR_BP = None
+if os.environ.get("XOX_ACTOR_BP"):                          # e.g. /Game/Characters/C001/BP_C001_Fighter
+    ACTOR_BP = unreal.EditorAssetLibrary.load_blueprint_class(os.environ["XOX_ACTOR_BP"])
+SHOW_VOLUMES = os.environ.get("XOX_SHOW_VOLUMES", "0") == "1"   # draw hurt / hit volumes (task 8.3 debug check)
+
+
+def show_volumes(actor):
+    """Wireframe stand-in actors for the actor's hurt / hit shape components (captures don't draw collision),
+    attached to them so they follow the animation. Returned so the job can destroy them."""
+    wire = eal.load_asset("/Engine/EngineDebugMaterials/WireframeMaterial")
+    made = []
+    for s in [s for s in actor.get_components_by_class(unreal.ShapeComponent) if s.get_name().startswith(("Hurt_", "Hit_"))]:
+        if isinstance(s, unreal.SphereComponent):
+            mesh, k = "Sphere", s.get_unscaled_sphere_radius() / 50.0
+            scale = unreal.Vector(k, k, k)
+        elif isinstance(s, unreal.CapsuleComponent):
+            r, hh = s.get_unscaled_capsule_radius(), s.get_unscaled_capsule_half_height()
+            mesh, scale = "Cylinder", unreal.Vector(r / 50.0, r / 50.0, hh / 50.0)
+        else:
+            e = s.get_unscaled_box_extent()
+            mesh, scale = "Cube", unreal.Vector(e.x / 50.0, e.y / 50.0, e.z / 50.0)
+        p = eas.spawn_actor_from_class(unreal.StaticMeshActor, s.get_world_location(), s.get_world_rotation())
+        sm = p.static_mesh_component
+        sm.set_mobility(unreal.ComponentMobility.MOVABLE)
+        sm.set_static_mesh(eal.load_asset(f"/Engine/BasicShapes/{mesh}"))
+        sm.set_material(0, wire)
+        sm.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        sm.set_cast_shadow(False)
+        p.set_actor_scale3d(scale)
+        p.attach_to_component(s, "", unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.SNAP_TO_TARGET,
+                              unreal.AttachmentRule.KEEP_WORLD, False)
+        made.append(p)
+    return made
+
+
 def start_job(i):
     name, fighters = JOBS[i][0], JOBS[i][1]
     align = JOBS[i][2] if len(JOBS[i]) > 2 else None
@@ -87,12 +122,19 @@ def start_job(i):
     for fi, (path, dy, yaw) in enumerate(fighters):
         clip = eal.load_asset(path)
         loc, yw = placed[fi] if align else (STAGE + unreal.Vector(0, dy, 0), yaw)
-        a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, loc, unreal.Rotator(roll=0, pitch=0, yaw=yw))
-        c = a.skeletal_mesh_component
-        c.set_skinned_asset_and_update(MESH)
+        if ACTOR_BP:                                       # a fighter Blueprint (Character: capsule-centred, mesh yaw -90)
+            a = eas.spawn_actor_from_class(ACTOR_BP, loc + unreal.Vector(0, 0, MESH.get_bounds().box_extent.z),
+                                           unreal.Rotator(roll=0, pitch=0, yaw=yw + 90))
+            c = a.get_component_by_class(unreal.SkeletalMeshComponent)
+            if SHOW_VOLUMES:
+                state.setdefault("extra", []).extend(show_volumes(a))
+        else:
+            a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, loc, unreal.Rotator(roll=0, pitch=0, yaw=yw))
+            c = a.skeletal_mesh_component
+            c.set_skinned_asset_and_update(MESH)
         L = clip.get_play_length()
         length = max(length, L)
-        l2, h2 = extent(clip, a.get_actor_transform(), L)
+        l2, h2 = extent(clip, c.get_world_transform() if ACTOR_BP else a.get_actor_transform(), L)
         lo = [min(x, y) for x, y in zip(lo, l2)]
         hi = [max(x, y) for x, y in zip(hi, h2)]
         acts.append((a, c, L, clip))
@@ -141,6 +183,8 @@ def start_job(i):
 
 def end_job():
     unreal.LevelSequenceEditorBlueprintLibrary.close_level_sequence()
+    for x in state.pop("extra", []):
+        eas.destroy_actor(x)
     for a, _, _, _ in state["actors"]:
         eas.destroy_actor(a)
     eas.destroy_actor(state["cap"])
