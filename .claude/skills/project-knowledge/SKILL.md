@@ -74,6 +74,8 @@ Never plan on hand-painted weights.
 - Fixed along the way (hand-built variant `build_all`): AddConstraint leaves identity frames (`fix_frames`) and
   parent-child collision ON (`harden_limits` sets bDisableCollision); right-side hinge offsets are mirrored; scans of
   constraint templates must not stop at numbering gaps; the pelvis needs the hip vertices.
+- Lock BOTH `SK_C001_Body_Fight.uasset` and `SK_C001_Body_Fight_PhysicsAsset.uasset` before any physics work: the
+  physics asset's saves failed silently for a whole session (read-only LFS file) while PIE used the in-memory copy.
 - Unresolved: because the engine's own asset fails the same way, suspect the PIE test setup (how a SkeletalMeshActor
   ragdolls when switched from an animation, or how bone transforms are read while simulating) before the asset.
   Next step if resumed: watch one ragdoll live in the Physics Asset Editor's Simulate, then compare.
