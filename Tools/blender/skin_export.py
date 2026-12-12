@@ -503,6 +503,216 @@ rep["weight_smooth_verts"] = {} if not (DO_SMOOTH or SMOOTH_SHOULDERS) else {
                                     ["spine_05", "spine_04", f"clavicle_{s}", f"upperarm_{s}", f"upperarm_twist_01_{s}",
                                      f"upperarm_twist_02_{s}"]) for s in "lr"),
 }
+# ---------- shoulder re-weight (ROM review round 6) ----------
+# With the arms forward Quinn's weights left a hard arm/spine edge behind the shoulder (a shelf), swapped sides across
+# Rin's narrower armpit (chest wall on the arm, inner arm on the spine: shards down the side) and arm weight on the
+# neck base (pulls the neck with the arm; the rigid choker parts from the skin). Four steps, both sides:
+#   1. back of the shoulder: a harmonic fill (mesh Laplace, Dirichlet = the surrounding weights) so the arm hands over
+#      to the back smoothly across the scapula; part of the scapula's torso share moves from the spine to the clavicle
+#      (mocap shrugs / reaches move the clavicle and carry it)
+#   2. armpit side rule (by vertex normal against the upper-arm axis)
+#   3. weight smoothing over the back of the armpit (the posterior fold)
+#   4. no arm weight on the neck base
+def _smoothstep(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def reweight_back_shoulders(obj, NEW, r_out=17.0, along_fix=9.0, front_y=-1.0, below=22.0, clav_bias=0.5, iters=1500):
+    me_ = obj.data
+    P_ = np.array([tuple(v.co) for v in me_.vertices])
+    n_ = len(P_)
+    nb = [[] for _ in range(n_)]
+    for e in me_.edges:
+        a_, b_ = e.vertices
+        nb[a_].append(b_)
+        nb[b_].append(a_)
+    out = {}
+    for s, sx in (("l", 1.0), ("r", -1.0)):
+        J = np.array(tuple(NEW[f"upperarm_{s}"]))
+        A = np.array(tuple(NEW[f"lowerarm_{s}"])) - J
+        A = A / np.linalg.norm(A)
+        rel = P_ - J
+        d = np.linalg.norm(rel, axis=1)
+        along = rel @ A
+        side = P_[:, 0] * sx
+        # the neck base stays out (its own rule below): distance from the neck axis (neck_01 -> head)
+        na, nh = np.array(tuple(NEW["neck_01"])), np.array(tuple(NEW["head"]))
+        nax = (nh - na) / np.linalg.norm(nh - na)
+        nt = (P_ - na) @ nax
+        nrad = np.linalg.norm(P_ - (na + nt[:, None] * nax), axis=1)
+        # free region: behind the joint's front plane (front is -Y), on this side, around / under the joint, not out on
+        # the arm. m = how much of the harmonic result replaces the original (1 in the core, soft at the edges)
+        free = (side > 1.5) & (d < r_out) & (along < along_fix) & (P_[:, 1] > J[1] + front_y - 4.0) & \
+            (P_[:, 2] > J[2] - below) & (nrad > 8.0)
+        m = _smoothstep((r_out - d) / 4.0) * _smoothstep((along_fix - along) / 3.0) * \
+            _smoothstep((P_[:, 1] - (J[1] + front_y - 4.0)) / 4.0) * _smoothstep((side - 1.5) / 2.0) * \
+            _smoothstep((P_[:, 2] - (J[2] - below)) / 4.0) * _smoothstep((nrad - 8.0) / 3.0) * free
+        idx = np.nonzero(free)[0]
+        if not len(idx):
+            continue
+        # every group present in or around the region takes part
+        ring = set(idx.tolist())
+        for i in idx:
+            ring.update(nb[i])
+        ring = np.array(sorted(ring))
+        names = sorted({obj.vertex_groups[ge.group].name for i in ring for ge in me_.vertices[int(i)].groups})
+        col = {nm: k for k, nm in enumerate(names)}
+        W0 = np.zeros((n_, len(names)))
+        for i in ring:
+            for ge in me_.vertices[int(i)].groups:
+                W0[i, col[obj.vertex_groups[ge.group].name]] = ge.weight
+        W0[ring] /= np.maximum(W0[ring].sum(axis=1, keepdims=True), 1e-9)
+        H = W0.copy()
+        # start the free vertices from the region average so the old hard edge leaves no trace
+        H[idx] = W0[idx].mean(axis=0)
+        nb_idx = [np.array(nb[i]) for i in idx]
+        deg = np.array([len(x) for x in nb_idx])
+        flat = np.concatenate(nb_idx)
+        rows = np.repeat(np.arange(len(idx)), deg)
+        for _ in range(iters):           # Jacobi on the uniform Laplacian
+            acc = np.zeros((len(idx), len(names)))
+            np.add.at(acc, rows, H[flat])
+            H[idx] = acc / deg[:, None]
+        # scapula: move part of the torso share from the spine to this side's clavicle (fades out toward the spine
+        # and the arm)
+        cl = f"clavicle_{s}"
+        if cl in col:
+            sp_cols = [col[nm] for nm in names if nm.startswith("spine_")]
+            behind = _smoothstep((P_[idx, 1] - J[1]) / 4.0) * _smoothstep((r_out - d[idx]) / r_out * 2.0)
+            for c in sp_cols:
+                mv = H[idx, c] * clav_bias * behind
+                H[idx, c] -= mv
+                H[idx, col[cl]] += mv
+        Wn = W0[idx] + m[idx, None] * (H[idx] - W0[idx])
+        Wn /= np.maximum(Wn.sum(axis=1, keepdims=True), 1e-9)
+        for k, nm in enumerate(names):
+            vg = obj.vertex_groups[nm]
+            for j, i in enumerate(idx):
+                w = float(Wn[j, k])
+                if w > 1e-4:
+                    vg.add([int(i)], w, "REPLACE")
+                else:
+                    vg.remove([int(i)])
+        arm_c = [col[nm] for nm in names if nm.startswith("upperarm")]
+        out[s] = {"verts": int(len(idx)), "groups": len(names),
+                  "arm_share_mean_before": round(float(W0[idx][:, arm_c].sum(axis=1).mean()), 3),
+                  "arm_share_mean_after": round(float(Wn[:, arm_c].sum(axis=1).mean()), 3)}
+    return out
+
+
+def armpit_side_rule(obj, NEW, arm_min=0.9, torso_max=0.05, rad_max=10.0):
+    """Armpit: Quinn's nearest-surface copy crosses Rin's narrower armpit gap (chest wall on the arm, inner arm on the
+    spine). A vertex whose normal faces away from the upper-arm axis is arm skin; one facing the axis is chest wall.
+    Arm skin gets at least arm_min of arm weight, chest wall at most torso_max (both fade out toward the vault)."""
+    me_ = obj.data
+    P_ = np.array([tuple(v.co) for v in me_.vertices])
+    N_ = np.array([tuple(v.normal) for v in me_.vertices])
+    gname_ = {g.index: g.name for g in obj.vertex_groups}
+    out = {}
+    for s, sx in (("l", 1.0), ("r", -1.0)):
+        J = np.array(tuple(NEW[f"upperarm_{s}"]))
+        A = np.array(tuple(NEW[f"lowerarm_{s}"])) - J
+        L = np.linalg.norm(A)
+        A = A / L
+        rel = P_ - J
+        al = rel @ A
+        radial = rel - al[:, None] * A
+        rad = np.linalg.norm(radial, axis=1)
+        facing = np.einsum("ij,ij->i", N_, radial / np.maximum(rad, 1e-6)[:, None])
+        # zone: under the joint (the vault is ~4 cm below it), along the first half of the upper arm, near the axis
+        zone = (P_[:, 0] * sx > 3.0) & (P_[:, 2] < J[2] - 3.0) & (al > 0.0) & (al < 0.6 * L) & (rad < rad_max)
+        fade = _smoothstep((J[2] - 3.0 - P_[:, 2]) / 4.0) * _smoothstep((rad_max - rad) / 3.0)
+        n_arm = n_torso = 0
+        for i in np.nonzero(zone)[0]:
+            v = me_.vertices[int(i)]
+            ws = {gname_[ge.group]: ge.weight for ge in v.groups}
+            tot = sum(ws.values()) or 1.0
+            arm_g = {k: w for k, w in ws.items() if k.startswith(("upperarm", "lowerarm"))}
+            tor_g = {k: w for k, w in ws.items() if k not in arm_g}
+            a = sum(arm_g.values()) / tot
+            # only the gap's two walls: inner arm faces the body (-x on the left), chest wall faces out (+x)
+            if facing[i] > 0.3 and N_[i, 0] * sx < -0.5:
+                tgt = a + fade[i] * max(0.0, arm_min - a)
+            elif facing[i] < -0.1 and N_[i, 0] * sx > 0.5:
+                tgt = a - fade[i] * max(0.0, a - torso_max)
+            else:
+                continue
+            if abs(tgt - a) < 1e-3:
+                continue
+            if not arm_g:
+                arm_g = {f"upperarm_twist_01_{s}": 0.0}
+            if not tor_g:
+                tor_g = {"spine_04": 0.0}
+            sa, st = sum(arm_g.values()), sum(tor_g.values())
+            new = {k: (tgt * (w / sa if sa > 1e-6 else 1.0 / len(arm_g))) for k, w in arm_g.items()}
+            new.update({k: ((1 - tgt) * (w / st if st > 1e-6 else 1.0 / len(tor_g))) for k, w in tor_g.items()})
+            for k, w in new.items():
+                if k not in obj.vertex_groups:
+                    continue
+                if w > 1e-4:
+                    obj.vertex_groups[k].add([int(i)], float(w), "REPLACE")
+                else:
+                    obj.vertex_groups[k].remove([int(i)])
+            if tgt > a:
+                n_arm += 1
+            else:
+                n_torso += 1
+        out[s] = {"to_arm": n_arm, "to_torso": n_torso}
+    return out
+
+
+def neck_no_arm(obj, NEW, r_in=6.0, r_out=10.0):
+    """Neck base / trapezius: no upper-arm weight within r_in of the neck axis, fading back in by r_out (arm weight there
+    pulls the base of the neck with the arm and the rigid choker parts from the skin). The arm share goes to the
+    vertex's own torso / neck groups."""
+    me_ = obj.data
+    P_ = np.array([tuple(v.co) for v in me_.vertices])
+    gname_ = {g.index: g.name for g in obj.vertex_groups}
+    na, nh = np.array(tuple(NEW["neck_01"])), np.array(tuple(NEW["head"]))
+    nax = (nh - na) / np.linalg.norm(nh - na)
+    nt = (P_ - na) @ nax
+    nrad = np.linalg.norm(P_ - (na + nt[:, None] * nax), axis=1)
+    keep = _smoothstep((nrad - r_in) / (r_out - r_in))
+    zone = (keep < 1.0) & (P_[:, 2] > NEW["spine_05"].z + 4.0)
+    n = 0
+    for i in np.nonzero(zone)[0]:
+        v = me_.vertices[int(i)]
+        ws = {gname_[ge.group]: ge.weight for ge in v.groups}
+        arm_g = {k: w for k, w in ws.items() if k.startswith(("upperarm", "lowerarm"))}
+        tor_g = {k: w for k, w in ws.items() if k not in arm_g}
+        a = sum(arm_g.values())
+        if a < 1e-4 or not tor_g:
+            continue
+        cut = a * (1.0 - keep[i])
+        st = sum(tor_g.values())
+        for k, w in arm_g.items():
+            nw = w * keep[i]
+            if nw > 1e-4:
+                obj.vertex_groups[k].add([int(i)], float(nw), "REPLACE")
+            else:
+                obj.vertex_groups[k].remove([int(i)])
+        for k, w in tor_g.items():
+            obj.vertex_groups[k].add([int(i)], float(w + cut * w / st), "REPLACE")
+        n += 1
+    return n
+
+
+SHOULDER_REWEIGHT = os.environ.get("XOX_SHOULDER_REWEIGHT", "1") == "1"
+if SHOULDER_REWEIGHT:
+    bpy.context.view_layer.objects.active = body                   # start from limited, normalised weights
+    bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+    bpy.ops.object.vertex_group_clean(group_select_mode="ALL", limit=0.01)
+    bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+    bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    rep["shoulder_reweight"] = {"back": reweight_back_shoulders(body, NEW), "armpit": armpit_side_rule(body, NEW)}
+    rep["shoulder_reweight"]["axilla_smooth_verts"] = sum(smooth_weights(
+        body, lambda p, s=s, sx=sx: float(np.clip(1 - (Vector(tuple(p)) - (NEW[f"upperarm_{s}"] + Vector((-2 * sx, 3, -8)))).length
+                                           / 13.0, 0, 1)) * float(p[0] * sx > 2),
+        ["spine_03", "spine_04", "spine_05", f"clavicle_{s}", f"upperarm_{s}", f"upperarm_twist_01_{s}",
+         f"upperarm_twist_02_{s}"], iters=30) for s, sx in (("l", 1), ("r", -1)))
+    rep["shoulder_reweight"]["neck_base_verts"] = neck_no_arm(body, NEW)
 # influence limit + normalise
 for o in (body, gloves, choker):
     bpy.context.view_layer.objects.active = o

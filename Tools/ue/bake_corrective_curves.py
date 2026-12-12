@@ -3,7 +3,7 @@ curves; a live Pose Driver in a post-process AnimBP can replace this later).
 
   UnrealEditor-Cmd.exe Game/XOX.uproject -run=pythonscript -script=Tools/ue/bake_corrective_curves.py
 Per frame, in component space:
-  CS_ArmUp_L/R   : how far the upper arm is raised above its bind elevation, 1.0 at the ROM's arms_up pose
+  CS_ArmUp_L/R   : how far the upper arm is raised above its bind elevation, 1.0 at the ROM's arms_up pose, times (1 - CS_ArmFwd)
   CS_HeadTurn_L/R: head yaw relative to spine_05 (sign -> side), 1.0 at the ROM's neck_turn
   CS_HeadDown/Up : head pitch relative to spine_05, 1.0 at the ROM's neck_down / neck_up
   CS_HeadTilt_L/R: head roll relative to spine_05, 1.0 at the ROM's neck_tilt
@@ -124,8 +124,11 @@ for anim in CLIPS:
         p = pose(anim, t)
         for s, S in (("l", "L"), ("r", "R")):
             span = max(e1[s] - e0[s] - DEAD, 1.0)
-            vals[f"CS_ArmUp_{S}"].append(clamp01((arm_elev(p, s) - e0[s] - DEAD) / span))
-            vals[f"CS_ArmFwd_{S}"].append(clamp01((arm_fwd(p, s) - F0[s] - DEADF) / max(F1[s] - F0[s] - DEADF, 0.05)))
+            fwd = clamp01((arm_fwd(p, s) - F0[s] - DEADF) / max(F1[s] - F0[s] - DEADF, 0.05))
+            # gated: a horizontal arm already reads ~0.34 raise, which stacked the two shoulder shapes with the arm
+            # forward (ROM round 6). The raise shape only acts while the arm is not forward.
+            vals[f"CS_ArmUp_{S}"].append(clamp01((arm_elev(p, s) - e0[s] - DEAD) / span) * (1.0 - fwd))
+            vals[f"CS_ArmFwd_{S}"].append(fwd)
             vals[f"CS_LegUp_{S}"].append(clamp01((leg_elev(p, s) - G0[s] - DEADG) / max(G1 - G0["r"] - DEADG, 1.0)))
         yaw, pitch, roll = angles(p)
         same = (yaw * y_rom) > 0
