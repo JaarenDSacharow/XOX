@@ -1054,6 +1054,60 @@ if os.environ.get("XOX_CROTCH_FILL", "1") == "1" and WEIGHTS == "quinn" and leg_
                     body.vertex_groups[nm].add([int(i)], ge.weight * f_, "REPLACE")
         if not any(ge.weight > 1e-4 for ge in v.groups):
             body.vertex_groups[f"thigh_twist_01_{sd}"].add([int(i)], 1.0, "REPLACE")
+# ---------- knee handover centred on the joint (ROM review round 10) ----------
+# Quinn's thigh-to-calf handover sits wholly above the knee pivot (calf 1.0 at the pivot, 0 about 10 cm up), so a bent
+# knee bent the lower thigh: an angular kink above the kneecap, a crease across it and a notch in the outer outline
+# (director: "a smooth line along her leg"). The calf share is rewritten as a smoothstep along the leg centred on the
+# pivot: half-width HF at the front (the skin wraps round the kneecap), HB at the back (the hollow folds), blended by
+# the direction around the leg; faded into the old weights at the zone ends. Each family keeps its own split
+# (thigh / thigh twists, calf / calf twists), at most two bones each.
+
+
+def knee_reweight(obj, NEW, hf=8.0, hb=6.0, zone=16.0, fade=3.0):
+    me_ = obj.data
+    P_ = np.array([tuple(v.co) for v in me_.vertices])
+    gname = {g.index: g.name for g in obj.vertex_groups}
+    out = {}
+    for s in ("l", "r"):
+        H, K, F = (np.array(tuple(NEW[f"{b}_{s}"])) for b in ("thigh", "calf", "foot"))
+        up = (H - K) / np.linalg.norm(H - K)
+        dn = (F - K) / np.linalg.norm(F - K)
+        rel = P_ - K
+        t = np.where(rel @ up > 0, rel @ up, -(rel @ dn))
+        ax = np.where((rel @ up > 0)[:, None], up, -dn)
+        rad = rel - (rel * ax).sum(axis=1, keepdims=True) * ax
+        r = np.linalg.norm(rad, axis=1)
+        wf = ((rad @ np.array([0.0, -1.0, 0.0])) / np.maximum(r, 1e-6) + 1.0) / 2.0     # 1 front, 0 back
+        h = hb + (hf - hb) * wf
+        x = np.clip(t / (2.0 * h) + 0.5, 0.0, 1.0)
+        calf_new = 1.0 - x * x * (3.0 - 2.0 * x)
+        n = 0
+        for i in np.nonzero((np.abs(t) < zone) & (r < 13.0))[0]:
+            v = me_.vertices[int(i)]
+            ws = {gname[ge.group]: ge.weight for ge in v.groups if ge.weight > 1e-5}
+            th = {k: w for k, w in ws.items() if k.startswith("thigh") and k.endswith("_" + s)}
+            ca = {k: w for k, w in ws.items() if k.startswith("calf") and k.endswith("_" + s)}
+            tot = sum(ws.values())
+            if tot < 1e-6 or (sum(th.values()) + sum(ca.values())) / tot < 0.999:
+                continue                                   # not a pure leg vertex (the other leg, the crotch)
+            k_ = float(np.clip((zone - abs(t[i])) / fade, 0.0, 1.0))
+            c = k_ * calf_new[i] + (1.0 - k_) * sum(ca.values()) / tot
+            th_ = dict(sorted(th.items(), key=lambda kv: -kv[1])[:2]) or {f"thigh_twist_02_{s}": 1.0}
+            ca_ = dict(sorted(ca.items(), key=lambda kv: -kv[1])[:2]) or {f"calf_{s}": 1.0}
+            for k in ws:
+                obj.vertex_groups[k].remove([int(i)])
+            for fam, share in ((th_, 1.0 - c), (ca_, c)):
+                ft = sum(fam.values())
+                for k, w in fam.items():
+                    if share * w / ft > 1e-4:
+                        obj.vertex_groups[k].add([int(i)], share * w / ft, "ADD")
+            n += 1
+        out[s] = n
+    return out
+
+
+if os.environ.get("XOX_KNEE_REWEIGHT", "1") == "1" and WEIGHTS == "quinn":
+    rep["knee_reweight_verts"] = knee_reweight(body, NEW)
 # influence limit + normalise
 for o in (body, gloves, choker):
     bpy.context.view_layer.objects.active = o

@@ -22,6 +22,8 @@
     "CS_ArmFwd_R",
     "CS_LegUp_R",
     "CS_LegUp_L",
+    "CS_KneeBend_L",
+    "CS_KneeBend_R",
     "CS_HeadTurn_L",
     "CS_HeadTurn_R",
     "CS_HeadDown",

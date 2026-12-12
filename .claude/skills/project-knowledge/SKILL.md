@@ -62,9 +62,16 @@ These are not obvious from the code:
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
 
-### Where task 7.1 stands: ROM round 9 awaits the director's review
+### Where task 7.1 stands: ROM round 10 awaits the director's review
 
-Round 9 (latest commit) answers the director's last notes: a sharp dent just above the knee in the jab stance, and a
+Round 10 (latest commit): the director said round 9 made the knee worse (notch above the knee on the outer outline,
+crease across the kneecap). The real cause was the weights, not the sculpt: Quinn's thigh-to-calf handover sat wholly
+above the knee pivot (calf 1.0 at the pivot, 0 about 10 cm up), so a bent knee bent the lower thigh. `knee_reweight()`
+in `skin_export.py` (`XOX_KNEE_REWEIGHT`) centres it on the pivot: smoothstep along the leg, half-width 8 cm front /
+6 cm back. Blender A/B renders (ROM guard with leg rotations x2.2 to match the jab stance; squat 4.0 s) showed it
+smooth. The round-9 outline fill had little effect either way and is kept.
+
+Round 9 answered the director's last notes: a sharp dent just above the knee in the jab stance, and a
 white patch on the inner thigh in the ROM kick (5 s). The director said the shoulders were a "huge improvement".
 
 - **Knee:** Rin's sculpt pinches the leg above the knee (thigh tapers into a narrow knee, calf widens again); a bent
@@ -90,7 +97,7 @@ Blender (absolute paths; `blender -b --python Tools/blender/<script> -- ...`):
    - Quinn's weights transferred (`XOX_WEIGHTS=quinn`) and repaired: side rule, legs by connectivity (split 64.3 cm),
      pelvis fade, outlier repair, shoulder smoothing, shoulder re-weight (`XOX_SHOULDER_REWEIGHT`: back-of-shoulder
      harmonic fill, armpit side rule, posterior fold, no arm weight on the neck base), crotch fill (`XOX_CROTCH_FILL`);
-     choker rigid (neck_01 0.6 / neck_02 0.4). Report: `<work>/C001_Fight_skin.json`.
+     knee handover centred on the pivot (`XOX_KNEE_REWEIGHT`); choker rigid (neck_01 0.6 / neck_02 0.4). Report: `<work>/C001_Fight_skin.json`.
 2. `make_correctives.py -- <work>/C001_Fight_skinned.blend <A_Fighter_ROM.fbx> <same fbx> C001_Fight`
    - live shapes: CS_LegUp_L/R (kick, 150 iterations), CS_HeadTurn_L/R, CS_HeadDown/Up, CS_HeadTilt_L/R;
    - zero by default (env > 0 brings back): CS_ArmUp (`XOX_CORR_SHOULDER_ITERS`), CS_ArmFwd (`XOX_CORR_FWD_ITERS`),
@@ -118,6 +125,9 @@ Renders (a separate editor instance; `render_clips.py` loads RigGym and quits th
 
 ### Lessons from this review (to avoid repeating)
 
+- Check **where the weight blend sits against the joint pivot** (round 10's knee: the blend was all above the
+  pivot). Fast check: A/B workbench renders in Blender of the skinned blend, posed from the ROM with leg rotations
+  amplified to match the mocap stance.
 - Look at the **bind pose** first. Round 7's shoulder fins and round 9's knee dent were both in the bind mesh
   (`pose_to_bind.py`'s T→A arm drop stretched and folded the shoulders; the sculpt pinches the knee). Weights and
   correctives can't fix geometry.
