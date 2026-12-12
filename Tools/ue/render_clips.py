@@ -117,7 +117,8 @@ def start_job(i):
     size = max(hi[0] - lo[0], hi[1] - lo[1], 1.0)
     size = max(size, (hi[2] - lo[2]) * W / H)            # fit height in the 16:9 frame
     dist = 0.5 * size * 1.3 / math.tan(math.radians(HFOV / 2)) + 30
-    d = unreal.Vector(0.75, 1.0, 0.18)                    # fighters face +Y: camera front-right, slightly above
+    cd = [float(x) for x in os.environ.get("XOX_CAM_DIR", "0.75,1.0,0.18").split(",")]   # e.g. front: 0,1,0.12
+    d = unreal.Vector(cd[0], cd[1], cd[2])                # fighters face +Y: default camera front-right, slightly above
     d = d * (1.0 / d.length())
     cam_loc = centre + d * dist
     rot = unreal.MathLibrary.find_look_at_rotation(cam_loc, centre)

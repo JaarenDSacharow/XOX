@@ -55,6 +55,13 @@ def build_options():
 if os.environ.get("XOX_LEGACY_FBX", "1") == "1":
     unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX false")
 before = skeletons()
+# a re-import over an existing mesh reuses the import settings stored on the asset, not the task's options: switch on
+# morph targets there too (C001's original import stored import_morph_targets=False and silently dropped the correctives)
+_existing = eal.load_asset(f"{DEST}/{NAME}") if eal.does_asset_exist(f"{DEST}/{NAME}") else None
+if _existing:
+    _d = _existing.get_editor_property("asset_import_data")
+    if _d and not _d.get_editor_property("import_morph_targets"):
+        _d.set_editor_property("import_morph_targets", True)
 t = unreal.AssetImportTask()
 t.filename = FBX
 t.destination_path = DEST
@@ -73,6 +80,7 @@ rep = {
     "new_skeletons": [s for s in after if s not in before],
     "mesh_skeleton": mesh.skeleton.get_path_name() if mesh and mesh.skeleton else None,
 }
+rep["morph_targets"] = [m_.get_name() for m_ in mesh.get_editor_property("morph_targets")] if mesh else []
 rep["pass"] = bool(mesh) and not rep["new_skeletons"] and (rep["mesh_skeleton"] or "").startswith(SKELETON)
 with open(os.path.join(OUT, f"import_{NAME}.json"), "w") as f:
     json.dump(rep, f, indent=1)

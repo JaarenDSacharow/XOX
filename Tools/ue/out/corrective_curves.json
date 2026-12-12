@@ -1,0 +1,176 @@
+{
+ "bind_arm_elev": {
+  "l": -52.85747878400912,
+  "r": -52.857476080962556
+ },
+ "rom_arms_up_elev": {
+  "l": 72.04728881184514,
+  "r": 72.04725315968803
+ },
+ "rom_yaw": 69.99995060803343,
+ "rom_pitch_down": -40.00000156575059,
+ "rom_pitch_up": 39.99999783873374,
+ "rom_roll": -34.99998878398236,
+ "clips": {
+  "A_Fighter_ROM": {
+   "CS_ArmUp_L": 1.0,
+   "CS_ArmUp_R": 1.0,
+   "CS_HeadTurn_L": 1.0,
+   "CS_HeadTurn_R": 0.05,
+   "CS_HeadDown": 1.0,
+   "CS_HeadUp": 1.0,
+   "CS_HeadTilt_L": 1.0,
+   "CS_HeadTilt_R": 0.18
+  },
+  "A_Mocap_ClinchAttack": {
+   "CS_ArmUp_L": 0.57,
+   "CS_ArmUp_R": 0.62,
+   "CS_HeadTurn_L": 0.55,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 1.0,
+   "CS_HeadUp": 0.31,
+   "CS_HeadTilt_L": 0.04,
+   "CS_HeadTilt_R": 0.32
+  },
+  "A_Mocap_ClinchAttack_Entry": {
+   "CS_ArmUp_L": 0.53,
+   "CS_ArmUp_R": 0.6,
+   "CS_HeadTurn_L": 0.55,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 1.0,
+   "CS_HeadUp": 0.31,
+   "CS_HeadTilt_L": 0.04,
+   "CS_HeadTilt_R": 0.3
+  },
+  "A_Mocap_ClinchAttack_Held": {
+   "CS_ArmUp_L": 0.57,
+   "CS_ArmUp_R": 0.62,
+   "CS_HeadTurn_L": 0.55,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 1.0,
+   "CS_HeadUp": 0.31,
+   "CS_HeadTilt_L": 0.04,
+   "CS_HeadTilt_R": 0.32
+  },
+  "A_Mocap_ClinchAttack_HoldLoop": {
+   "CS_ArmUp_L": 0.57,
+   "CS_ArmUp_R": 0.62,
+   "CS_HeadTurn_L": 0.03,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 1.0,
+   "CS_HeadUp": 0.0,
+   "CS_HeadTilt_L": 0.0,
+   "CS_HeadTilt_R": 0.17
+  },
+  "A_Mocap_ClinchAttack_Release": {
+   "CS_ArmUp_L": 0.55,
+   "CS_ArmUp_R": 0.58,
+   "CS_HeadTurn_L": 0.47,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 1.0,
+   "CS_HeadUp": 0.0,
+   "CS_HeadTilt_L": 0.0,
+   "CS_HeadTilt_R": 0.32
+  },
+  "A_Mocap_ClinchDefend": {
+   "CS_ArmUp_L": 0.53,
+   "CS_ArmUp_R": 0.43,
+   "CS_HeadTurn_L": 0.16,
+   "CS_HeadTurn_R": 0.82,
+   "CS_HeadDown": 0.79,
+   "CS_HeadUp": 0.86,
+   "CS_HeadTilt_L": 1.0,
+   "CS_HeadTilt_R": 0.12
+  },
+  "A_Mocap_CrossPunch": {
+   "CS_ArmUp_L": 0.02,
+   "CS_ArmUp_R": 0.66,
+   "CS_HeadTurn_L": 0.6,
+   "CS_HeadTurn_R": 0.24,
+   "CS_HeadDown": 0.18,
+   "CS_HeadUp": 0.16,
+   "CS_HeadTilt_L": 0.44,
+   "CS_HeadTilt_R": 0.8
+  },
+  "A_Mocap_FightingIdle": {
+   "CS_ArmUp_L": 0.03,
+   "CS_ArmUp_R": 0.19,
+   "CS_HeadTurn_L": 0.64,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 0.42,
+   "CS_HeadUp": 0.0,
+   "CS_HeadTilt_L": 0.0,
+   "CS_HeadTilt_R": 0.51
+  },
+  "A_Mocap_LeadJab": {
+   "CS_ArmUp_L": 0.39,
+   "CS_ArmUp_R": 0.0,
+   "CS_HeadTurn_L": 1.0,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 0.2,
+   "CS_HeadUp": 0.12,
+   "CS_HeadTilt_L": 0.01,
+   "CS_HeadTilt_R": 0.19
+  },
+  "A_Mocap_LongLeftSideStep": {
+   "CS_ArmUp_L": 0.07,
+   "CS_ArmUp_R": 0.13,
+   "CS_HeadTurn_L": 0.54,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 0.26,
+   "CS_HeadUp": 0.0,
+   "CS_HeadTilt_L": 0.12,
+   "CS_HeadTilt_R": 0.11
+  },
+  "A_Mocap_LongRightSideStep": {
+   "CS_ArmUp_L": 0.04,
+   "CS_ArmUp_R": 0.05,
+   "CS_HeadTurn_L": 0.56,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 0.27,
+   "CS_HeadUp": 0.0,
+   "CS_HeadTilt_L": 0.0,
+   "CS_HeadTilt_R": 0.23
+  },
+  "A_Mocap_RoundhouseKick": {
+   "CS_ArmUp_L": 0.55,
+   "CS_ArmUp_R": 0.05,
+   "CS_HeadTurn_L": 0.78,
+   "CS_HeadTurn_R": 0.0,
+   "CS_HeadDown": 0.62,
+   "CS_HeadUp": 0.67,
+   "CS_HeadTilt_L": 0.28,
+   "CS_HeadTilt_R": 1.0
+  },
+  "A_Mocap_RoundhouseKickB": {
+   "CS_ArmUp_L": 0.07,
+   "CS_ArmUp_R": 0.53,
+   "CS_HeadTurn_L": 0.76,
+   "CS_HeadTurn_R": 0.26,
+   "CS_HeadDown": 0.97,
+   "CS_HeadUp": 0.04,
+   "CS_HeadTilt_L": 1.0,
+   "CS_HeadTilt_R": 0.44
+  }
+ },
+ "skeleton_meta_before": {
+  "CS_ArmUp_L": true,
+  "CS_ArmUp_R": true,
+  "CS_HeadTurn_L": true,
+  "CS_HeadTurn_R": true,
+  "CS_HeadDown": true,
+  "CS_HeadUp": true,
+  "CS_HeadTilt_L": true,
+  "CS_HeadTilt_R": true
+ },
+ "skeleton_meta_after": {
+  "CS_ArmUp_L": true,
+  "CS_ArmUp_R": true,
+  "CS_HeadTurn_L": true,
+  "CS_HeadTurn_R": true,
+  "CS_HeadDown": true,
+  "CS_HeadUp": true,
+  "CS_HeadTilt_L": true,
+  "CS_HeadTilt_R": true
+ }
+}
