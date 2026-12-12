@@ -62,19 +62,21 @@ These are not obvious from the code:
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
 
-### Where task 7.1 stands: SHELVED by the director after round 11 (2026-12-12)
+### Where task 7.1 stands: round 12 is live (the re-fit); waiting for the director's final acceptance
 
-The director judged round 11 worse than before and is considering starting the rig over. Don't start another
-weights/correctives pass on the current pipeline without the director asking. Claude's renders said "looks right" in
-rounds 10 and 11 and the director disagreed both times: Claude's own review isn't a reliable bar for this character.
-Round 11 changes are reversible by env: `XOX_KNEE_Z=0` (old knee height), `XOX_KNEE_FILL=1` (round 9).
+After 11 rounds of weight and corrective patches, a capped side-by-side test found the root cause: the base-body fit
+(`wrap_base.py`) had no knee landmark, so MakeHuman's knee landed 6 cm below Rin's sculpted and painted knee, and joint,
+weights and texture disagreed. Round 12 pins the knee in the fit (`XOX_WRAP_KNEE_Z`, 48 for C001) and copies
+MakeHuman's CC0 game-engine weights **by vertex index** (`XOX_WEIGHTS=makehuman`, default; file
+`ArtSource/Shared/BaseMesh/weights.game_engine.json`). The director picked it from
+`Tools/ue/out/anim_previews/skin_test_refit.png`. Tried and rejected in the same test: robust weight transfer (about
+the same; `XOX_WEIGHT_COPY=robust` kept, off), UE geodesic voxel binding (binds to the shared skeleton's Quinn pose:
+broken). Old mesh-stage files are in `work/_pre_round12/`. Still open, accepted for now: elbow crimp at full bend.
+Next: when the director accepts, mark 7.1 done; then 8.3 hit/hurt volumes.
 
-Round 11 (latest commit) fixes the ROOT CAUSE of the leg trouble from rounds 8-10: the knee joint sat ~6 cm below Rin's
-sculpted and painted knee (MakeHuman's marker gives a standard-proportion knee; Rin has short thighs and long shins).
-`skin_export.py` sets the knee pivot to 48 cm (`XOX_KNEE_Z`, approved by the director from a textured bind render with a
-ruler). The workarounds from rounds 8-10 (knee fill, knee re-weight, CS_KneeBend) are off by default. Still open: elbow
-fins in the guard (the elbow joint matches the sculpt; it's the collapse at sharp bends), the deep-squat kneecap seam,
-the inner-thigh line under the shorts (fused thighs). The director said they may shelve the legs if round 11 isn't right.
+The mesh pipeline must run from `wrap_base` for any change to the fit (all stages are automatic):
+`wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` →
+`make_correctives`, then UE `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character`.
 
 Earlier: Round 10 (latest commit): the director said round 9 made the knee worse (notch above the knee on the outer outline,
 crease across the kneecap). The real cause was the weights, not the sculpt: Quinn's thigh-to-calf handover sat wholly
@@ -106,7 +108,7 @@ Blender (absolute paths; `blender -b --python Tools/blender/<script> -- ...`):
 1. `skin_export.py -- <work>/C001_Fight_A.blend <FighterSkeleton_Ref.blend> <03_Export>/SK_C001_Body_Fight.fbx C001_Fight`
    - bind-mesh repairs before skinning: shoulder ARAP re-solve against the clean T-pose `C001_Fight_baked.blend`
      (`XOX_SHOULDER_ARAP`), fold untangle (`XOX_UNTANGLE`), knee outline fill (`XOX_KNEE_FILL`);
-   - Quinn's weights transferred (`XOX_WEIGHTS=quinn`) and repaired: side rule, legs by connectivity (split 64.3 cm),
+   - (round 12 default: MakeHuman weights by vertex index, none of the repairs below. Legacy `XOX_WEIGHTS=quinn`:) Quinn's weights transferred and repaired: side rule, legs by connectivity (split 64.3 cm),
      pelvis fade, outlier repair, shoulder smoothing, shoulder re-weight (`XOX_SHOULDER_REWEIGHT`: back-of-shoulder
      harmonic fill, armpit side rule, posterior fold, no arm weight on the neck base), crotch fill (`XOX_CROTCH_FILL`);
      knee handover centred on the pivot (`XOX_KNEE_REWEIGHT`); choker rigid (neck_01 0.6 / neck_02 0.4). Report: `<work>/C001_Fight_skin.json`.

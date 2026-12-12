@@ -249,6 +249,15 @@ t_neck = 141.2                                   # seam height of the approved h
 b_neck = float(joints["neck"].z) + (pose_joint[f"sp_neck"][0].z - joints["neck"].z)
 src = [0.0, b_crotch, b_arm_z, b_neck, b_top]
 dst = [0.0, t_crotch, t_arm_z, t_neck, t_top]
+# Knee pin (ROM review round 12, director-approved): without it the base knee lands proportionally between floor and
+# crotch, ~6 cm below the sculpt's knee (C001 has short thighs and long shins), and the base's knee loops, its joint
+# marker and the MakeHuman weights all bend below the painted kneecap. XOX_WRAP_KNEE_Z = the sculpt's knee pivot
+# height in cm (C001: 48, just under the painted kneecap); 0 = off.
+T_KNEE = float(os.environ.get("XOX_WRAP_KNEE_Z", "48" if NAME.startswith("C001") else "0"))
+if T_KNEE > 0:
+    b_knee = float((pose_joint["calf_l"][0].z + pose_joint["calf_r"][0].z) / 2)
+    src.insert(1, b_knee)
+    dst.insert(1, T_KNEE)
 order = np.argsort(src)
 P[:, 2] = np.interp(P[:, 2], np.array(src)[order], np.array(dst)[order])
 rep["height_map"] = {"src": [round(x, 1) for x in src], "dst": [round(x, 1) for x in dst]}

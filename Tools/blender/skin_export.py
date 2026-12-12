@@ -16,6 +16,7 @@ Export: the reference skeleton's FBX settings (armature object `root`, no leaf b
 Writes <out>_skin.json and the skinned .blend next to the FBX's work folder.
 """
 import json
+import math
 import os
 import sys
 
@@ -212,7 +213,7 @@ T = {k: v for k, v in T.items() if v is not None and k in ORIG}
 # standard-proportioned knee would be (41.6 cm), ~6 cm below Rin's sculpted and painted knee (high knee: short thighs,
 # long shins). The pivot goes just under the painted kneecap (lower edge ~46.5 cm, centre ~51.5 cm), moved up along the
 # thigh line so its depth follows the leg.
-KNEE_Z = float(os.environ.get("XOX_KNEE_Z", "48.0"))
+KNEE_Z = float(os.environ.get("XOX_KNEE_Z", "0"))   # round 12: the knee is pinned in wrap_base instead
 if KNEE_Z > 0:
     rep["knee_z_cm"] = {}
     for s in "lr":
@@ -494,7 +495,83 @@ for g in list(body.vertex_groups):
 nondeform = [b.name for b in arm.data.bones if b.name.startswith("ik_") or b.name.startswith("FACIAL_eye")]
 for b in arm.data.bones:
     b.use_deform = b.name not in nondeform
-WEIGHTS = os.environ.get("XOX_WEIGHTS", "quinn")
+WEIGHTS = os.environ.get("XOX_WEIGHTS", "makehuman")   # round 12: MakeHuman CC0 weights by vertex index
+
+
+def robust_weight_copy(src, dst, dist_frac=0.05, max_deg=30.0):
+    """Robust skin weight transfer (Abdrashitov et al., SIGGRAPH Asia 2023): copy a source weight only where the closest
+    source surface point is near (< dist_frac of the target's bounding-box diagonal) and faces the same way (< max_deg);
+    every other vertex is inpainted by minimising the squared Laplacian energy with the matched weights fixed.
+    Needs scipy and robust_laplacian (pip install --target %LOCALAPPDATA%/xox_pydeps scipy robust-laplacian)."""
+    sys.path.append(os.environ.get("XOX_PYDEPS", os.path.join(os.environ.get("LOCALAPPDATA", ""), "xox_pydeps")))
+    import scipy.sparse as sps
+    import scipy.sparse.linalg as spla
+    import robust_laplacian
+    from mathutils.bvhtree import BVHTree
+    names = [g.name for g in src.vertex_groups if arm.data.bones.get(g.name) and arm.data.bones[g.name].use_deform]
+    col = {n_: k for k, n_ in enumerate(names)}
+    sg = {g.index: g.name for g in src.vertex_groups}
+    WS = np.zeros((len(src.data.vertices), len(names)))
+    for v in src.data.vertices:
+        for ge in v.groups:
+            if sg[ge.group] in col:
+                WS[v.index, col[sg[ge.group]]] = ge.weight
+    SV = np.array([tuple(v.co) for v in src.data.vertices])
+    SN = np.array([tuple(v.normal) for v in src.data.vertices])
+    tris = [tuple(lt.vertices) for lt in (src.data.loop_triangles if src.data.loop_triangles else [])]
+    if not tris:
+        src.data.calc_loop_triangles()
+        tris = [tuple(lt.vertices) for lt in src.data.loop_triangles]
+    ST = np.array(tris)
+    bvh = BVHTree.FromPolygons([tuple(p) for p in SV], [tuple(t) for t in ST])
+    dme = dst.data
+    dme.calc_loop_triangles()
+    DV = np.array([tuple(v.co) for v in dme.vertices])
+    DN = np.array([tuple(v.normal) for v in dme.vertices])
+    DT = np.array([tuple(lt.vertices) for lt in dme.loop_triangles])
+    thr = dist_frac * float(np.linalg.norm(DV.max(axis=0) - DV.min(axis=0)))
+    W2 = np.zeros((len(DV), len(names)))
+    matched = np.zeros(len(DV), bool)
+    cosmax = math.cos(math.radians(max_deg))
+    for i, p in enumerate(DV):
+        loc, _n, fi, d = bvh.find_nearest(Vector(tuple(p)))
+        if loc is None:
+            continue
+        a, b, c = SV[ST[fi]]
+        v0, v1, v2 = b - a, c - a, np.array(tuple(loc)) - a
+        d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
+        den = d00 * d11 - d01 * d01
+        bv = (d11 * d20 - d01 * d21) / den if abs(den) > 1e-12 else 1.0
+        bw = (d00 * d21 - d01 * d20) / den if abs(den) > 1e-12 else 0.0
+        bary = np.clip(np.array([1.0 - bv - bw, bv, bw]), 0, 1)
+        bary /= bary.sum()
+        W2[i] = bary @ WS[ST[fi]]
+        n_ = bary @ SN[ST[fi]]
+        n_ /= max(np.linalg.norm(n_), 1e-9)
+        matched[i] = d <= thr and float(n_ @ DN[i]) >= cosmax
+    L, M = robust_laplacian.mesh_laplacian(DV, DT)          # L positive semi-definite (cotan), M lumped mass
+    Minv = sps.diags(1.0 / np.maximum(M.diagonal(), 1e-12))
+    Q = (L + L @ Minv @ L).tocsr()
+    u, k = np.nonzero(~matched)[0], np.nonzero(matched)[0]
+    if len(u):
+        Quu = Q[u][:, u].tocsc()
+        rhs = -(Q[u][:, k] @ W2[k])
+        lu = spla.splu(Quu)
+        W2[u] = lu.solve(rhs)
+    W2 = np.clip(W2, 0.0, 1.0)
+    W2 /= np.maximum(W2.sum(axis=1, keepdims=True), 1e-9)
+    for n_ in names:
+        if dst.vertex_groups.get(n_) is None:
+            dst.vertex_groups.new(name=n_)
+    for j, n_ in enumerate(names):
+        g = dst.vertex_groups[n_]
+        nz = np.nonzero(W2[:, j] > 1e-4)[0]
+        for i in nz:
+            g.add([int(i)], float(W2[i, j]), "REPLACE")
+    return {"method": "robust (match + inpaint)", "matched": int(matched.sum()), "inpainted": int((~matched).sum()),
+            "dist_threshold_cm": round(thr, 2)}
+
+
 if WEIGHTS == "quinn":
     # Quinn's hand-painted weights (same skeleton): reshape Quinn to Rin's bone positions, then copy by nearest surface.
     with bpy.data.libraries.load(FREF, link=False) as (src_, dst_):
@@ -538,15 +615,18 @@ if WEIGHTS == "quinn":
     for g in q.vertex_groups:
         if arm.data.bones.get(g.name) and arm.data.bones[g.name].use_deform:
             body.vertex_groups.new(name=g.name)
-    dt = body.modifiers.new("qw", "DATA_TRANSFER")
-    dt.object = q
-    dt.use_vert_data = True
-    dt.data_types_verts = {"VGROUP_WEIGHTS"}
-    dt.vert_mapping = "POLYINTERP_NEAREST"
-    dt.layers_vgroup_select_src = "ALL"
-    dt.layers_vgroup_select_dst = "NAME"
-    bpy.context.view_layer.objects.active = body
-    bpy.ops.object.modifier_apply(modifier="qw")
+    if os.environ.get("XOX_WEIGHT_COPY", "nearest") == "robust":
+        rep["weight_copy"] = robust_weight_copy(q, body)
+    else:
+        dt = body.modifiers.new("qw", "DATA_TRANSFER")
+        dt.object = q
+        dt.use_vert_data = True
+        dt.data_types_verts = {"VGROUP_WEIGHTS"}
+        dt.vert_mapping = "POLYINTERP_NEAREST"
+        dt.layers_vgroup_select_src = "ALL"
+        dt.layers_vgroup_select_dst = "NAME"
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.modifier_apply(modifier="qw")
     # side rule: nearest-surface copy lets inner thighs / armpits pick up the other side's bones; a vertex left of the
     # centre line (x > +2 cm) keeps only *_l / centre bones, right of it only *_r / centre bones; renormalise
     # Below the crotch the side comes from which leg the vertex belongs to (mesh connectivity), not from its x: Rin's
@@ -678,6 +758,51 @@ if WEIGHTS == "quinn":
     am = body.modifiers.new("Armature", "ARMATURE")
     am.object = arm
     rep["weights_source"] = "Quinn (SK_FighterRef_F), reshaped to C001 bone positions, nearest-surface copy"
+elif WEIGHTS == "makehuman":
+    # MakeHuman's CC0 "game_engine" weights (MPFB2 weights.game_engine.json), copied BY VERTEX INDEX: Rin's body is the
+    # MakeHuman base body wrapped onto the sculpt, same vertices in the same order, so nothing is guessed. Their index
+    # space is the full base.obj (19158 vertices, body + helpers); the split "body" object is matched back to it by
+    # position. Bone names are UE-mannequin style; the three MakeHuman spine bones go to spine_01 / _03 / _05.
+    MHW = os.environ.get("XOX_MH_WEIGHTS", os.path.join(os.path.dirname(BASE_OBJ), "weights.game_engine.json"))
+    mhw = json.load(open(MHW))["weights"]
+    full_v = [tuple(map(float, ln.split()[1:4])) for ln in open(os.path.abspath(BASE_OBJ)) if ln.startswith("v ")]
+    from mathutils.kdtree import KDTree
+    kdf = KDTree(len(full_v))
+    for j, p in enumerate(full_v):
+        kdf.insert(p, j)
+    kdf.balance()
+    before_ = set(bpy.data.objects)
+    bpy.ops.wm.obj_import(filepath=os.path.abspath(BASE_OBJ), use_split_groups=True)
+    new_objs = [o for o in bpy.data.objects if o not in before_]
+    bb_ = next(o for o in new_objs if o.name.split(".")[0] == "body")
+    to_full, worst = [], 0.0
+    for v in bb_.data.vertices:          # raw obj coordinates (the importer's axis conversion undone)
+        co = bb_.matrix_world @ v.co
+        raw = (co.x, co.z, -co.y)
+        _c, j, d = kdf.find(raw)
+        to_full.append(j)
+        worst = max(worst, d)
+    for o in new_objs:
+        bpy.data.objects.remove(o)
+    assert len(to_full) == len(body.data.vertices), "body is not the MakeHuman base topology"
+    inv = {j: i for i, j in enumerate(to_full)}
+    SPINE = {"spine_01": "spine_01", "spine_02": "spine_03", "spine_03": "spine_05", "Root": None}
+    for mb, pairs in mhw.items():
+        ub = SPINE.get(mb, mb)
+        if not ub or not pairs or arm.data.bones.get(ub) is None:
+            continue
+        g = body.vertex_groups.get(ub) or body.vertex_groups.new(name=ub)
+        for j, w in pairs:
+            i = inv.get(int(j))
+            if i is not None and w > 1e-4:
+                g.add([i], float(w), "ADD")
+    body.parent = arm
+    body.matrix_parent_inverse = arm.matrix_world.inverted()
+    am = body.modifiers.new("Armature", "ARMATURE")
+    am.object = arm
+    leg_side = {}
+    rep["weights_source"] = "MakeHuman game_engine (CC0), by vertex index"
+    rep["makehuman_index_match_worst"] = round(worst, 5)
 else:
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
@@ -774,8 +899,8 @@ def smooth_weights(obj, centre_fn, groups, iters=25):
     return len(idx)
 
 
-DO_SMOOTH = os.environ.get("XOX_WEIGHT_SMOOTH", "0" if WEIGHTS == "quinn" else "1") == "1"
-SMOOTH_SHOULDERS = DO_SMOOTH or os.environ.get("XOX_SHOULDER_SMOOTH", "1") == "1"   # armpit folds from Quinn's spine
+DO_SMOOTH = os.environ.get("XOX_WEIGHT_SMOOTH", "0" if WEIGHTS in ("quinn", "makehuman") else "1") == "1"
+SMOOTH_SHOULDERS = DO_SMOOTH or os.environ.get("XOX_SHOULDER_SMOOTH", "1" if WEIGHTS == "quinn" else "0") == "1"   # armpit folds from Quinn's spine
 neck_z, head_z = NEW["neck_01"].z, NEW["head"].z
 chin_y = NEW["head"].y
 rep["weight_smooth_verts"] = {} if not (DO_SMOOTH or SMOOTH_SHOULDERS) else {
@@ -981,7 +1106,7 @@ def neck_no_arm(obj, NEW, r_in=6.0, r_out=10.0):
     return n
 
 
-SHOULDER_REWEIGHT = os.environ.get("XOX_SHOULDER_REWEIGHT", "1") == "1"
+SHOULDER_REWEIGHT = os.environ.get("XOX_SHOULDER_REWEIGHT", "1" if WEIGHTS == "quinn" else "0") == "1"
 if SHOULDER_REWEIGHT:
     bpy.context.view_layer.objects.active = body                   # start from limited, normalised weights
     bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
