@@ -62,9 +62,16 @@ These are not obvious from the code:
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
 
-### Where task 7.1 stands: ROM round 10 awaits the director's review
+### Where task 7.1 stands: ROM round 11 awaits the director's review
 
-Round 10 (latest commit): the director said round 9 made the knee worse (notch above the knee on the outer outline,
+Round 11 (latest commit) fixes the ROOT CAUSE of the leg trouble from rounds 8-10: the knee joint sat ~6 cm below Rin's
+sculpted and painted knee (MakeHuman's marker gives a standard-proportion knee; Rin has short thighs and long shins).
+`skin_export.py` sets the knee pivot to 48 cm (`XOX_KNEE_Z`, approved by the director from a textured bind render with a
+ruler). The workarounds from rounds 8-10 (knee fill, knee re-weight, CS_KneeBend) are off by default. Still open: elbow
+fins in the guard (the elbow joint matches the sculpt; it's the collapse at sharp bends), the deep-squat kneecap seam,
+the inner-thigh line under the shorts (fused thighs). The director said they may shelve the legs if round 11 isn't right.
+
+Earlier: Round 10 (latest commit): the director said round 9 made the knee worse (notch above the knee on the outer outline,
 crease across the kneecap). The real cause was the weights, not the sculpt: Quinn's thigh-to-calf handover sat wholly
 above the knee pivot (calf 1.0 at the pivot, 0 about 10 cm up), so a bent knee bent the lower thigh. `knee_reweight()`
 in `skin_export.py` (`XOX_KNEE_REWEIGHT`) centres it on the pivot: smoothstep along the leg, half-width 8 cm front /
@@ -125,6 +132,8 @@ Renders (a separate editor instance; `render_clips.py` loads RigGym and quits th
 
 ### Lessons from this review (to avoid repeating)
 
+- **First check every joint against the sculpt** (textured bind render, ruler, joint markers): 12 passes on the knee
+  were wasted because its joint was 6 cm too low. Never tune weights before the joints are confirmed.
 - Check **where the weight blend sits against the joint pivot** (round 10's knee: the blend was all above the
   pivot). Fast check: A/B workbench renders in Blender of the skinned blend, posed from the ROM with leg rotations
   amplified to match the mocap stance.

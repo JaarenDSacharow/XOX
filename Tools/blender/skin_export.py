@@ -208,6 +208,18 @@ if len(BR) == len(P):
                 rep["joints_from_base_markers"][fb] = round((new - T[fb]).length, 1)
             T[fb] = new
 T = {k: v for k, v in T.items() if v is not None and k in ORIG}
+# Knee height from the sculpt (ROM review round 11, director-approved): the MakeHuman knee marker lands where a
+# standard-proportioned knee would be (41.6 cm), ~6 cm below Rin's sculpted and painted knee (high knee: short thighs,
+# long shins). The pivot goes just under the painted kneecap (lower edge ~46.5 cm, centre ~51.5 cm), moved up along the
+# thigh line so its depth follows the leg.
+KNEE_Z = float(os.environ.get("XOX_KNEE_Z", "48.0"))
+if KNEE_Z > 0:
+    rep["knee_z_cm"] = {}
+    for s in "lr":
+        hip_, kn_ = T[f"thigh_{s}"], T[f"calf_{s}"]
+        f_ = (KNEE_Z - kn_.z) / (hip_.z - kn_.z)
+        T[f"calf_{s}"] = kn_ + (hip_ - kn_) * f_
+        rep["knee_z_cm"][s] = [round(kn_.z, 1), round(T[f"calf_{s}"].z, 1)]
 head_t = T.get("head") or (ring(neck_g, head_g) if neck_g else None)
 hips_rin = (T["thigh_l"] + T["thigh_r"]) / 2
 hips_f = (ORIG["thigh_l"][0] + ORIG["thigh_r"][0]) / 2
@@ -473,7 +485,7 @@ def knee_outline_fill(obj, NEW, win=12.0, sect=16, cap=1.5, bins=1.0):
     return out
 
 
-if os.environ.get("XOX_KNEE_FILL", "1") == "1":
+if os.environ.get("XOX_KNEE_FILL", "0") == "1":
     rep["knee_outline_fill"] = knee_outline_fill(body, NEW)
 
 # ---------- skinning ----------
@@ -1106,7 +1118,7 @@ def knee_reweight(obj, NEW, hf=8.0, hb=6.0, zone=16.0, fade=3.0):
     return out
 
 
-if os.environ.get("XOX_KNEE_REWEIGHT", "1") == "1" and WEIGHTS == "quinn":
+if os.environ.get("XOX_KNEE_REWEIGHT", "0") == "1" and WEIGHTS == "quinn":
     rep["knee_reweight_verts"] = knee_reweight(body, NEW)
 # influence limit + normalise
 for o in (body, gloves, choker):
