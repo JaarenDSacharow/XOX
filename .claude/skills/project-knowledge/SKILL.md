@@ -56,8 +56,13 @@ These are not obvious from the code:
 
 ## Handoff (updated 2026-12-12, end of session)
 
-**Progress:** 28 of 41 tasks done. Open: 1.3 second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit;
-7.1–7.4 (skin/ROM, ARKit, VN expressions, damage); 8.2 physics asset, 8.3 hit/hurt volumes; 9.x sign-offs.
+**Progress:** 30 of 41 tasks done (7.1 skinning accepted, 8.3 hit/hurt volumes done on 2026-12-12). Open: 1.3
+second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.2–7.4 (ARKit, VN expressions, damage);
+8.2 physics asset (PAUSED by the director: hit reaction passes, knockout joint limits unresolved, see below);
+9.x sign-offs.
+
+**Paused here by the director (2026-12-12).** Nothing is locked; the working tree is clean. When resuming, ask the
+director which task is next; 8.2's knockout check is the open thread, and its notes say where to start.
 
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
