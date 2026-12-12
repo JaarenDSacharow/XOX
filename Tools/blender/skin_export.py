@@ -37,6 +37,76 @@ helpers = {o.name: o for o in bpy.data.objects if o.name.startswith("helper-")}
 for o in [o for o in bpy.data.objects if o.type == "ARMATURE"]:
     bpy.data.objects.remove(o)
 
+# ---------- bind-mesh untangle (ROM review round 7) ----------
+# pose_to_bind's T -> A conversion (linear-blend arm drop, shoulder narrowing, deltoid-cap pull) folds the front of the
+# deltoid and the neck base into overlapping triangles. They are already there in the bind pose and every arm raise /
+# reach / punch turns them into fins; weights and correctives can't remove them. Vertices of folded faces (and of
+# near-folds), grown by a ring, are relaxed (Taubin smoothing, which keeps the volume) until no fold is left; the rest
+# of the mesh stays.
+def _face_data(me_, P_):
+    polys = [list(p.vertices) for p in me_.polygons]
+    FN = np.zeros((len(polys), 3))
+    FC = np.zeros((len(polys), 3))
+    for k, vs in enumerate(polys):
+        q = P_[vs]
+        n = np.zeros(3)
+        for a in range(len(vs)):                       # Newell normal (robust for non-planar quads)
+            n += np.cross(q[a], q[(a + 1) % len(vs)])
+        FN[k] = n / (np.linalg.norm(n) or 1.0)
+        FC[k] = q.mean(axis=0)
+    return polys, FN, FC
+
+
+def folded_faces(me_, P_, region, thresh=-0.3):
+    """Faces in `region` (a bool mask over face centres -> callable) that meet a neighbour at a fold."""
+    polys, FN, FC = _face_data(me_, P_)
+    ef = {}
+    for k, p in enumerate(me_.polygons):
+        for ek in p.edge_keys:
+            ef.setdefault(ek, []).append(k)
+    bad = np.zeros(len(polys), bool)
+    for fs in ef.values():
+        if len(fs) == 2 and FN[fs[0]] @ FN[fs[1]] < thresh:
+            bad[fs[0]] = bad[fs[1]] = True
+    return bad & region(FC), polys
+
+
+def untangle(obj, region, near=0.2, rounds=20, iters=10, grow=1):
+    me_ = obj.data
+    P_ = np.array([tuple(v.co) for v in me_.vertices])
+    P0_ = P_.copy()
+    nb = [[] for _ in range(len(P_))]
+    for e in me_.edges:
+        a_, b_ = e.vertices
+        nb[a_].append(b_)
+        nb[b_].append(a_)
+    first = None
+    for r in range(rounds):
+        bad, polys = folded_faces(me_, P_, region, thresh=near)
+        n_bad = int(bad.sum())
+        if first is None:
+            first = n_bad
+        if not n_bad:
+            break
+        sel = set(v for k in np.nonzero(bad)[0] for v in polys[k])
+        for _ in range(grow + r // 3):                  # widen the patch if folds persist
+            sel |= {n_ for v in list(sel) for n_ in nb[v]}
+        idx = np.array(sorted(sel))
+        for _ in range(iters):                          # Taubin (lambda / mu): relaxes without shrinking the patch
+            for f_ in (0.5, -0.53):
+                avg = np.array([P_[nb[i]].mean(axis=0) for i in idx])
+                P_[idx] += f_ * (avg - P_[idx])
+    for i, v in enumerate(me_.vertices):
+        v.co = tuple(P_[i])
+    me_.update()
+    final, _ = folded_faces(me_, P_, region, thresh=-0.3)
+    near_left, _ = folded_faces(me_, P_, region, thresh=near)
+    moved = np.linalg.norm(P_ - P0_, axis=1)
+    return {"near_folds_before": first, "near_folds_after": int(near_left.sum()), "folds_after": int(final.sum()),
+            "verts_moved": int((moved > 0.01).sum()), "max_move_cm": round(float(moved.max()), 2)}
+
+
+
 # ---------- append the Fighter armature ----------
 with bpy.data.libraries.load(FREF, link=False) as (src, dst):
     dst.objects = [n for n in src.objects if n == "root"]
@@ -204,6 +274,113 @@ rot_err = max((arm.data.bones[b].matrix_local.to_3x3() - ORIG[b][2].to_3x3()).me
               float(np.abs(np.array(arm.data.bones[b].matrix_local.to_3x3()) - np.array(ORIG[b][2].to_3x3())).max())
               for b in ORDER)
 rep["max_bone_rotation_change"] = round(rot_err, 6)
+
+# ---------- shoulder re-solve (ROM review round 7) ----------
+# pose_to_bind drops the arms ~80 deg from the Meshy T-pose with linear-blend skinning, then narrows the shoulders. That
+# stretched sheets of triangles over the top / back of each shoulder (edges up to 9.8 cm where the median is 1.7 cm),
+# and they fold: fins that are already there in the bind pose and grow with every raise, reach and punch. Local
+# smoothing only pulls such sheets inward. Each shoulder is re-solved as-rigid-as-possible (Sorkine & Alexa 2007):
+# torso and arm stay exactly where they are (the handles); the shoulder between them is solved so every vertex's
+# neighbourhood keeps its clean T-pose shape (same topology, scaled to Rin's bind size).
+
+
+def arap_solve(P_cur, P_rest, nb, free, iters=30):
+    """P_cur: current positions (handles = every vertex not in `free`). Returns new positions."""
+    n = len(P_cur)
+    free = np.asarray(free)
+    fi = -np.ones(n, int)
+    fi[free] = np.arange(len(free))
+    act = sorted(set(free.tolist()) | {j for i in free for j in nb[i]})     # vertices whose rotation is needed
+    # uniform-weight Laplacian over the free vertices; handle neighbours go to the right-hand side
+    Lff = np.zeros((len(free), len(free)))
+    for a, i in enumerate(free):
+        Lff[a, a] = len(nb[i])
+        for j in nb[i]:
+            if fi[j] >= 0:
+                Lff[a, fi[j]] -= 1.0
+    Linv = np.linalg.inv(Lff)
+    P = P_cur.copy()
+    # start from the membrane (harmonic) fill: no folds, then ARAP restores the shape
+    b = np.zeros((len(free), 3))
+    for a, i in enumerate(free):
+        for j in nb[i]:
+            if fi[j] < 0:
+                b[a] += P[j]
+    P[free] = Linv @ b
+    R = {i: np.eye(3) for i in act}
+    for _ in range(iters):
+        for i in act:                                    # local step: best rotation per vertex
+            e0 = P_rest[i] - P_rest[nb[i]]
+            e1 = P[i] - P[nb[i]]
+            U, _s, Vt = np.linalg.svd(e0.T @ e1)
+            Ri = Vt.T @ U.T
+            if np.linalg.det(Ri) < 0:
+                Vt[-1] *= -1
+                Ri = Vt.T @ U.T
+            R[i] = Ri
+        b = np.zeros((len(free), 3))                     # global step
+        for a, i in enumerate(free):
+            for j in nb[i]:
+                Rj = R.get(j, R[i])
+                b[a] += 0.5 * (R[i] + Rj) @ (P_rest[i] - P_rest[j])
+                if fi[j] < 0:
+                    b[a] += P[j]
+        P[free] = Linv @ b
+    return P
+
+
+def arap_shoulders(obj, NEW, rest_world, r_out=17.0, along_fix=11.0):
+    me_ = obj.data
+    P_ = np.array([tuple(v.co) for v in me_.vertices])
+    nb = [[] for _ in range(len(P_))]
+    for e in me_.edges:
+        a_, b_ = e.vertices
+        nb[a_].append(b_)
+        nb[b_].append(a_)
+    nb = [np.array(x) for x in nb]
+    E = np.array([tuple(e.vertices) for e in me_.edges])
+    la = np.linalg.norm(P_[E[:, 0]] - P_[E[:, 1]], axis=1)
+    lr = np.linalg.norm(rest_world[E[:, 0]] - rest_world[E[:, 1]], axis=1)
+    mid = (P_[E[:, 0]] + P_[E[:, 1]]) / 2
+    torso = (mid[:, 2] > 95) & (mid[:, 2] < 120) & (np.abs(mid[:, 0]) < 8)          # unstretched reference patch
+    k = float(np.median(la[torso] / np.maximum(lr[torso], 1e-9)))
+    rest = rest_world * k
+    out = {"rest_scale": round(k, 3), "rest_scale_spread": round(float(np.std(la[torso] / np.maximum(lr[torso], 1e-9)) / k), 3)}
+    sh = (np.abs(mid[:, 0]) > 9) & (mid[:, 2] > 125) & (mid[:, 2] < 145)
+    out["edge_max_before"] = round(float(la[sh].max()), 2)
+    for s, sx in (("l", 1.0), ("r", -1.0)):
+        J = np.array(tuple(NEW[f"upperarm_{s}"]))
+        A = np.array(tuple(NEW[f"lowerarm_{s}"])) - J
+        A = A / np.linalg.norm(A)
+        rel = P_ - J
+        free = np.nonzero((np.linalg.norm(rel, axis=1) < r_out) & (rel @ A < along_fix) & (P_[:, 0] * sx > 4.0) &
+                          (P_[:, 2] > J[2] - 16.0))[0]
+        P_ = arap_solve(P_, rest, nb, free)
+        out[f"free_{s}"] = int(len(free))
+    moved = np.linalg.norm(P_ - np.array([tuple(v.co) for v in me_.vertices]), axis=1)
+    la2 = np.linalg.norm(P_[E[:, 0]] - P_[E[:, 1]], axis=1)
+    out.update({"edge_max_after": round(float(la2[sh].max()), 2), "max_move_cm": round(float(moved.max()), 2),
+                "verts_moved_1cm": int((moved > 1).sum())})
+    for i, v in enumerate(me_.vertices):
+        v.co = tuple(P_[i])
+    me_.update()
+    return out
+
+
+if os.environ.get("XOX_SHOULDER_ARAP", "1") == "1":
+    _baked = os.path.join(os.path.dirname(SRC), f"{NAME}_baked.blend")      # the clean T-pose (same topology)
+    with bpy.data.libraries.load(_baked, link=False) as (src_b, dst_b):
+        dst_b.objects = ["body"]
+    _rb = dst_b.objects[0]
+    if len(_rb.data.vertices) != len(body.data.vertices):
+        raise RuntimeError("T-pose rest mesh topology differs from the bind mesh")
+    _rest = np.array([tuple(_rb.matrix_world @ v.co) for v in _rb.data.vertices])
+    bpy.data.objects.remove(_rb)
+    rep["shoulder_arap"] = arap_shoulders(body, NEW, _rest)
+if os.environ.get("XOX_UNTANGLE", "1") == "1":
+    # what folds are left (shoulders from the armpit up, the neck base under the chin): relaxed in place
+    rep["untangle"] = untangle(body, lambda C: (C[:, 2] > 118.0) & (((np.abs(C[:, 0]) >= 9.0) & (C[:, 2] < 150.0)) |
+                                                                    ((np.abs(C[:, 0]) < 9.0) & (C[:, 2] < 142.0))))
 
 # ---------- skinning ----------
 for g in list(body.vertex_groups):

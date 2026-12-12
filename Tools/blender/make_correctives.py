@@ -150,14 +150,21 @@ TIMES = {"arms_fwd": 2.6, "leg_up_r": 5.3, "arms_up": 2.0, "neck_turn": 260 / 30
 SH_R = float(os.environ.get("XOX_CORR_SHOULDER_RADIUS", 20.0))
 axilla = bone_head("upperarm_l") + np.array([-3.0, 0.0, -8.0])
 sh_l = np.maximum(region(bone_head("upperarm_l"), SH_R), region(axilla, SH_R)) * (P0[:, 0] > 0.5)
-d = corrective(TIMES["arms_up"], sh_l, iters=int(os.environ.get("XOX_CORR_SHOULDER_ITERS", 120)))
+# ROM round 7: zero by default, as CS_ArmFwd below: on the re-solved shoulder the smoothed target made a fin at the front
+# of the armpit; the skinning alone is clean. XOX_CORR_SHOULDER_ITERS > 0 brings it back.
+_up_it = int(os.environ.get("XOX_CORR_SHOULDER_ITERS", 0))
+d = corrective(TIMES["arms_up"], sh_l, iters=_up_it) if _up_it > 0 else np.zeros_like(P0)
 add_shape("CS_ArmUp_L", d)
 add_shape("CS_ArmUp_R", mirrored(d))
 # arms forward / crossed (ROM 2.6 s; also the squat's reach): the same shoulder region, its own shape
 # not below the armpit: there the smooth pushed the sides of the top out into fins
 _z0 = bone_head("upperarm_l")[2]
 fwd_l = sh_l * np.clip((P0[:, 2] - (_z0 - 10.0)) / 5.0, 0, 1)
-d = corrective(TIMES["arms_fwd"], fwd_l, iters=int(os.environ.get("XOX_CORR_SHOULDER_ITERS", 120)))
+# ROM round 7: on the re-solved (unfolded) shoulder the smoothed target cut a shelf into the shoulder top and added
+# folds at any strength (10-120 iterations); the skinning alone is cleaner. An all-zero shape is dropped on
+# import (UE then has 8 morphs); its baked curve drives nothing. XOX_CORR_FWD_ITERS > 0 brings it back.
+_fwd_it = int(os.environ.get("XOX_CORR_FWD_ITERS", 0))
+d = corrective(TIMES["arms_fwd"], fwd_l, iters=_fwd_it) if _fwd_it > 0 else np.zeros_like(P0)
 add_shape("CS_ArmFwd_L", d)
 add_shape("CS_ArmFwd_R", mirrored(d))
 # leg raise (ROM kick, right leg at 5.3 s): inner thigh + crotch of the raised leg; mirrored for the left

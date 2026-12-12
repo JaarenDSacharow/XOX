@@ -19,10 +19,6 @@
  "new_skeletons": [],
  "mesh_skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
  "morph_targets": [
-  "CS_ArmUp_L",
-  "CS_ArmUp_R",
-  "CS_ArmFwd_L",
-  "CS_ArmFwd_R",
   "CS_LegUp_R",
   "CS_LegUp_L",
   "CS_HeadTurn_L",

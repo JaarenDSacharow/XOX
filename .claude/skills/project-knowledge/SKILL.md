@@ -67,7 +67,7 @@ These are not obvious from the code:
 
 **No tech artist.** The project has only a line (2D) artist. The director reviews the ROM, and Claude does all rigging and skinning fixes. Don't plan work that assumes a tech artist hand-paints weights.
 
-**In progress: task 7.1, the ROM review of C001's skinning.** Round 6 (shoulder re-weight) is committed and awaits the director's review.
+**In progress: task 7.1, the ROM review of C001's skinning.** Round 7 (shoulder fins from the bind mesh) is committed and awaits the director's review.
 
 Pipeline:
 
@@ -77,6 +77,7 @@ Pipeline:
   - pelvis fade on the inner thighs;
   - outlier repair, with the leg rules re-applied last;
   - shoulder smoothing;
+  - round 7 shoulder re-solve (`XOX_SHOULDER_ARAP=1`): each shoulder re-solved as-rigid-as-possible against the clean T-pose (`<name>_baked.blend`, same topology), torso and arm fixed; then a fold untangle pass (`XOX_UNTANGLE=1`, Taubin);
   - round 6 shoulder re-weight (`XOX_SHOULDER_REWEIGHT=1`): harmonic fill behind the shoulder with a clavicle bias on the scapula; armpit side rule by vertex normal; posterior-fold smoothing; no arm weight within 6–10 cm of the neck axis;
   - the choker is a rigid band (neck_01 0.6 / neck_02 0.4).
 - **Corrective shapes:** 12 shapes built by `Tools/blender/make_correctives.py`:
@@ -99,7 +100,9 @@ ROM review rounds:
   - Round 4: choker stretch.
   - Round 5: skin caught between the legs in the kick.
   - Round 6 (2026-12-11): arms-forward shoulders. Diagnosis: Quinn's weights had a hard arm/spine edge behind the shoulder, swapped sides across Rin's narrower armpit (shards), and up to 0.3 arm weight on the neck base. Re-weighted in `skin_export.py`; ArmUp gated by (1 − ArmFwd). Blender spike counts (>3 cm off neighbours) at ROM 2.6 s: 18 → 0; arms-up 44 → 0; guard 10 → 0.
-- **Awaiting the director's review of round 6.** Check renders at 2.0 s (arms up), 2.6 s (arms forward), 4.0 s (squat).
+- Round 7 (2026-12-11): director still saw fins on the shoulders whenever the arms extend forward (punching). Root cause: the bind mesh itself. `pose_to_bind.py`'s T→A arm drop stretched triangles over the shoulder (edges to 9.8 cm vs 1.7 median) and folded them; my spike metric missed it. Fixed by the ARAP re-solve in `skin_export.py`. On the clean shoulder the CS_ArmUp / CS_ArmFwd correctives made fins, so they are zero by default (`XOX_CORR_SHOULDER_ITERS` / `XOX_CORR_FWD_ITERS` > 0 bring them back); UE drops the empty morphs (8 morphs now), their curves drive nothing.
+  - Measure with folded faces, not spikes: scratch `posed_folds.py` approach (adjacent face normals dot < −0.3 in the shoulder region, per frame over a clip). Jab 133 → 21, cross 141 → 23, guard 357 → 0, ROM key poses 83 → 54 (the rest: armpit/chest crease under the arm, elbow crease). Meshy clinch 965 → 596, not yet inspected.
+- **Awaiting the director's review of round 7.** Check 2.0 s, 2.6 s, 4.0 s, and the punch clips.
   - Shoulder-blade follow added to the ROM (director-approved, 2026-12-11): `clav_follow()` in `author_rom.py` rotates the clavicle forward/up, then restores the upper arm's world rotation (arm direction unchanged, joint moves 3–5 cm). Arms forward 20°/10°, squat 18°/8°, arms up 0°/20°, guard 10°/5°. ROM re-imported in UE with `import_animation.py` (XOX_ANIM_FBX/DEST/NAME), then the full rebuild. The test clips (A_Test_*) still don't move the clavicles.
   - For review: a small ridge where the trapezius meets the choker with the arms forward; squared-looking shoulder tops in the squat from the front (same as before the change: deltoid end-on plus the lumpy bind-pose shoulder).
   - Small flap on the right shoulder-cap top is the lumpy bind-pose shoulder (paint-over item 4), not weights.
