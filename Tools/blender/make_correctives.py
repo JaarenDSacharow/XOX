@@ -144,7 +144,7 @@ R_IN, R_OUT = float(os.environ.get("XOX_CORR_NECK_RIN", 6.5)), float(os.environ.
 _r = np.clip((R_OUT - _rad) / (R_OUT - R_IN), 0, 1)
 neck_band = np.clip((P0[:, 2] - (neck_lo - 2)) / 4.0, 0, 1) * np.clip(((head_hi) - P0[:, 2]) / 4.0, 0, 1) * \
     _r * _r * (3 - 2 * _r)
-TIMES = {"arms_up": 2.0, "neck_turn": 260 / 30, "neck_down": 280 / 30, "neck_up": 300 / 30, "neck_tilt": 320 / 30}
+TIMES = {"arms_fwd": 2.6, "leg_up_r": 5.3, "arms_up": 2.0, "neck_turn": 260 / 30, "neck_down": 280 / 30, "neck_up": 300 / 30, "neck_tilt": 320 / 30}
 # shoulders: both arms are raised in the ROM's arms_up pose; build the left shape and mirror it for the right
 # shoulder region: the joint, the armpit and the side of the chest (the 'fin' that sticks out with the arms raised)
 SH_R = float(os.environ.get("XOX_CORR_SHOULDER_RADIUS", 20.0))
@@ -153,6 +153,20 @@ sh_l = np.maximum(region(bone_head("upperarm_l"), SH_R), region(axilla, SH_R)) *
 d = corrective(TIMES["arms_up"], sh_l, iters=int(os.environ.get("XOX_CORR_SHOULDER_ITERS", 120)))
 add_shape("CS_ArmUp_L", d)
 add_shape("CS_ArmUp_R", mirrored(d))
+# arms forward / crossed (ROM 2.6 s; also the squat's reach): the same shoulder region, its own shape
+# not below the armpit: there the smooth pushed the sides of the top out into fins
+_z0 = bone_head("upperarm_l")[2]
+fwd_l = sh_l * np.clip((P0[:, 2] - (_z0 - 10.0)) / 5.0, 0, 1)
+d = corrective(TIMES["arms_fwd"], fwd_l, iters=int(os.environ.get("XOX_CORR_SHOULDER_ITERS", 120)))
+add_shape("CS_ArmFwd_L", d)
+add_shape("CS_ArmFwd_R", mirrored(d))
+# leg raise (ROM kick, right leg at 5.3 s): inner thigh + crotch of the raised leg; mirrored for the left
+LEG_R = float(os.environ.get("XOX_CORR_LEG_RADIUS", 18.0))
+crotch = np.array([0.0, (bone_head("thigh_l")[1] + bone_head("thigh_r")[1]) / 2, bone_head("thigh_r")[2] - 12.0])
+leg_r = np.maximum(region(bone_head("thigh_r") + np.array([2.0, 0.0, -8.0]), LEG_R), region(crotch, 12.0)) *     (P0[:, 0] < 3.0) * (P0[:, 2] > bone_head("thigh_r")[2] - 35.0)
+d = corrective(TIMES["leg_up_r"], leg_r, iters=int(os.environ.get("XOX_CORR_LEG_ITERS", 80)))
+add_shape("CS_LegUp_R", d)
+add_shape("CS_LegUp_L", mirrored(d))
 # neck: the ROM turns / tilts to one side; mirror for the other
 side_turn = "L"
 d = corrective(TIMES["neck_turn"], neck_band)

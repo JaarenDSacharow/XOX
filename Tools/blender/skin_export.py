@@ -314,6 +314,23 @@ if WEIGHTS == "quinn":
                 body.vertex_groups[gid[ge.group]].remove([v.index])
                 dropped += 1
     rep["side_rule_dropped_weights"] = dropped
+    # pelvis fade on the legs: Quinn's thighs have a gap where Rin's touch, so Rin's inner thigh copied Quinn's crotch
+    # (pelvis) weights; a raised leg then left that skin with the pelvis (a flap between the legs in the kick / squat).
+    # Inside each leg the pelvis / spine share fades to zero within 8 cm below the leg split.
+    faded = 0
+    if leg_side:
+        for i in leg_side:
+            v = body.data.vertices[i]
+            f_ = float(np.clip((v.co.z - (zc - 8.0)) / 8.0, 0.0, 1.0))
+            for ge in list(v.groups):
+                nm = gid[ge.group]
+                if nm == "pelvis" or nm.startswith("spine_"):
+                    if f_ <= 0.0:
+                        body.vertex_groups[nm].remove([i])
+                    else:
+                        body.vertex_groups[nm].add([i], ge.weight * f_, "REPLACE")
+                    faded += 1
+    rep["leg_pelvis_faded_weights"] = faded
     # outlier repair: a vertex whose weights differ strongly from its neighbours' average (an isolated wrong-limb pick
     # from the nearest-surface copy) or that has none takes the neighbours' average
     names_ = [g.name for g in body.vertex_groups]
@@ -345,6 +362,28 @@ if WEIGHTS == "quinn":
             else:
                 vg.remove([i])
     rep["outlier_weights_repaired"] = len(fixed)
+    # the repair averages neighbours, which can carry the other leg's / the pelvis's weights back onto the inner
+    # thigh: enforce the leg rules last (own-side bones only; pelvis / spine faded below the split)
+    gid = {g.index: g.name for g in body.vertex_groups}
+    leg_fix = 0
+    for i, sd in leg_side.items():
+        v = body.data.vertices[i]
+        bad_suffix = "_r" if sd == "l" else "_l"
+        f_ = float(np.clip((v.co.z - (zc - 8.0)) / 8.0, 0.0, 1.0))
+        for ge in list(v.groups):
+            nm = gid[ge.group]
+            if nm.endswith(bad_suffix):
+                body.vertex_groups[nm].remove([i])
+                leg_fix += 1
+            elif (nm == "pelvis" or nm.startswith("spine_")) and f_ < 1.0:
+                if f_ <= 0.0:
+                    body.vertex_groups[nm].remove([i])
+                else:
+                    body.vertex_groups[nm].add([i], ge.weight * f_, "REPLACE")
+                leg_fix += 1
+        if not any(ge.weight > 1e-4 for ge in v.groups):
+            body.vertex_groups[f"thigh_twist_01_{sd}"].add([i], 1.0, "REPLACE")
+    rep["leg_rule_final_fixes"] = leg_fix
     # how well Quinn fits Rin after the reshape (distance from Rin's vertices to Quinn's surface)
     from mathutils.bvhtree import BVHTree as _BVH
     qb = _BVH.FromObject(q, bpy.context.evaluated_depsgraph_get())
