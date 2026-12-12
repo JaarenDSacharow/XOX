@@ -382,6 +382,100 @@ if os.environ.get("XOX_UNTANGLE", "1") == "1":
     rep["untangle"] = untangle(body, lambda C: (C[:, 2] > 118.0) & (((np.abs(C[:, 0]) >= 9.0) & (C[:, 2] < 150.0)) |
                                                                     ((np.abs(C[:, 0]) < 9.0) & (C[:, 2] < 142.0))))
 
+# ---------- knee outline fill (ROM review round 9) ----------
+# The Meshy sculpt pinches the leg just above the knee: the thigh tapers into a narrow knee and the calf widens again,
+# so the outline has a waist that a bent knee turns into a sharp dent (director: wants "a smooth line along her leg").
+# Around each knee the outline is filled up to its upper convex hull, per direction around the leg: for each of
+# SECT angular sectors the radius profile r(t) along the leg is replaced by max(r, hull(r)) - dips fill, bulges stay -
+# and every vertex is pushed out from the leg axis by its sector / height's ratio (capped), smoothly faded at the ends.
+
+
+def _upper_hull(t, r):
+    """Upper concave envelope of points (t, r), evaluated at t (t sorted)."""
+    hull = []
+    for p in zip(t, r):
+        while len(hull) >= 2:
+            (x1, y1), (x2, y2) = hull[-2], hull[-1]
+            if (x2 - x1) * (p[1] - y1) - (y2 - y1) * (p[0] - x1) >= 0:
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+    hx, hy = zip(*hull)
+    return np.interp(t, hx, hy)
+
+
+def knee_outline_fill(obj, NEW, win=12.0, sect=16, cap=1.5, bins=1.0):
+    me_ = obj.data
+    P_ = np.array([tuple(v.co) for v in me_.vertices])
+    out = {}
+    for s, sx in (("l", 1.0), ("r", -1.0)):
+        H = np.array(tuple(NEW[f"thigh_{s}"]))
+        K = np.array(tuple(NEW[f"calf_{s}"]))
+        F = np.array(tuple(NEW[f"foot_{s}"]))
+        # leg axis: the thigh above the knee, the shin below
+        rel = P_ - K
+        up = (H - K) / np.linalg.norm(H - K)
+        dn = (F - K) / np.linalg.norm(F - K)
+        t = np.where(rel @ up > 0, rel @ up, -(rel @ dn))          # + above the knee, - below
+        ax = np.where((rel @ up > 0)[:, None], up, -dn)
+        radial = rel - (rel * ax).sum(axis=1, keepdims=True) * ax
+        r = np.linalg.norm(radial, axis=1)
+        # this leg's vertices in the window: nearer this leg's axis than the other's, within a leg's radius
+        o = "r" if s == "l" else "l"
+        Ko = np.array(tuple(NEW[f"calf_{o}"]))
+        other_closer = np.linalg.norm(P_ - Ko, axis=1) < np.linalg.norm(rel, axis=1)
+        sel = (np.abs(t) < win + 3) & (r < 12.0) & ~other_closer
+        # sector angle around the axis, in a frame fixed by world forward (-Y) and the leg's outward side
+        fwd = np.array([0.0, -1.0, 0.0])
+        side_ = np.cross(up, fwd)
+        ang = np.arctan2(radial @ side_, radial @ fwd)
+        sec = ((ang + np.pi) / (2 * np.pi) * sect).astype(int) % sect
+        scale = np.ones(len(P_))
+        back = np.abs(ang) > 2.0 * np.pi / 3.0          # the back of the knee is a hollow that should fold: left alone
+        for k in range(sect):
+            m = sel & (sec == k) & ~back
+            if m.sum() < 6:
+                continue
+            tb = np.arange(-win - 3, win + 3 + bins, bins)
+            prof_t, prof_r = [], []
+            for a in tb:
+                mm = m & (np.abs(t - a) < bins)
+                if mm.any():
+                    prof_t.append(a)
+                    prof_r.append(r[mm].max())
+            if len(prof_t) < 4:
+                continue
+            prof_t, prof_r = np.array(prof_t), np.array(prof_r)
+            hull = _upper_hull(prof_t, prof_r)
+            gain = np.minimum(hull - prof_r, cap)
+            g_v = np.interp(t[m], prof_t, gain)
+            fade = np.clip((win + 3 - np.abs(t[m])) / 3.0, 0, 1)
+            scale[m] = 1.0 + (g_v * fade) / np.maximum(r[m], 1e-3)
+        D = radial * (scale - 1.0)[:, None]
+        D[~sel] = 0.0
+        # spread the push over the neighbours (the sectors / bins otherwise leave small lumps)
+        nbr = [[] for _ in range(len(P_))]
+        for e in me_.edges:
+            a_, b_ = e.vertices
+            nbr[a_].append(b_)
+            nbr[b_].append(a_)
+        idx = np.nonzero(np.linalg.norm(rel, axis=1) < win + 8)[0]
+        for _ in range(12):
+            D[idx] = 0.5 * D[idx] + 0.5 * np.array([D[nbr[i]].mean(axis=0) for i in idx])
+        moved = np.linalg.norm(D, axis=1)
+        P_ += D
+        out[s] = {"verts": int(sel.sum()), "max_cm": round(float(moved.max()), 2),
+                  "moved_over_3mm": int((moved > 0.3).sum())}
+    for i, v in enumerate(me_.vertices):
+        v.co = tuple(P_[i])
+    me_.update()
+    return out
+
+
+if os.environ.get("XOX_KNEE_FILL", "1") == "1":
+    rep["knee_outline_fill"] = knee_outline_fill(body, NEW)
+
 # ---------- skinning ----------
 for g in list(body.vertex_groups):
     body.vertex_groups.remove(g)

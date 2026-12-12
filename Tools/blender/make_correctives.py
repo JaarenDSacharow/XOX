@@ -182,7 +182,10 @@ left_leg = np.array([sum(w for n_, w in ws if n_.startswith(("thigh", "calf")) a
 _kx = bone_head("calf_l")[0]
 # not the inner side: there the knees touch, and the smoothed shape pushed the two into each other
 knee_l = region(bone_head("calf_l"), KNEE_R) * (left_leg > 0.5) * np.clip((P0[:, 0] - (_kx - 3.0)) / 3.0, 0, 1)
-d = corrective(float(os.environ.get("XOX_CORR_KNEE_T", 0.67)), knee_l, iters=int(os.environ.get("XOX_CORR_KNEE_ITERS", 100)))
+# round 9: the director saw the dent worse with this shape; the knee is smoothed in the bind mesh instead
+# (skin_export.py XOX_KNEE_SMOOTH) and the shape is zero by default (XOX_CORR_KNEE_ITERS > 0 brings it back)
+_kn_it = int(os.environ.get("XOX_CORR_KNEE_ITERS", 0))
+d = corrective(float(os.environ.get("XOX_CORR_KNEE_T", 0.67)), knee_l, iters=_kn_it) if _kn_it > 0 else np.zeros_like(P0)
 add_shape("CS_KneeBend_L", d)
 add_shape("CS_KneeBend_R", mirrored(d))
 # neck: the ROM turns / tilts to one side; mirror for the other
