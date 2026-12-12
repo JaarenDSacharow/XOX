@@ -129,7 +129,11 @@ for anim in CLIPS:
             # forward (ROM round 6). The raise shape only acts while the arm is not forward.
             vals[f"CS_ArmUp_{S}"].append(clamp01((arm_elev(p, s) - e0[s] - DEAD) / span) * (1.0 - fwd))
             vals[f"CS_ArmFwd_{S}"].append(fwd)
-            vals[f"CS_LegUp_{S}"].append(clamp01((leg_elev(p, s) - G0[s] - DEADG) / max(G1 - G0["r"] - DEADG, 1.0)))
+        # leg raise, gated by the other leg (ROM round 7): the shapes are built from a one-leg kick; in a squat both
+        # thighs come up, both shapes fired and stacked at the crotch midline into a fin hanging under the seat
+        leg = {s: clamp01((leg_elev(p, s) - G0[s] - DEADG) / max(G1 - G0["r"] - DEADG, 1.0)) for s in "lr"}
+        for s, S, o_ in (("l", "L", "r"), ("r", "R", "l")):
+            vals[f"CS_LegUp_{S}"].append(leg[s] * (1.0 - leg[o_]))
         yaw, pitch, roll = angles(p)
         same = (yaw * y_rom) > 0
         vals["CS_HeadTurn_L"].append(clamp01(abs(yaw) / max(abs(y_rom), 1)) if same else 0.0)

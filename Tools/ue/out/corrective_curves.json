@@ -36,7 +36,7 @@
    "CS_HeadTilt_R": 0.18,
    "CS_ArmFwd_L": 1.0,
    "CS_ArmFwd_R": 1.0,
-   "CS_LegUp_L": 0.84,
+   "CS_LegUp_L": 0.25,
    "CS_LegUp_R": 1.0
   },
   "A_Mocap_ClinchAttack": {
@@ -50,8 +50,8 @@
    "CS_HeadTilt_R": 0.32,
    "CS_ArmFwd_L": 0.73,
    "CS_ArmFwd_R": 1.0,
-   "CS_LegUp_L": 0.46,
-   "CS_LegUp_R": 0.55
+   "CS_LegUp_L": 0.44,
+   "CS_LegUp_R": 0.51
   },
   "A_Mocap_ClinchAttack_Entry": {
    "CS_ArmUp_L": 0.42,
@@ -65,7 +65,7 @@
    "CS_ArmFwd_L": 0.7,
    "CS_ArmFwd_R": 1.0,
    "CS_LegUp_L": 0.36,
-   "CS_LegUp_R": 0.55
+   "CS_LegUp_R": 0.51
   },
   "A_Mocap_ClinchAttack_Held": {
    "CS_ArmUp_L": 0.42,
@@ -78,8 +78,8 @@
    "CS_HeadTilt_R": 0.32,
    "CS_ArmFwd_L": 0.73,
    "CS_ArmFwd_R": 1.0,
-   "CS_LegUp_L": 0.46,
-   "CS_LegUp_R": 0.55
+   "CS_LegUp_L": 0.44,
+   "CS_LegUp_R": 0.51
   },
   "A_Mocap_ClinchAttack_HoldLoop": {
    "CS_ArmUp_L": 0.19,
@@ -92,7 +92,7 @@
    "CS_HeadTilt_R": 0.17,
    "CS_ArmFwd_L": 0.7,
    "CS_ArmFwd_R": 0.64,
-   "CS_LegUp_L": 0.03,
+   "CS_LegUp_L": 0.02,
    "CS_LegUp_R": 0.17
   },
   "A_Mocap_ClinchAttack_Release": {
@@ -106,8 +106,8 @@
    "CS_HeadTilt_R": 0.32,
    "CS_ArmFwd_L": 0.73,
    "CS_ArmFwd_R": 1.0,
-   "CS_LegUp_L": 0.46,
-   "CS_LegUp_R": 0.17
+   "CS_LegUp_L": 0.44,
+   "CS_LegUp_R": 0.16
   },
   "A_Mocap_ClinchDefend": {
    "CS_ArmUp_L": 0.53,
@@ -120,8 +120,8 @@
    "CS_HeadTilt_R": 0.12,
    "CS_ArmFwd_L": 0.99,
    "CS_ArmFwd_R": 0.74,
-   "CS_LegUp_L": 0.86,
-   "CS_LegUp_R": 0.65
+   "CS_LegUp_L": 0.53,
+   "CS_LegUp_R": 0.46
   },
   "A_Mocap_CrossPunch": {
    "CS_ArmUp_L": 0.02,
@@ -162,8 +162,8 @@
    "CS_HeadTilt_R": 0.19,
    "CS_ArmFwd_L": 0.47,
    "CS_ArmFwd_R": 0.79,
-   "CS_LegUp_L": 0.21,
-   "CS_LegUp_R": 0.26
+   "CS_LegUp_L": 0.17,
+   "CS_LegUp_R": 0.22
   },
   "A_Mocap_LongLeftSideStep": {
    "CS_ArmUp_L": 0.03,
@@ -176,8 +176,8 @@
    "CS_HeadTilt_R": 0.11,
    "CS_ArmFwd_L": 0.58,
    "CS_ArmFwd_R": 0.93,
-   "CS_LegUp_L": 0.09,
-   "CS_LegUp_R": 0.22
+   "CS_LegUp_L": 0.08,
+   "CS_LegUp_R": 0.21
   },
   "A_Mocap_LongRightSideStep": {
    "CS_ArmUp_L": 0.02,
@@ -190,8 +190,8 @@
    "CS_HeadTilt_R": 0.23,
    "CS_ArmFwd_L": 0.56,
    "CS_ArmFwd_R": 0.92,
-   "CS_LegUp_L": 0.13,
-   "CS_LegUp_R": 0.31
+   "CS_LegUp_L": 0.1,
+   "CS_LegUp_R": 0.27
   },
   "A_Mocap_RoundhouseKick": {
    "CS_ArmUp_L": 0.53,
@@ -204,8 +204,8 @@
    "CS_HeadTilt_R": 1.0,
    "CS_ArmFwd_L": 0.37,
    "CS_ArmFwd_R": 0.94,
-   "CS_LegUp_L": 0.47,
-   "CS_LegUp_R": 0.58
+   "CS_LegUp_L": 0.22,
+   "CS_LegUp_R": 0.31
   },
   "A_Mocap_RoundhouseKickB": {
    "CS_ArmUp_L": 0.03,
@@ -218,8 +218,8 @@
    "CS_HeadTilt_R": 0.44,
    "CS_ArmFwd_L": 0.86,
    "CS_ArmFwd_R": 0.8,
-   "CS_LegUp_L": 0.51,
-   "CS_LegUp_R": 0.69
+   "CS_LegUp_L": 0.3,
+   "CS_LegUp_R": 0.53
   }
  },
  "skeleton_meta_before": {
