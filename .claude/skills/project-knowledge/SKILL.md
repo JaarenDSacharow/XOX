@@ -62,7 +62,6 @@ second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.2–
 9.x sign-offs.
 
 **Resumed 2026-12-12 (session 2) on 8.2, see "Task 8.2 resumed" below.** The two C001 .uassets (mesh, physics asset) are LOCKED while 8.2 is worked on.
-director which task is next; 8.2's knockout check is the open thread, and its notes say where to start.
 
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
