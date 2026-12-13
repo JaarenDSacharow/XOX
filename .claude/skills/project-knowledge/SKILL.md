@@ -54,14 +54,32 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-12, end of session)
+## Handoff (updated 2026-12-13, end of session)
 
 **Progress:** 30 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
-7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below). Open: 1.3
-second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.4 damage; 9.x sign-offs.
-No LFS locks are held after the 7.3 commit.
-**Next:** 7.4 fight-damage material (bruising, cuts, redness as runtime parameters, verified at 0.6); fold in the blush
-(happy) and sweat (pain) effects the expression sheet asks for. Or act on the director's notes for 8.2 / 7.2 / 7.3.
+7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), and the 1080p VN
+close-up fidelity check (below). Open: 1.3 second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit;
+7.4 damage; 9.x sign-offs. No LFS locks are held. Last commit before this handoff: aac38a4.
+**Next:** the director decides on the hair (see close-up below): fix it before 7.4, or go on to 7.4 fight-damage
+material (bruising, cuts, redness as runtime parameters, verified at 0.6; fold in blush (happy) and sweat (pain)).
+Or act on the director's notes for 8.2 / 7.2 / 7.3.
+
+### VN close-up at 1080p (2026-12-13): the real render path; awaiting the director's call on the hair
+
+- `Tools/ue/render_closeup.py` `render(call_tool, exprs)`: in PIE, a bind-pose copy of Rin (forced LOD0, forced anim
+  tick) shot through `CAM_C001_CloseUp` at 1920x1080 with single SceneCapture shots (`capture_every_frame=False`,
+  default exposure), each expression applied with `set_morph_target`. Then `python Tools/encode_captures.py
+  Tools/ue/out/captures/closeup_*.png` (captures are linear; this sRGB-encodes). `XOX_CLOSEUP_POSE=idle` uses the
+  fight idle. Output (local): `Tools/ue/out/captures/closeup_neutral.png`, `closeup_Expr_*.png`, `closeup_sheet.png`.
+- The earlier 7.2/7.3 stills (EV +10 manual, no sRGB encode, per-frame capture) were NOT representative; use this
+  path for any look review. Morphs set on editor-world actors never reach the render: shoot in PIE.
+- Result: head ~61% of frame (spec ≥60%); cel tones and ink read; surprised, happy, sad, pain read clearly,
+  determined and angry weaker.
+- Real asset problems, worst first: (1) hair shows faceted triangles (6k-tri decimated shell; needs a rebuild, not
+  paint); (2) closed lids smear the painted lash line (happy/sad/pain); (3) blurry/blotchy top texture at the neckline;
+  (4) flat grey mouth interior when open; (5) brows partly under the bangs (weakens angry/determined).
+- Staging only: RigGym dev lighting; a stray glove behind the right shoulder is the staged C001_Rin's (it did not hide
+  in the PIE copy); hide it properly in a re-render.
 
 ### Task 7.3 (2026-12-12): expressions, visemes, lip-sync; awaiting the director's sign-off
 
