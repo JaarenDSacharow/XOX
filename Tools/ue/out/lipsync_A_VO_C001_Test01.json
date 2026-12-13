@@ -1,0 +1,27 @@
+{
+ "clip": "/Game/Characters/_Shared/Anims/Test/A_VO_C001_Test01",
+ "sound": "/Game/Characters/C001/VO/VO_C001_Test01",
+ "duration": 5.68,
+ "cues": 26,
+ "shapes_used": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "G",
+  "H",
+  "X"
+ ],
+ "visemes_used": [
+  "viseme_E",
+  "viseme_FF",
+  "viseme_O",
+  "viseme_PP",
+  "viseme_SS",
+  "viseme_aa",
+  "viseme_nn"
+ ],
+ "unmapped": [],
+ "skeleton_flags_set": []
+}

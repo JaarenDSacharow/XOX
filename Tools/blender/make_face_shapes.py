@@ -1,6 +1,8 @@
 """The 52 ARKit face shapes (morph targets) for a wrapped MakeHuman-base character, then the game FBX (task 7.2).
 
   blender -b --python Tools/blender/make_face_shapes.py -- <name>_corrected.blend <base.obj> <faceunits dir> <out.fbx> [name]
+  env XOX_FACE_EXPRESSIONS=<expressions.json>   the character's VN presets (task 7.3); XOX_VISEMES_DIR (default: the
+  visemes02 folder next to the faceunits folder) adds the 15 Meta visemes
 
 Source: MakeHuman's CC0 `faceunits01` targets (makehumancommunity/extra-targets, ARKit names, authored on base.obj:
 `<vertex index> dx dy dz` in base.obj's raw space: decimetres, Y up, +Z forward). Rin's body and her eye / teeth / tongue
@@ -138,15 +140,22 @@ for part, oname in PARTS.items():
     rep[f"scale_{part}"] = [round(float(np.percentile(ss, q)), 3) for q in (5, 50, 95)]
 
 # ---------- the 52 shapes ----------
-missing = [u for u in ARKIT if not os.path.exists(os.path.join(UNITS, u + ".target"))]
+VISEMES = ["viseme_sil", "viseme_PP", "viseme_FF", "viseme_TH", "viseme_DD", "viseme_kk", "viseme_CH", "viseme_SS",
+           "viseme_nn", "viseme_RR", "viseme_aa", "viseme_E", "viseme_I", "viseme_O", "viseme_U"]
+VIS_DIR = os.environ.get("XOX_VISEMES_DIR", os.path.join(os.path.dirname(os.path.abspath(UNITS)), "visemes02"))
+SOURCES = [(u, os.path.join(UNITS, u + ".target")) for u in ARKIT]
+if os.path.isdir(VIS_DIR):              # the 15 Meta (OVR) visemes, same pack family, same transfer (task 7.3)
+    SOURCES += [(v, os.path.join(VIS_DIR, v + ".target")) for v in VISEMES]
+missing = [u for u, f in SOURCES if not os.path.exists(f)]
 assert not missing, f"targets missing: {missing}"
 for part, oname in PARTS.items():
     o = bpy.data.objects[oname]
     if o.data.shape_keys is None:
         o.shape_key_add(name="Basis", from_mix=False)
 inv = {part: {int(j): i for i, j in enumerate(idx)} for part, idx in to_full.items()}
-for unit in ARKIT:
-    rows = [ln.split() for ln in open(os.path.join(UNITS, unit + ".target")) if ln.strip() and not ln.startswith("#")]
+DELTAS = {}                                          # unit -> {part: delta array}, for the expression presets
+for unit, tfile in SOURCES:
+    rows = [ln.split() for ln in open(tfile) if ln.strip() and not ln.startswith("#")]
     d_full = {int(r[0]): raw_to_blender([float(x) for x in r[1:4]]) for r in rows}
     info = {}
     for part, oname in PARTS.items():
@@ -158,6 +167,7 @@ for unit in ARKIT:
             if i is not None:
                 D[i] = ss[i] * (Rs[i] @ dv)
         mx = float(np.linalg.norm(D, axis=1).max())
+        DELTAS.setdefault(unit, {})[part] = D
         if mx < 1e-4:
             continue
         old = o.data.shape_keys.key_blocks.get(unit)
@@ -169,7 +179,30 @@ for unit in ARKIT:
         kb.value = 0.0
         info[part] = round(mx, 2)
     rep["shapes"][unit] = info
-rep["missing_on_mesh"] = [u for u in ARKIT if not rep["shapes"][u]]
+rep["missing_on_mesh"] = [u for u, _f in SOURCES if not rep["shapes"][u]]
+
+# ---------- VN expression presets: Expr_* = sum of weighted ARKit shapes (a per-character recipe file) ----------
+EXPR_FILE = os.environ.get("XOX_FACE_EXPRESSIONS", "")
+EXPRS = {k: v for k, v in json.load(open(EXPR_FILE)).items() if k.startswith("Expr_")} if EXPR_FILE else {}
+for ename, recipe in EXPRS.items():
+    bad = [u for u in recipe if u not in ARKIT]
+    assert not bad, f"{ename}: not ARKit names: {bad}"
+    info = {}
+    for part, oname in PARTS.items():
+        o = bpy.data.objects[oname]
+        D = sum(w * DELTAS[u][part] for u, w in recipe.items() if part in DELTAS.get(u, {}))
+        if not isinstance(D, np.ndarray) or float(np.linalg.norm(D, axis=1).max()) < 1e-4:
+            continue
+        old_ = o.data.shape_keys.key_blocks.get(ename)
+        if old_:
+            o.shape_key_remove(old_)
+        kb = o.shape_key_add(name=ename, from_mix=False)
+        basis = np.array([tuple(v.co) for v in o.data.shape_keys.key_blocks[0].data])
+        kb.data.foreach_set("co", (basis + D).ravel())
+        kb.value = 0.0
+        info[part] = round(float(np.linalg.norm(D, axis=1).max()), 2)
+    rep["shapes"][ename] = info
+rep["expressions"] = list(EXPRS)
 
 # ---------- contact sheet: each shape at full weight, front of the face ----------
 def face_sheet(path, tile=320):
@@ -200,7 +233,7 @@ def face_sheet(path, tile=320):
         if o.type == "MESH":
             o.hide_render = o.name not in set(PARTS.values()) | {f"{NAME}_Hair", f"{NAME}_Choker"}
     only = [u for u in os.environ.get("XOX_FACE_SHEET_UNITS", "").split(",") if u]
-    names = ["neutral"] + (only or ARKIT)
+    names = ["neutral"] + (only or [u for u, _f in SOURCES] + list(EXPRS))
     cols = min(8, len(names))
     rows_ = math.ceil(len(names) / cols)
     sheet = np.ones((rows_ * tile, cols * tile, 4), np.float32)

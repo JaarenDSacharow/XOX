@@ -80,7 +80,28 @@
     "cheekSquintLeft",
     "cheekSquintRight",
     "noseSneerLeft",
-    "noseSneerRight"
+    "noseSneerRight",
+    "viseme_PP",
+    "viseme_FF",
+    "viseme_TH",
+    "viseme_DD",
+    "viseme_kk",
+    "viseme_CH",
+    "viseme_SS",
+    "viseme_nn",
+    "viseme_RR",
+    "viseme_aa",
+    "viseme_E",
+    "viseme_I",
+    "viseme_O",
+    "viseme_U",
+    "Expr_Neutral",
+    "Expr_Happy",
+    "Expr_Angry",
+    "Expr_Sad",
+    "Expr_Surprised",
+    "Expr_Determined",
+    "Expr_PainEffort"
    ]
   },
   "C001_Fight_Choker": {
@@ -141,7 +162,8 @@
     "eyeLookDownLeft",
     "eyeLookInLeft",
     "eyeLookOutLeft",
-    "eyeLookUpLeft"
+    "eyeLookUpLeft",
+    "Expr_Sad"
    ]
   },
   "helper-l-eyelashes-1": {
@@ -353,7 +375,18 @@
     "jawLeft",
     "jawRight",
     "jawOpen",
-    "mouthFunnel"
+    "mouthFunnel",
+    "viseme_PP",
+    "viseme_TH",
+    "viseme_DD",
+    "viseme_kk",
+    "viseme_nn",
+    "viseme_aa",
+    "viseme_E",
+    "viseme_O",
+    "Expr_Happy",
+    "Expr_Surprised",
+    "Expr_PainEffort"
    ]
   },
   "helper-r-eye": {
@@ -372,7 +405,8 @@
     "eyeLookDownRight",
     "eyeLookInRight",
     "eyeLookOutRight",
-    "eyeLookUpRight"
+    "eyeLookUpRight",
+    "Expr_Sad"
    ]
   },
   "helper-r-eyelashes-1": {
@@ -596,7 +630,18 @@
     "jawLeft",
     "jawRight",
     "jawOpen",
-    "tongueOut"
+    "tongueOut",
+    "viseme_PP",
+    "viseme_TH",
+    "viseme_DD",
+    "viseme_kk",
+    "viseme_nn",
+    "viseme_aa",
+    "viseme_E",
+    "viseme_O",
+    "Expr_Happy",
+    "Expr_Surprised",
+    "Expr_PainEffort"
    ]
   },
   "helper-upper-teeth": {
@@ -612,7 +657,8 @@
    "max_influences": 1,
    "vertices_over_influence_limit": 0,
    "shape_keys": [
-    "mouthFunnel"
+    "mouthFunnel",
+    "Expr_Surprised"
    ]
   }
  }

@@ -9,6 +9,8 @@
 | Git + Git LFS | Git for Windows (LFS included) | git-scm.com | Version control. Run `git lfs install` once per machine |
 | Sculpting | ZBrush or Blender | | High-poly sculpt |
 | Texturing | Any painter (Substance 3D Painter optional) | | Cel texture set: BaseColor / ShadeColor / ILM (design D10) |
+| Rhubarb Lip Sync | **1.14.0** (MIT) | github.com/DanielSWolf/rhubarb-lip-sync releases, Windows zip; unzip to `%LOCALAPPDATA%\Programs\Rhubarb-Lip-Sync-1.14.0-Windows` | Automatic lip-sync from voice WAVs, offline (English recognizer); output baked into clips by `Tools/ue/bake_lipsync.py` |
+| ffmpeg | any recent | winget `Gyan.FFmpeg` | Preview MP4s (`Tools/encode_clips.py`, lip-sync renders with audio) |
 | Meshy (optional) | meshy-cli 0.4.0 (`npm exec --package=meshy-cli@0.4.0 -- meshy`) | meshy.ai account | **Blockout only** (design D3). Output never ships |
 
 ## Blender scene setup (every character file)

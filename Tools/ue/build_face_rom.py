@@ -125,6 +125,9 @@ async def check(call_tool):
     pd.set_editor_property("anim_to_play", anim)
     pd.set_editor_property("saved_playing", False)
     c.set_editor_property("animation_data", pd)
+    # only evaluated while rendered otherwise (the capture camera made it pass by luck before, 2026-12-12)
+    c.set_editor_property("visibility_based_anim_tick_option",
+                          unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
     try:                                       # editor-world components don't evaluate animation: read it in PIE
         await call_tool("EditorToolset.EditorAppToolset.StartPIE")
         world = None
@@ -166,3 +169,71 @@ async def check(call_tool):
     json.dump(rep, open(os.path.join(ROOT, "Tools", "ue", "out", f"face_rom_{MESH.rsplit('/', 1)[1]}.json"), "w"),
               indent=1)
     return rep
+
+
+EXPRS = ["Expr_Neutral", "Expr_Happy", "Expr_Angry", "Expr_Sad", "Expr_Surprised", "Expr_Determined", "Expr_PainEffort"]
+REF_SHEET = os.path.join(ROOT, "ArtSource", "Characters", "C001_Rin", "00_Reference", "v2", "C001_Expressions_v2.jpeg")
+
+
+async def expression_stills(call_tool, size=600, ev=10.0):
+    """The seven VN presets (Expr_* morphs at full weight) as cel close-ups in PIE, tiled in the sheet's order above
+    the reference expression sheet: Tools/ue/out/anim_previews/face_rom/expressions_vs_sheet.png (task 7.3 review)."""
+    os.makedirs(SHOT_DIR, exist_ok=True)
+    mesh = eal.load_asset(MESH)
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    a = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 5000, 0), unreal.Rotator(0, 0, 0))
+    a.tags = ["XOX_EXPR"]
+    c = a.skeletal_mesh_component
+    c.set_skinned_asset_and_update(mesh)
+    c.set_editor_property("visibility_based_anim_tick_option",
+                          unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
+    capa = eas.spawn_actor_from_class(unreal.SceneCapture2D, unreal.Vector(0, 5100, 150), unreal.Rotator(0, 0, 0))
+    capa.tags = ["XOX_EXPR_CAP"]
+    files = []
+    try:
+        await call_tool("EditorToolset.EditorAppToolset.StartPIE")
+        world = None
+        for _ in range(600):
+            await asyncio.sleep(0.05)
+            world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+            if world:
+                break
+        if not world:
+            raise RuntimeError("PIE did not start")
+        await asyncio.sleep(0.5)
+        lc = unreal.GameplayStatics.get_all_actors_with_tag(world, "XOX_EXPR")[0].skeletal_mesh_component
+        cap = unreal.GameplayStatics.get_all_actors_with_tag(world, "XOX_EXPR_CAP")[0]
+        rt = unreal.RenderingLibrary.create_render_target2d(world, size, size, unreal.TextureRenderTargetFormat.RTF_RGBA8)
+        cc = cap.capture_component2d
+        cc.set_editor_property("texture_target", rt)
+        cc.set_editor_property("capture_source", unreal.SceneCaptureSource.SCS_FINAL_COLOR_LDR)
+        cc.set_editor_property("fov_angle", 22.0)
+        pp = cc.get_editor_property("post_process_settings")
+        for k, v in (("override_auto_exposure_method", True), ("auto_exposure_method", unreal.AutoExposureMethod.AEM_MANUAL),
+                     ("override_auto_exposure_bias", True), ("auto_exposure_bias", ev)):
+            pp.set_editor_property(k, v)
+        cc.set_editor_property("post_process_settings", pp)
+        head = lc.get_socket_location("head")
+        eye = (lc.get_socket_location("FACIAL_eye_l") + lc.get_socket_location("FACIAL_eye_r")) * 0.5
+        look = unreal.Vector(eye.x, eye.y, eye.z - 4.0)
+        d = eye - head
+        d.z = 0.0
+        d = d * (1.0 / max(d.length(), 1e-3))
+        loc = look + d * 80.0
+        cap.set_actor_location(loc, False, False)
+        cap.set_actor_rotation(unreal.MathLibrary.find_look_at_rotation(loc, look), False)
+        for e in EXPRS:
+            lc.clear_morph_targets()
+            lc.set_morph_target(e, 1.0, True)
+            await asyncio.sleep(0.15)
+            cc.capture_scene()
+            unreal.RenderingLibrary.export_render_target(world, rt, SHOT_DIR, f"{e}.png")
+            files.append(os.path.join(SHOT_DIR, f"{e}.png"))
+    finally:
+        try:
+            await call_tool("EditorToolset.EditorAppToolset.StopPIE")
+        except Exception:
+            pass
+        eas.destroy_actor(a)
+        eas.destroy_actor(capa)
+    return files

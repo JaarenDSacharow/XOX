@@ -56,10 +56,32 @@ These are not obvious from the code:
 
 ## Handoff (updated 2026-12-12, end of session)
 
-**Progress:** 30 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass)
-and 7.2 ARKit shapes (technically complete, see below). Open: 1.3 second-machine toolchain check; 6.2 likeness
-sign-off; 6.6 street outfit; 7.3 VN expressions + visemes; 7.4 damage; 9.x sign-offs.
-No LFS locks are held after the 7.2 commit.
+**Progress:** 30 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
+7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below). Open: 1.3
+second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.4 damage; 9.x sign-offs.
+No LFS locks are held after the 7.3 commit.
+
+### Task 7.3 (2026-12-12): expressions, visemes, lip-sync; awaiting the director's sign-off
+
+- Expressions: `ArtSource/Characters/C001_Rin/02_GameMesh/expressions.json` (ARKit weights per preset, matched to
+  `00_Reference/v2/C001_Expressions_v2.jpeg`; weights above 1 overdrive; her resting mouth smiles, so flat/sad mouths
+  need extra frown). `make_face_shapes.py` bakes them into Expr_* morphs when `XOX_FACE_EXPRESSIONS` points at it, and
+  adds the 15 Meta visemes from `ArtSource/Shared/BaseMesh/visemes02/` (CC0). SK_C001_Body_Fight now has 81 morphs
+  (52 ARKit, 14 visemes (sil is the rest face), 7 Expr, 8 correctives); validator 11/11; physics asset kept.
+- Lip-sync (director: Rhubarb, offline, English): run Rhubarb on the WAV + transcript (`-r pocketSphinx -f json
+  --extendedShapes GHX -d <txt>`), then `Tools/ue/bake_lipsync.py` `bake` (SoundWave to /Game/Characters/C001/VO, clip
+  to /Game/Characters/_Shared/Anims/Test/A_VO_<line>), `check` (PIE: each cue's viseme leads at its middle) and `render`
+  (cel close-up MP4 with audio). Test line: `ArtSource/Characters/C001_Rin/07_Audio/Test/VO_C001_Test01` (Windows TTS
+  "Zira" stand-in; swap in a real recording later). Result: 26 cues, no unmapped visemes, check passes.
+- Gotchas found: clips must be whole frames at 30 fps (a 60 fps clip with an odd frame count crashed the editor in
+  AnimCompressionTypes.cpp); a SkeletalMeshActor nothing renders never evaluates its animation, so test actors set
+  `visibility_based_anim_tick_option = ALWAYS_TICK_POSE_AND_REFRESH_BONES` (the 7.2 face-ROM check had passed only
+  because its capture camera rendered the mesh); capture exposure: manual, bias +10.
+- Review files (local): `Tools/ue/out/anim_previews/A_VO_C001_Test01.mp4`,
+  `Tools/ue/out/anim_previews/face_rom/expressions_vs_sheet.png`.
+- For the director: angry and determined are weaker than the sheet (the sheet's drawn, furrowed brows; Rin's brows sit
+  under the bangs); happy closes the eyes but not into the sheet's "^ ^" arch; lash line and mouth-corner texture
+  smear when lids/lips move; blush (happy) and sweat (pain) are material effects for 7.4.
 
 ### Task 7.2 (2026-12-12): 52 ARKit shapes in, validator 11/11; awaiting the director's look
 

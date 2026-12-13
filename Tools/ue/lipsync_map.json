@@ -1,0 +1,12 @@
+{
+ "_about": "Rhubarb Lip Sync mouth shapes -> Meta (OVR) viseme morph targets (task 7.3). Rhubarb's shapes per its README: A closed (P B M), B slightly open with clenched teeth (most consonants: K S T, EE), C open (EH AE), D wide open (AA), E slightly rounded (AO ER), F puckered (UW OW W), G upper teeth on lower lip (F V), H tongue raised (long L), X idle. viseme_sil is the rest face (no morph): X maps to it. Any Rhubarb shape missing here is an 'unmapped viseme' and fails bake_lipsync.py.",
+ "A": "viseme_PP",
+ "B": "viseme_SS",
+ "C": "viseme_E",
+ "D": "viseme_aa",
+ "E": "viseme_O",
+ "F": "viseme_U",
+ "G": "viseme_FF",
+ "H": "viseme_nn",
+ "X": "viseme_sil"
+}

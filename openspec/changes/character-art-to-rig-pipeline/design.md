@@ -179,11 +179,11 @@ Rollback: there is no rollback for the pilot, but changes to the skeleton standa
 Resolved:
 - Pilot character: **C001 Rin Kawamura**, the main character (director, 2026-12-10).
 - Minimum spec: GTX 1050 Ti / RX 570 class, 2 GB VRAM, 8 GB RAM, Windows/Linux/macOS, with UFC 4 as the fidelity baseline (director, 2026-12-10). See D9.
-- Lip-sync: automatic from audio (director, 2026-12-10).
+- Lip-sync: automatic from audio (director, 2026-12-10). Tool: Rhubarb Lip Sync, offline, English (director, 2026-12-12).
 - Shading: anime/cel (director, 2026-12-10). See D10.
 - Damage states: bruising, cuts, redness (director, 2026-12-10).
 - Street outfit: fight-capable (director, 2026-12-10). See D11.
 - Reference sources: the director generates the sheets from the contractor's designs; no layered files exist. Copyright is held by the studio (director, 2026-12-10).
 
 Still open:
-- Which audio-to-viseme tool to use for auto lip-sync. The rig's viseme set supports any of them.
+- ~~Which audio-to-viseme tool to use for auto lip-sync.~~ **Decided 2026-12-12 (director): Rhubarb Lip Sync, offline, English voice.** Rhubarb runs on each voice WAV plus its transcript; `Tools/ue/bake_lipsync.py` maps its mouth shapes to the 15 Meta viseme morphs (`Tools/ue/lipsync_map.json`) and bakes them into a clip per line. No runtime cost on min spec.
