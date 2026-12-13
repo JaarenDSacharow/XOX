@@ -61,10 +61,30 @@ second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.2–
 8.2 physics asset (PAUSED by the director: hit reaction passes, knockout joint limits unresolved, see below);
 9.x sign-offs.
 
-**Resumed 2026-12-12 (session 2) on 8.2, see "Task 8.2 resumed" below.** The two C001 .uassets (mesh, physics asset) are LOCKED while 8.2 is worked on.
+**8.2 session 3 (2026-12-12): full-chain asset built; knockout still fails, see "Task 8.2 session 3" below.** The two C001 .uassets (mesh, physics asset) are LOCKED while 8.2 is worked on.
 
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
+
+### Task 8.2 session 3 (2026-12-12): full-chain asset built, knockout still fails; joints not enforced at runtime
+
+- `build_physics_asset.py` `build_full` (variant "full"): 23 bodies (every chain bone: spine_01-05, neck_01/02,
+  clavicles, lowerarms...), 22 joints to the skeletal parent with `FULL_LIMITS`, frames from the bind pose, hinges
+  one-way (angularRotationOffset = +-range/2), hard limits, collision table set explicitly with
+  `PhysicsAssetEditorSubsystem.set_collision_between` (CreateFromMesh disables EVERY pair: that is why limbs went
+  through the torso): off for chain pairs <= 2 joints apart and pairs touching at bind, 204 pairs on. Saved
+  (checked on disk). Removed constraints linger as `PhysicsConstraintTemplate_N` sub-objects, so template scans skip
+  pairs not in FULL_PARENT; `read_limits` may read a stale one (keyed by bone, last wins).
+- `verify_physics.py` handles "full"; penetration = growth over the bind-pose overlap, chain-near pairs skipped.
+- Result: hit reaction PASS (head 5.1 cm, hands/pelvis 0.0). Knockout FAIL, worse: she crumples into a ball, knees
+  160 deg (limit 140) with 110 deg twist on locked twist. Dropped from the BIND pose with no animation or push
+  (`XOX_KO_FROM_REF=1`, report `physics_check_..._fromref.json`) joints still go 20-50 deg past hard limits within
+  0.25 s (spine_04 limit 12/8 twists 18; neck_01 twist 77 vs 25). So the runtime is not enforcing the authored
+  limits, whatever the test setup. Right elbow also bends backwards (-75): its offset sign is probably wrong too.
+- Next: in PIE, read the LIVE constraint instances (`get_constraint_by_name` + `ConstraintInstanceBlueprintLibrary`
+  limits, motions, frames via `get_constraint_ref_frame`) and compare with the template; check for duplicate
+  stale templates with the same bones (maybe save, reload the asset to flush them); then watch Simulate in the Physics
+  Asset Editor. Fix the right-side hinge offset after that.
 
 ### Task 8.2 resumed (2026-12-12, session 2): root causes found, fixes not yet built
 

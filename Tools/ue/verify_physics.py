@@ -80,7 +80,10 @@ async def run(call_tool):
     bp = runpy.run_path(os.path.join(os.path.dirname(__file__), "build_physics_asset.py"))
     PARENT, LIMITS = bp["PARENT"], bp["LIMITS"]
     phys = json.load(open(os.path.join(OUT, f"physics_{NAME}.json")))
-    if phys.get("variant") == "engine-generated":
+    if phys.get("variant") == "full":                     # every chain bone a body; hinges one-way (0..range)
+        PARENT = {ch: c["parent"] for ch, c in phys["constraints"].items()}
+        LIMITS = bp["FULL_LIMITS"]
+    elif phys.get("variant") == "engine-generated":
         PARENT = {ch: c["parent"] for ch, c in phys["constraints"].items()}
         LIMITS = bp["AUTO_LIMITS"]
         for ch, c in phys["constraints"].items():
@@ -176,6 +179,19 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
     bodies = ["pelvis"] + list(PARENT)
     adjacent = {(ch, p) for ch, p in PARENT.items()} | {(p, ch) for ch, p in PARENT.items()}
 
+    # full variant: chain neighbours up to two joints apart never collide (by design); other pairs count only the
+    # overlap beyond what they already have in the reference pose (thighs touch at rest)
+    for a, b in phys.get("collision_off_near", []):
+        adjacent |= {(a, b), (b, a)}
+
+    def raw_pen(cw, a, b):
+        pa_, qa, ra = cw[a]
+        pb_, qb, rb = cw[b]
+        return ra + rb - seg_seg(pa_, qa, pb_, qb)
+
+    ref_cw = {b: capsule_world(ref_c, b) for b in bodies}
+    base_pen = {(a, b): max(raw_pen(ref_cw, a, b), 0.0) for i, a in enumerate(bodies) for b in bodies[i + 1:]}
+
     def measure(c):
         worst_pen, pens = 0.0, []
         cw = {b: capsule_world(c, b) for b in bodies}
@@ -183,9 +199,7 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
             for b in bodies[i + 1:]:
                 if (a, b) in adjacent:
                     continue
-                pa_, qa, ra = cw[a]
-                pb_, qb, rb = cw[b]
-                pen = ra + rb - seg_seg(pa_, qa, pb_, qb)
+                pen = raw_pen(cw, a, b) - base_pen[(a, b)]
                 if pen > 1.0:
                     pens.append((a, b, round(pen, 1)))
                 worst_pen = max(worst_pen, pen)
