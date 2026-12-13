@@ -68,10 +68,10 @@ blender -b --python Tools/blender/build_parts.py -- ArtSource/Characters/C001_Ri
 |---|---|---|
 | Choker | The topmost black band that rings the neck. Radius is ray-cast at 32 angles × 3 heights, kept 0.2–0.8 cm outside our neck. A closed band, 0.3 cm thick. | 256 |
 | Gloves | Body-hand faces whose Meshy texel is glove (black or pink pad), duplicated so they bend with the fingers. Snapped to the glove surface and solidified to 0.25 cm. The hand underneath is pulled 0.2 cm in. | 4,532 |
-| Hair | Meshy head faces with hair texels (1.39M), collapse-decimated to a shell that keeps the strand silhouette and the Meshy UVs. Two-sided in UE. | 6,000 |
+| Hair | Meshy head faces with hair texels (1.39M); specks dropped, Laplacian-smoothed (4), collapse-decimated to a shell that keeps the strand silhouette and the Meshy UVs, then smooth normals carried from a smoothed copy (30 iterations, mix 0.85) for clean cel bands. Two-sided in UE. Rebuilt 2026-12-13 (was 6,000: facets in the VN close-up). | 10,000 |
 | Ankle guards | Thin enough to stay in the body texture (M4). | — |
 
-**LOD0 total: 38,464 triangles** (body 26,756, eyes/teeth/tongue 920, hair 6,000, gloves 4,532, choker 256), against a budget of 60,000.
+**LOD0 total: 42,463 triangles** (body 26,756, eyes/teeth/tongue 920, hair 9,999, gloves 4,532, choker 256), against a budget of 60,000. Head + hair: 8,562 + 920 + 9,999 = 19,481 (budget 20,000).
 
 **Outputs** (local, `work/`): `C001_Fight_parts.blend`, `C001_Fight_parts.json`, renders `C001_Fight_parts_*.png`.
 
@@ -89,12 +89,13 @@ blender -b --python Tools/blender/pose_to_bind.py -- work/C001_Fight_baked.blend
 |---|---|---|---|
 | Body | 4K | 0% | MakeHuman islands re-packed; 23.9 px/cm (spec ≥ 10.24) |
 | Face | 2K | 0.05% | Angle-based unwrap with a back seam; the mouth bag and eye sockets are separate islands. UV1 is a front projection (u = x, v = z), symmetric about u = 0.5, for the face shadow map. |
-| Hair | 2K | 0.8% | Folds left by the decimation (small) |
+| Hair | 2K | 0% | Smart projection (~1,200 islands; the strand tips fold sharply), folded faces cut out as their own islands. Was one island per triangle (lightmap pack), which baked each triangle its own shade. |
 | Gear (gloves, choker) | 2K | 0.06% | Glove rims |
 | Eyes (eyes, teeth, tongue) | 1K | 0% | |
 
 **Textures** (`bake_textures.py`, local in `work/textures/`):
 - BaseColor is a Cycles bake from the Meshy surfaces, using short rays: the skin within ~1 mm is hit, while the bangs and hair shell (more than 0.8 cm out) are not. Misses are filled by position: scalp texels get the hair colour, the rest get the median skin colour.
+- Hair: texels that baked a non-hair colour (rays reaching the face or ears past the shell) are treated as misses and get the hair colour; the rest keep half their variation around the median (`XOX_HAIR_DETAIL`), so strand streaks stay but Meshy's painted shading doesn't fight the cel bands.
 - Irises are built from the painted iris (0.49 cm radius) on a white sclera.
 - ILM: specular per slot, and the shadow bias is lowered by baked AO in creases.
 - Face shadow threshold map (UV1): built from spherised normals for a key light sweeping from the front to the left, depth-tested.

@@ -118,6 +118,7 @@ slot_objs = {"Body": [body], "Face": [body], "Hair": [hair], "Gear": [gloves, ch
 # and lashes, which are hair-coloured)
 slot_src = {"Body": [body_t, head_t], "Face": [head_t, body_t], "Hair": [head_t], "Gear": [body_t, head_t],
             "Eyes": [head_t]}
+HAIR_DETAIL = float(os.environ.get("XOX_HAIR_DETAIL", 0.5))   # share of the baked hair variation kept
 LONG_RAYS = tuple(float(x) for x in os.environ.get("XOX_BAKE_LONG_RAYS", "2.5,5.0").split(","))
 RAYS = {"Face": (0.5, 1.0), "Body": (0.6, 1.2), "Gear": (0.6, 1.2), "Hair": (1.0, 1.5), "Eyes": (1.0, 1.5)}
 
@@ -297,7 +298,19 @@ for slot in ("Hair", "Face", "Body", "Gear", "Eyes"):
     miss = isl & (key | (bc[..., :3].sum(axis=2) < 0.003))      # Cycles writes exact black where no surface is hit
     hit = isl & ~miss
     if slot == "Hair":
+        # rays that pass the smoothed shell land on the Meshy face / ears (skin) or the dark gaps: not hair-coloured
+        # texels are misses too (2026-12-13: skin-coloured triangles were part of the facet look). The rest keeps
+        # half its variation around the median: strand streaks stay, Meshy's painted shading does not fight the cel.
+        rgb = bc[..., :3]
+        mx_, mn_ = rgb.max(axis=2), rgb.min(axis=2)
+        sat_ = (mx_ - mn_) / np.maximum(mx_, 1e-6)
+        hue_ = np.degrees(np.arctan2(np.sqrt(3) * (rgb[..., 1] - rgb[..., 2]), 2 * rgb[..., 0] - rgb[..., 1] - rgb[..., 2])) % 360
+        hairlike = (hue_ > 5) & (hue_ < 45) & (sat_ > 0.3) & (mx_ > 0.08) & (mx_ < 0.7)
+        rep["hair_not_hair_texels"] = int((hit & ~hairlike).sum())
+        miss = miss | (isl & ~hairlike)
+        hit = isl & ~miss
         hair_ref = np.median(bc[hit][:, :3], axis=0)
+        bc[hit, :3] = hair_ref + HAIR_DETAIL * (bc[hit][:, :3] - hair_ref)
     if slot == "Face":
         rgb = bc[hit][:, :3]
         sat = (rgb.max(axis=1) - rgb.min(axis=1)) / np.maximum(rgb.max(axis=1), 1e-6)

@@ -1,13 +1,13 @@
 # Validation: `SK_C001_Body_Fight`
 
 - Asset: `/Game/Characters/C001/SK_C001_Body_Fight`
-- Validated: 2026-12-12T21:30:31 (UE 5.9.0-61469031+++UE5+Release-5.9)
+- Validated: 2026-12-13T12:37:25 (UE 5.9.0-61469031+++UE5+Release-5.9)
 - **Status: In Progress**  (automated PASS, manual sign-offs incomplete)
 
 | Check | Result | Measured | Limit |
 |---|---|---|---|
 | Height vs reference package; feet on Z=0 | ✅ | `{"height_cm": 165.0, "feet_z_cm": 0.0}` | `{"height_cm": "165.0 \u00b11.0", "feet_z_cm": "\u00b11"}` |
-| LOD0 triangle budget | ✅ | `38464` | `60000` |
+| LOD0 triangle budget | ✅ | `42463` | `60000` |
 | LOD chain length | ✅ | `4` | `">= 4"` |
 | Material slots at LOD0 (and consistent order across LODs) | ✅ | `{"count": 5, "slots": ["MI_C001_Fight_Body", "MI_C001_Fight_Face", "MI_C001_Fight_Gear", "MI_C001_Fight_Hair", "MI_C001_Fight_Eyes"], "consistent_order": true}` | `"<= 6, same order on every LOD"` |
 | UV channel 0 non-overlapping (per material) | ✅ | `{"overlapping_pixels_by_material_index": {}}` | `"0 px at 1024\u00b2 raster"` |

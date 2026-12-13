@@ -112,19 +112,19 @@
  "lods": [
   {
    "lod": 0,
-   "triangles": 38464
+   "triangles": 42463
   },
   {
    "lod": 1,
-   "triangles": 9615
+   "triangles": 10614
   },
   {
    "lod": 2,
-   "triangles": 4806
+   "triangles": 5306
   },
   {
    "lod": 3,
-   "triangles": 2402
+   "triangles": 2653
   }
  ]
 }

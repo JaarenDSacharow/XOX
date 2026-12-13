@@ -6,7 +6,7 @@ Slots (design budget: 6 or fewer):
   MI_<name>_Body   body below the neck seam: the MakeHuman UVs, re-packed to fill the texture (4K)
   MI_<name>_Face   head above the neck seam (hidden under the choker): conformal unwrap, back-of-head seam, then made
                    exactly mirror-symmetric about u = 0.5 (the cel material's face shadow map mirrors UV.x) (2K)
-  MI_<name>_Hair   hair shell: smart projection, packed (2K)
+  MI_<name>_Hair   hair shell: smart projection, folds cut out, packed (2K)
   MI_<name>_Gear   gloves + choker, packed together (2K)
   MI_<name>_Eyes   eyeballs + teeth + tongue, packed together (1K)
 Checks: per-slot UV overlap (rasterised at 1024 px, texels covered twice), body texel density at 4K (px/cm).
@@ -218,7 +218,9 @@ def unwrap_pack(objs, slot, smart=True, margin=0.006):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-# hair: the Meshy UVs span the whole head atlas; give it its own layout (the M4 bake reads the Meshy texture)
+# hair: the Meshy UVs span the whole head atlas; give it its own layout (the M4 bake reads the Meshy texture).
+# Smart projection: ~1,200 islands (the strand tips fold sharply), each undistorted; tried 2026-12-13 and rejected: a
+# seamless angle-based unwrap (~44 islands, but the folded main piece crumples: uneven texel density).
 unwrap_pack([hair], "Hair", margin=0.003)
 unwrap_pack([gloves, choker], "Gear")
 
@@ -249,16 +251,18 @@ def fix_folds(objs, slot, rounds=3):
     rep.setdefault("fold_fix", {})[slot] = log
 
 
-# hair + gear: the decimated / solidified meshes fold, and any projection-based unwrap overlaps somewhere. Lightmap
-# pack gives every face its own island: no overlap by construction; their colours are near-uniform, the bake margin
-# hides the seams.
-for objs in ([hair], [gloves, choker]):
+# hair: real islands (2026-12-13). One island per face baked every triangle its own shade and showed as facets in
+# the VN close-up. Folded faces that still overlap after smart projection are cut out as their own islands.
+fix_folds([hair], "Hair", rounds=6)
+# gear: the solidified meshes fold, and any projection-based unwrap overlaps somewhere. Lightmap pack gives every face
+# its own island: no overlap by construction; gear colours are near-uniform, the bake margin hides the seams.
+for objs in ([gloves, choker],):
     set_only(objs, objs[0])
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.lightmap_pack(PREF_CONTEXT="ALL_FACES", PREF_PACK_IN_ONE=True, PREF_MARGIN_DIV=0.3)
     bpy.ops.object.mode_set(mode="OBJECT")
-rep["hair_gear_uv"] = "lightmap pack (one island per face)"
+rep["hair_gear_uv"] = "hair: smart projection + fold fix; gear: lightmap pack (one island per face)"
 unwrap_pack(eyes, "Eyes", smart=False)                 # MakeHuman eye/teeth UVs, packed side by side
 
 

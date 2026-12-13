@@ -8,8 +8,9 @@ Every part is driven by the approved Meshy likeness (TGT_* objects in the blend)
 * Gloves: body-hand faces whose nearest Meshy texel is glove (black / pink pad), duplicated (same topology, so they
   bend with the fingers and wrist), snapped onto the Meshy glove surface, thickened to 0.25 cm. The body hand under
   the glove is pulled 0.2 cm inside so the two never z-fight.
-* Hair: Meshy head faces whose texel is hair (chestnut), cut out and collapse-decimated to a ~6k-triangle shell that
-  keeps the strand silhouette and the Meshy UVs (for the M4 bake). Rendered two-sided in UE.
+* Hair: Meshy head faces whose texel is hair (chestnut), cut out (bmesh drops Meshy's split normals), smoothed and collapse-decimated to a ~10k-triangle
+  shell that keeps the strand silhouette and the Meshy UVs (for the M4 bake), with smooth normals carried from a
+  smoothed copy (clean cel bands). Rendered two-sided in UE.
 Writes <out_dir>/<name>_parts.blend, <name>_parts.json and preview renders.
 """
 import json
@@ -26,7 +27,10 @@ from mathutils.bvhtree import BVHTree
 argv = sys.argv[sys.argv.index("--") + 1:]
 SRC, OUT = argv[0], argv[1]
 NAME = argv[2] if len(argv) > 2 else "C001_Fight"
-HAIR_TRIS = int(os.environ.get("XOX_HAIR_TRIS", 6000))
+HAIR_TRIS = int(os.environ.get("XOX_HAIR_TRIS", 10000))          # head 8.6k + eyes 0.9k + hair <= 20k (design)
+HAIR_SMOOTH = int(os.environ.get("XOX_HAIR_SMOOTH", 4))
+HAIR_PROXY_ITERS = int(os.environ.get("XOX_HAIR_PROXY_ITERS", 30))
+HAIR_NORMAL_MIX = float(os.environ.get("XOX_HAIR_NORMAL_MIX", 0.85))
 bpy.ops.wm.open_mainfile(filepath=SRC)
 sc = bpy.context.scene
 rep = {}
@@ -207,40 +211,105 @@ rep["gloves"] = {"body_verts_under_glove": int(glove_v.sum()), "patches_kept": m
                  "triangles": sum(len(p.vertices) - 2 for p in gl.data.polygons)}
 
 # ---------- hair ----------
+# Rebuilt 2026-12-13 (VN close-up: the old 6k collapse-decimated shell showed facets). Now: hair faces classified
+# with numpy, specks (brow / lash texels) dropped by island size, Meshy split normals cleared, a light Laplacian
+# smooth (calms Meshy's surface noise before decimation, so the collapse makes fewer slivers), decimated to
+# HAIR_TRIS, relaxed, then smooth normals carried from a heavily smoothed copy (clean cel bands, the anime-hair
+# normal trick; the strand silhouette stays in the geometry). uv_layout gives it real islands (not one per face).
 head_t = next(o for o in tparts if o.name.lower().startswith("tgt_head"))
 hm = head_t.data
-uvl = hm.uv_layers.active.data
 img = next(n.image for s in head_t.material_slots for n in s.material.node_tree.nodes if n.type == "TEX_IMAGE" and n.image)
 pix, W_, H_ = tex[img.name]
-hair_faces = []
-for p in hm.polygons:
-    u = sum(uvl[l].uv[0] for l in p.loop_indices) / p.loop_total
-    v = sum(uvl[l].uv[1] for l in p.loop_indices) / p.loop_total
-    if is_hair(pix[int(min(max(v, 0), 0.9999) * H_), int(min(max(u, 0), 0.9999) * W_), :3]):
-        hair_faces.append(p.index)
-hair = head_t.copy()
-hair.data = hm.copy()
-hair.name = f"{NAME}_Hair"
-sc.collection.objects.link(hair)
+_uv = np.zeros(len(hm.loops) * 2, np.float32)
+hm.uv_layers.active.data.foreach_get("uv", _uv)
+_uv = _uv.reshape(-1, 2)
+_ls = np.zeros(len(hm.polygons), np.int32)
+_lt = np.zeros(len(hm.polygons), np.int32)
+hm.polygons.foreach_get("loop_start", _ls)
+hm.polygons.foreach_get("loop_total", _lt)
+_fu = np.add.reduceat(_uv[:, 0], _ls) / _lt
+_fv = np.add.reduceat(_uv[:, 1], _ls) / _lt
+_c = pix[np.clip((_fv * H_).astype(int), 0, H_ - 1), np.clip((_fu * W_).astype(int), 0, W_ - 1), :3]
+_mx, _mn = _c.max(1), _c.min(1)
+_s = np.where(_mx > 1e-6, (_mx - _mn) / np.maximum(_mx, 1e-6), 0.0)
+_h = np.degrees(np.arctan2(np.sqrt(3) * (_c[:, 1] - _c[:, 2]), 2 * _c[:, 0] - _c[:, 1] - _c[:, 2])) % 360
+hair_mask = (_h > 8) & (_h < 40) & (_s > 0.35) & (_mx > 0.12) & (_mx < 0.62)     # = is_hair, vectorised
 bm = bmesh.new()
-bm.from_mesh(hair.data)
+bm.from_mesh(hm)
 bm.faces.ensure_lookup_table()
-hs = set(hair_faces)
-bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in hs], context="FACES")
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if not hair_mask[f.index]], context="FACES")
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.01)
 n_before = len(bm.faces)
-bm.to_mesh(hair.data)
+seen, islands = set(), []
+for f in bm.faces:
+    if f in seen:
+        continue
+    st, comp = [f], []
+    seen.add(f)
+    while st:
+        g = st.pop()
+        comp.append(g)
+        for e in g.edges:
+            for k in e.link_faces:
+                if k not in seen:
+                    seen.add(k)
+                    st.append(k)
+    islands.append(comp)
+drop = [f for comp in islands if len(comp) < 0.002 * n_before for f in comp]
+bmesh.ops.delete(bm, geom=drop, context="FACES")
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+hme = bpy.data.meshes.new(f"{NAME}_Hair")
+bm.to_mesh(hme)
 bm.free()
+hme.materials.append(head_t.data.materials[0])
+hair = bpy.data.objects.new(f"{NAME}_Hair", hme)
+sc.collection.objects.link(hair)
+hair.matrix_world = head_t.matrix_world
+
+
+def apply_mod(o, m):
+    with bpy.context.temp_override(object=o, active_object=o, selected_editable_objects=[o]):
+        bpy.ops.object.modifier_apply(modifier=m.name)
+
+
+m = hair.modifiers.new("sm", "LAPLACIANSMOOTH")
+m.iterations, m.lambda_factor, m.lambda_border, m.use_volume_preserve = HAIR_SMOOTH, 0.5, 0.0, True
+apply_mod(hair, m)
 dec = hair.modifiers.new("dec", "DECIMATE")
-dec.decimate_type, dec.ratio = "COLLAPSE", min(1.0, HAIR_TRIS / max(sum(len(p.vertices) - 2 for p in hair.data.polygons), 1))
+dec.decimate_type, dec.ratio = "COLLAPSE", min(1.0, HAIR_TRIS / max(sum(len(p.vertices) - 2 for p in hme.polygons), 1))
 dec.use_collapse_triangulate = True
-bpy.context.view_layer.objects.active = hair
-bpy.ops.object.modifier_apply(modifier="dec")
+apply_mod(hair, dec)
+m = hair.modifiers.new("relax", "SMOOTH")
+m.factor, m.iterations = 0.5, 2
+apply_mod(hair, m)
 for p in hair.data.polygons:
     p.use_smooth = True
-rep["hair"] = {"meshy_hair_faces": n_before, "triangles": sum(len(p.vertices) - 2 for p in hair.data.polygons),
-               "keeps_meshy_uvs": bool(hair.data.uv_layers)}
+# face winding: outward from the head centre (an open shell; two-sided in UE, but the outline and normals need it)
+hc = sum((hair.matrix_world @ v.co for v in hair.data.vertices), Vector()) / len(hair.data.vertices)
+bm = bmesh.new()
+bm.from_mesh(hair.data)
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+inward = sum(1 for f in bm.faces if f.normal.dot(f.calc_center_median() - hc) < 0)
+if inward > len(bm.faces) / 2:
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+bm.to_mesh(hair.data)
+bm.free()
+proxy = hair.copy()
+proxy.data = hair.data.copy()
+sc.collection.objects.link(proxy)
+m = proxy.modifiers.new("ps", "SMOOTH")
+m.factor, m.iterations = 1.0, HAIR_PROXY_ITERS
+apply_mod(proxy, m)
+m = hair.modifiers.new("dt", "DATA_TRANSFER")
+m.object, m.use_loop_data, m.data_types_loops = proxy, True, {"CUSTOM_NORMAL"}
+m.loop_mapping, m.mix_factor = "NEAREST_POLYNOR", HAIR_NORMAL_MIX
+apply_mod(hair, m)
+bpy.data.objects.remove(proxy)
+rep["hair"] = {"meshy_hair_faces": n_before, "specks_dropped": len(drop),
+               "triangles": sum(len(p.vertices) - 2 for p in hair.data.polygons),
+               "keeps_meshy_uvs": bool(hair.data.uv_layers), "smooth_iters": HAIR_SMOOTH,
+               "normal_proxy_iters": HAIR_PROXY_ITERS, "normal_mix": HAIR_NORMAL_MIX}
 
 # ---------- budget + previews ----------
 def tris(o):

@@ -81,6 +81,9 @@ for slot in ("Body", "Face", "Hair", "Gear", "Eyes"):
         ov.set_editor_property("override_two_sided", True)
         ov.set_editor_property("two_sided", True)
         mi.set_editor_property("base_property_overrides", ov)
+        # warm highlight (the sheet's lighter-chestnut band); the master's neutral grey read as a grey patch on the
+        # crown in the 1080p close-up (2026-12-13)
+        mel.set_material_instance_vector_parameter_value(mi, "SpecColor", unreal.LinearColor(0.30, 0.15, 0.09, 1))
     mel.update_material_instance(mi)
     eal.save_asset(path)
     MIS[slot] = mi

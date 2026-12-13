@@ -1,7 +1,7 @@
 {
  "asset": "/Game/Characters/C001/SK_C001_Body_Fight",
  "character_id": "C001",
- "validated_at": "2026-12-12T21:30:31",
+ "validated_at": "2026-12-13T12:37:25",
  "engine": "5.9.0-61469031+++UE5+Release-5.9",
  "status": "In Progress",
  "automated_pass": true,
@@ -29,7 +29,7 @@
    "id": "lod0_triangles",
    "check": "LOD0 triangle budget",
    "pass": true,
-   "measured": 38464,
+   "measured": 42463,
    "limit": 60000
   },
   {

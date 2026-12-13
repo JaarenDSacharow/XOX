@@ -70,8 +70,8 @@ for part in PARTS:
         assert d < 1e-4, f"{part}: vertex not found in base.obj"
         idx.append(j)
     to_full[part] = np.array(idx)
-for o in imported.values():
-    bpy.data.objects.remove(o)
+for o in [o for o in bpy.data.objects if o not in before]:   # every imported object: the obj's helper groups repeat
+    bpy.data.objects.remove(o)                                 # names (".001"...), so `imported` misses some of them
 
 # ---------- per-vertex carry (rotation and scale) from the base to Rin ----------
 def kabsch(P, Q, w=None):
