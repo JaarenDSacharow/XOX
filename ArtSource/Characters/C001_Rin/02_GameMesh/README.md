@@ -107,7 +107,7 @@ blender -b --python Tools/blender/pose_to_bind.py -- work/C001_Fight_baked.blend
 - The gloves follow the body weights. The neck between the choker and the collarbones is smoothed.
 - Preview renders: `work/C001_Fight_A_{front,34,face,face34}.png`; model: `work/C001_Fight_A.blend`.
 
-**Paint-over items for the artist:**
+**Paint-over items for the artist** (he paints them in `../04_PaintOver/`, see its README):
 1. The choker band still shows a few light streaks.
 2. There are dark smudges on the sides of the neck under the hair, where the choker's black baked onto the skin.
 3. A few hair strands near the ears picked up skin colour.

@@ -3,6 +3,8 @@
 Run after Tools/ue/import_character.py has imported SK_C001_Body_Fight:
   UnrealEditor-Cmd.exe Game/XOX.uproject -run=pythonscript -script=Tools/ue/setup_c001.py -AllowCommandletRendering
 Env: XOX_TEX_DIR (default ArtSource/Characters/C001_Rin/02_GameMesh/work/textures)
+* Paint-over: when 04_PaintOver has PSDs, a *_BC from work/textures_painted (Tools/paintover.py apply) replaces the
+  raw bake; the import stops if a PSD or a bake changed since that apply.
 * Textures -> /Game/Characters/C001/Textures: *_BC sRGB colour; *_ILM and *_Face_Shadow linear (sRGB off).
   Face + Eyes textures never stream (VN close-ups, design D10).
 * MI_C001_Fight_<Slot> (parent M_XOX_Cel): BaseColor/ShadeColor = BC, ILM on, BaseTint white, the approved ShadeTint;
@@ -28,8 +30,39 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 rep = {"textures": {}, "materials": {}}
 
 # ---------- textures ----------
+# the artist's paint-over (ArtSource/Characters/C001_Rin/04_PaintOver, applied by Tools/paintover.py) replaces the raw
+# BaseColor bakes; refuse to import when the bake or a PSD changed after the last 'paintover.py apply'
+PO_DIR = os.path.join(ROOT, "ArtSource", "Characters", "C001_Rin", "04_PaintOver")
+PAINTED = os.path.join(os.path.dirname(TEX_DIR), "textures_painted")
+APPLIED = os.path.join(os.path.dirname(TEX_DIR), "paintover", "C001_Fight_applied.json")
+
+
+def _sha1(path):
+    import hashlib
+    h = hashlib.sha1()
+    with open(path, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+psds = sorted(glob.glob(os.path.join(PO_DIR, "*.psd")))
+rep["paintover"] = {"psds": len(psds), "painted": []}
+if psds:
+    if not os.path.exists(APPLIED):
+        raise RuntimeError(f"paint-over PSDs exist but were never applied: run python Tools/paintover.py apply")
+    ap = json.load(open(APPLIED))
+    stale = [os.path.basename(p) for p in psds if ap["psd"].get(os.path.basename(p)) != _sha1(p)]
+    stale += [n for n, h in ap["bake"].items() if not os.path.exists(os.path.join(TEX_DIR, n)) or
+              _sha1(os.path.join(TEX_DIR, n)) != h]
+    if stale:
+        raise RuntimeError(f"paint-over is stale ({', '.join(stale)} changed): run python Tools/paintover.py apply")
 tasks = []
 for f in sorted(glob.glob(os.path.join(TEX_DIR, "T_C001_Fight_*.png"))):
+    pf = os.path.join(PAINTED, os.path.basename(f))
+    if psds and os.path.exists(pf):
+        f = pf
+        rep["paintover"]["painted"].append(os.path.basename(f))
     t = unreal.AssetImportTask()
     t.filename = f
     t.destination_path = TDEST

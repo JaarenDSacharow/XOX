@@ -51,17 +51,47 @@ These are not obvious from the code:
 - **FBX import:** uses the legacy importer (`XOX_LEGACY_FBX=1`, the default in `import_character.py`).
 - **Retargeting:** Unreal's Python can't set SKEL_Fighter's translation retargeting modes. They are set by hand in the editor and only verified by `Tools/ue/set_retarget_modes.py`.
 - **C001 game mesh pipeline:**
-  - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks).
+  - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-13, end of session: 7.4 fight damage done)
+## Handoff (updated 2026-12-13, end of session: artist paint-over kit built)
 
 **Progress:** 31 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
 sign-off; 6.6 street outfit; 9.x sign-offs. No LFS locks are held.
-**Next:** act on the director's notes (hair / 8.2 / 7.2 / 7.3 / 7.4 look), or 6.6 street outfit. Remaining close-up
-problems (2)-(5) below are still open.
+**Next:** 6.6 street outfit (the director's call), or act on notes (hair / 8.2 / 7.2 / 7.3 / 7.4 look) or on the line
+artist's paint-over when it comes back (`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`,
+then `setup_c001`). Remaining close-up problems (2)-(5) below are still open.
+
+### Paint-over kit for the line artist (2026-12-13, not a tasks.md item)
+
+The director asked how the line artist (no 3D experience) repairs colour problems. Before this, the colour textures
+were generated into git-ignored `work/textures/` and a re-bake overwrote any hand edit. Now:
+- `ArtSource/Characters/C001_Rin/04_PaintOver/` (tracked, PSD = LFS lockable): 9 view PSDs (Face_front without the
+  hair at 98 px/cm; Head front/left/right/back at 54 px/cm; Body front/back/left/right at 24 px/cm) + Body_UV and
+  Face_UV. Layers: locked GUIDE picture (flat BaseColor of the front-most surface), PAINT (empty), locked GUIDE
+  outlines / striped side-on areas / (face) blue hair edge. README.md there is the artist's plain-language guide.
+  Gear and hair UVs are unusable for painting (gear = one island per quad, hair ~1,200 islands), hence the views.
+- `Tools/blender/make_paintover_kit.py` → `work/paintover/C001_Fight_kit.npz` (views: picture, depth, facing, slot,
+  UV; slots: every texel's position/normal). `Tools/paintover.py kit|apply`: apply composites all visible non-GUIDE
+  layers over the picture (blend modes/masks as in Photoshop), projects each painted pixel onto the front-most
+  surface's texels (depth test 0.3 cm, facing fade 0.25-0.45, hair two-sided), per-texel box pre-filter by texel
+  footprint with a thin-line alpha boost (/0.4), views blended by facing, UV-file paint under view paint, 8 px gutter
+  growth; writes `work/textures_painted/` (only painted slots) + `work/paintover/C001_Fight_applied.json` (hashes)
+  + `C001_Fight_after_<View>.png` (artist's composite | redrawn from the painted textures).
+- `setup_c001.py` imports `textures_painted/*_BC.png` in place of the raw bake and refuses when a PSD or bake changed
+  since the last apply (or apply never ran).
+- Verified: `python Tools/check_paintover.py <scratch>` (strokes in Face_front / Head_left / Body_front / Body_UV:
+  colour error 0, leak <= 0.01% of a view, UV square exact: PASS); Photoshop 2027 opens the PSDs (layers, locks,
+  visibility as built) and a PSD painted and saved by Photoshop (PAINT layer + a new Multiply layer) applies correctly.
+- psd-tools 1.28 gotchas: `PixelLayer.frompil` writes an opaque layer + a user mask from the alpha (Photoshop paint
+  stays hidden) → use `psd.create_pixel_layer_from_array`; `layer.lock()` does not persist → set the
+  PROTECTED_SETTING block; the flattened preview is stored raw → `compress_merged` re-stores it RLE.
+- Finding for the director: the face texture's front is coarse, about 5 canvas px (~0.05 cm) per texel around the
+  eyes and mouth (the angle-based face unwrap gives the front little space); lines under ~8 px step. More face
+  detail would need a face UV re-layout + re-bake (the paint is kept by `kit` but must be re-checked if UVs change).
+- Real paint applied: none yet (all PSDs empty; `apply` writes no painted textures, so UE is unchanged).
 
 ### Task 7.4 done (2026-12-13): fight damage + blush/sweat as cel masks, runtime via Custom Primitive Data
 
@@ -343,8 +373,8 @@ Renders (a separate editor instance; `render_clips.py` loads RigGym and quits th
 
 - A live Pose Driver (post-process AnimBP) could replace the baked curves; author it over the MCP connection.
 - The `A_Test_*` clips never move the clavicles (only the ROM does now).
-- Paint-over list: neck/collarbone blotches, choker streaks, hair strands near the ears, the lumpy bind-pose shoulder
-  cap (small flap on the right shoulder top).
+- Paint-over list (now in `04_PaintOver/README.md` for the artist): neck/collarbone blotches, choker streaks, hair
+  strands near the ears. The lumpy bind-pose shoulder cap (small flap on the right shoulder top) is geometry: Claude's.
 - MCP setup: plugin `unreal-engine-skills-for-claude-code` in `.claude/settings.json`; in UE run
   `ModelContextProtocol.StartServer`; `.mcp.json` (untracked) points Claude Code at it. A second editor instance
   can't bind port 8000; that's harmless for renders.
