@@ -58,10 +58,11 @@ These are not obvious from the code:
 
 **Progress:** 30 of 41 tasks done (7.1 skinning accepted, 8.3 hit/hurt volumes done on 2026-12-12). Open: 1.3
 second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.2–7.4 (ARKit, VN expressions, damage);
-8.2 physics asset (PAUSED by the director: hit reaction passes, knockout joint limits unresolved, see below);
-9.x sign-offs.
+8.2 physics asset (knockout and hit reaction PASS; awaiting the director's review, then mark it done); 9.x sign-offs.
 
 **8.2 (2026-12-12, session 4): knockout passes; the fence collision was the cause all along. Awaiting the director's review, see "Task 8.2 session 4" below.** Older 8.2 sections below are superseded where they disagree.
+No LFS locks are held (C001 mesh, physics asset and `SM_Octagon_Fence` were unlocked after commit `9466dc9`).
+Next after 8.2: the open 7.x tasks (7.2 ARKit curves is the validator's only failing check) or 6.6 street outfit.
 
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
