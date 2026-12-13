@@ -61,11 +61,33 @@ second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.2–
 8.2 physics asset (PAUSED by the director: hit reaction passes, knockout joint limits unresolved, see below);
 9.x sign-offs.
 
-**Paused here by the director (2026-12-12).** Nothing is locked; the working tree is clean. When resuming, ask the
+**Resumed 2026-12-12 (session 2) on 8.2, see "Task 8.2 resumed" below.** The two C001 .uassets (mesh, physics asset) are LOCKED while 8.2 is worked on.
 director which task is next; 8.2's knockout check is the open thread, and its notes say where to start.
 
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
+
+### Task 8.2 resumed (2026-12-12, session 2): root causes found, fixes not yet built
+
+- **The committed Physics Asset never held the limits.** On disk every joint was the engine default (45/45/45 swing/
+  swing/twist, soft, parent-child collision on): every earlier knockout run measured an unlimited ragdoll. Now rebuilt
+  with `build_physics_asset.py` `build_auto_all` (build_auto + `harden_all` + solver settings, saves, raises if the
+  `.uasset` time did not change, returns `saved_limits` read back from the constraint templates). A PIE probe
+  (`ConstraintInstanceBlueprintLibrary.get_angular_limits` on `get_constraint_by_name`) confirmed the live limits.
+- Knockout still fails, for three reasons that are now clear:
+  1. The engine's asset has 14 bodies: no lowerarm, clavicle, neck or spine_02-04. `hand -> upperarm` pivots where a
+     STRAIGHT arm's wrist is; the idle's bent elbow starts the hand 30+ cm off that pivot and the solver yanks it
+     (folds her in half). Same for the spine (4 vertebrae, one 12 deg limit; the idle alone is 36 deg). Fix: a body
+     on every chain bone (lowerarm, clavicle, neck, spine_02-04), each joint with its own anatomical limit.
+  2. Hinges are symmetric about straight: +-70 lets the knee hyperextend 70 deg (measured -77 dropped from rest). Fix:
+     rotate the hinge's reference frame by half the range so it spans 0..140 (as `finish_hinges` does for the
+     hand-built variant).
+  3. Limbs pass through the torso (arms folded under the chest, 22 cm overlaps, even dropped from rest). Check the
+     self-collision of non-adjacent bodies (Ragdoll profile, the asset's collision-disable table) and the
+     penetration math in `verify_physics.py`.
+- Tools that work over MCP: `PythonScriptingTools.execute_python` (call `read_me` first; it may be missing for a minute
+  after the editor starts), `search_symbols(pattern=...)`, `get_symbol(name=...)`. Python cannot read
+  `PhysicsAsset.constraint_setup`; use `ObjectToolset.GetProperties` on `PhysicsConstraintTemplate_N` sub-objects.
 
 ### Task 8.2 PAUSED (2026-12-12): physics asset in place, knockout joint limits not passing
 

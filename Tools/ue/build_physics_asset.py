@@ -336,6 +336,55 @@ async def harden_limits(call_tool):
     return done
 
 
+async def harden_all(call_tool):
+    """harden_limits for every constraint, whatever its bones (the engine-generated variant's joints skip bones, e.g.
+    hand -> upperarm, so harden_limits' PARENT filter would miss them)."""
+    O = "EditorToolset.ObjectToolset."
+    pa = eal.load_asset(MESH_PATH + "_PhysicsAsset")
+    p = "defaultInstance.profileInstance."
+    done = []
+    for o in constraint_templates(pa):
+        await call_tool(O + "SetProperties", instance={"refPath": o.get_path_name()}, values=json.dumps({
+            p + "coneLimit.bSoftConstraint": False, p + "twistLimit.bSoftConstraint": False,
+            p + "bEnableProjection": True, p + "bEnableMassConditioning": True,
+            "defaultInstance.bDisableCollision": True}))
+        done.append(o.get_name())
+    return done
+
+
+async def read_limits(call_tool):
+    """The limits as the constraint templates hold them (what is saved), keyed by child bone."""
+    O = "EditorToolset.ObjectToolset."
+    q = "defaultInstance.profileInstance."
+    props = ["defaultInstance.constraintBone1", "defaultInstance.constraintBone2", "defaultInstance.bDisableCollision",
+             q + "coneLimit.swing1Motion", q + "coneLimit.swing1LimitDegrees", q + "coneLimit.swing2Motion",
+             q + "coneLimit.swing2LimitDegrees", q + "twistLimit.twistMotion", q + "twistLimit.twistLimitDegrees",
+             q + "coneLimit.bSoftConstraint", q + "twistLimit.bSoftConstraint"]
+    out = {}
+    for o in constraint_templates(eal.load_asset(MESH_PATH + "_PhysicsAsset")):
+        g = await call_tool(O + "GetProperties", instance={"refPath": o.get_path_name()}, properties=props)
+        g = json.loads(g) if isinstance(g, str) else g
+        out[g.pop("defaultInstance.constraintBone1")] = {k.split(".")[-1]: v for k, v in g.items()}
+    return out
+
+
+async def build_auto_all(call_tool):
+    """Engine-generated variant, every step, then save and check the file on disk really changed (a read-only LFS
+    file makes the save fail silently: lock it first)."""
+    pa_file = os.path.join(ROOT, "Game", "Content", MESH_PATH[len("/Game/"):] + "_PhysicsAsset.uasset")
+    if not os.access(pa_file, os.W_OK):
+        raise RuntimeError(f"{pa_file} is read-only: git lfs lock it first")
+    t0 = os.path.getmtime(pa_file)
+    rep = await build_auto(call_tool)
+    await harden_all(call_tool)
+    await solver_settings(call_tool)
+    eal.save_asset(MESH_PATH + "_PhysicsAsset", only_if_is_dirty=False)
+    if os.path.getmtime(pa_file) <= t0:
+        raise RuntimeError("the Physics Asset did not save to disk")
+    rep["saved_limits"] = await read_limits(call_tool)
+    return rep
+
+
 async def apply_limits(call_tool):
     """(Re)apply the anatomical limits from LIMITS and the hinge axes recorded by build()."""
     rep = json.load(open(os.path.join(ROOT, "Tools", "ue", "out", f"physics_{MESH_PATH.rsplit('/', 1)[1]}.json")))
