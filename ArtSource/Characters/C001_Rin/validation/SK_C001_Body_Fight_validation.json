@@ -1,7 +1,7 @@
 {
  "asset": "/Game/Characters/C001/SK_C001_Body_Fight",
  "character_id": "C001",
- "validated_at": "2026-12-13T12:37:25",
+ "validated_at": "2026-12-13T15:23:54",
  "engine": "5.9.0-61469031+++UE5+Release-5.9",
  "status": "In Progress",
  "automated_pass": true,
@@ -107,9 +107,9 @@
    "check": "Resident texture memory (estimate) at High / Low",
    "pass": true,
    "measured": {
-    "high_mb": 78.7,
-    "low_mb": 4.9,
-    "textures": 11
+    "high_mb": 81.3,
+    "low_mb": 5.1,
+    "textures": 13
    },
    "limit": {
     "high_mb": 128.0,

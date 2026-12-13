@@ -35,6 +35,20 @@
     2048
    ]
   },
+  "T_C001_Fight_Face_Damage": {
+   "srgb": false,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "T_C001_Fight_Face_FX": {
+   "srgb": false,
+   "size": [
+    1024,
+    1024
+   ]
+  },
   "T_C001_Fight_Face_ILM": {
    "srgb": false,
    "size": [

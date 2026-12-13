@@ -4,6 +4,8 @@
 Runs inside the open editor over MCP, RigGym open (place_c001.py staged Rin and her cameras):
     import runpy; ns = runpy.run_path("C:/DEV/XOX/Tools/ue/render_closeup.py")
     await ns["render"](call_tool, ["", "Expr_Happy", ...])        # "" = neutral; env XOX_CLOSEUP_POSE=bind (default) or idle
+    shots may also be dicts: {"name": "dmg06", "morph": "Expr_Pain", "cpd": {0: 0.6}, "yaw": 180} (yaw turns Rin) (Custom Primitive Data: 0 bruise,
+    1 cut, 2 redness, 3 blush, 4 sweat; see M_XOX_Cel)
 Writes Tools/ue/out/captures/closeup_<expr or neutral>.png (sRGB-encoded) and closeup_sheet.png.
 
 The way a VN shot is set up: the level's own lights and auto exposure (no capture overrides), the highest LOD forced
@@ -86,12 +88,18 @@ async def render(call_tool, exprs, w=1920, h=1080, warm=1.0):
         look = unreal.Vector(eye.x, eye.y, eye.z - 4.0)
         pcap.set_actor_rotation(unreal.MathLibrary.find_look_at_rotation(cam_loc, look), False)
         for e in exprs:
+            # a shot is an Expr_* name ("" = neutral) or {"name", "morph", "cpd": {index: value}} (task 7.4 damage)
+            shot = e if isinstance(e, dict) else {"name": e or "neutral", "morph": e}
             lc.clear_morph_targets()
-            if e:
-                lc.set_morph_target(e, 1.0, True)
+            owner = lc.get_owner()
+            owner.set_actor_rotation(unreal.Rotator(rot.roll, rot.pitch, rot.yaw + float(shot.get("yaw", 0))), False)
+            if shot.get("morph"):
+                lc.set_morph_target(shot["morph"], 1.0, True)
+            for i in range(8):
+                lc.set_custom_primitive_data_float(i, float(shot.get("cpd", {}).get(i, shot.get("cpd", {}).get(str(i), 0.0))))
             await asyncio.sleep(0.3)
             sc.capture_scene()
-            name = f"closeup_{e or 'neutral'}.png"
+            name = f"closeup_{shot['name']}.png"
             unreal.RenderingLibrary.export_render_target(pw, rt, OUT, name)
             files.append(os.path.join(OUT, name))
     finally:

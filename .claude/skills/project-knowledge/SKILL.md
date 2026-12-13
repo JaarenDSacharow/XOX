@@ -51,18 +51,40 @@ These are not obvious from the code:
 - **FBX import:** uses the legacy importer (`XOX_LEGACY_FBX=1`, the default in `import_character.py`).
 - **Retargeting:** Unreal's Python can't set SKEL_Fighter's translation retargeting modes. They are set by hand in the editor and only verified by `Tools/ue/set_retarget_modes.py`.
 - **C001 game mesh pipeline:**
-  - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last).
+  - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-13, end of session: hair rebuilt)
+## Handoff (updated 2026-12-13, end of session: 7.4 fight damage done)
 
-**Progress:** 30 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
-7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), and the rebuilt
-hair (below). Open: 1.3 second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.4 damage; 9.x
-sign-offs. No LFS locks are held.
-**Next:** 7.4 fight-damage material (bruising, cuts, redness as runtime parameters, verified at 0.6; fold in blush
-(happy) and sweat (pain)). Or act on the director's notes for the hair / 8.2 / 7.2 / 7.3. Remaining close-up
+**Progress:** 31 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
+7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
+(below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
+sign-off; 6.6 street outfit; 9.x sign-offs. No LFS locks are held.
+**Next:** act on the director's notes (hair / 8.2 / 7.2 / 7.3 / 7.4 look), or 6.6 street outfit. Remaining close-up
 problems (2)-(5) below are still open.
+
+### Task 7.4 done (2026-12-13): fight damage + blush/sweat as cel masks, runtime via Custom Primitive Data
+
+- Zones: `ArtSource/Characters/C001_Rin/02_GameMesh/damage.json` (front-view shapes in eye-distance units: ellipse,
+  slit, drop, hatch; peak, wobble, min_facing; see its `_doc`). `Tools/blender/make_damage_masks.py -- <work>/
+  C001_Fight_face.blend <damage.json> <work> C001_Fight` (5 s; needs `<work>/C001_Fight_bake.json` and the Face BC)
+  bakes growth fields into the face's UV1 front projection: `T_C001_Fight_Face_Damage` (R bruise, G cut, B redness),
+  `T_C001_Fight_Face_FX` (R blush, G blush lines, B sweat drops), plus `<work>/C001_Fight_damage_front.png` (front
+  preview: neutral | 0.6 | 1.0 | blush+sweat). Re-run it after any change to the face mesh, then UE `setup_c001`.
+- `M_XOX_Cel` (create_cel_materials.py): shape where field > max(1 - amount, 0.04), anti-aliased with fwidth; tints
+  multiply relative to `SkinRef` (lines survive); bruise has a darker core (35% of the amount); sweat drops have a
+  2 px ink outline and add wet highlights on skin slots (`SweatSheen` 1 on Face/Body); gate: local normal vs
+  `DamageForward` (0,1,0) keeps the masks off the back of the head. 261 PS instructions.
+- **Runtime API (combat/VN code):** `SetCustomPrimitiveDataFloat` on the mesh component: 0 bruise, 1 cut, 2 redness,
+  3 blush, 4 sweat. Per fighter, no MID. Python cannot read the runtime values back (CustomPrimitiveDataInternal).
+- Checks: `render_closeup.py` shots now take `{"name", "morph", "cpd": {i: v}, "yaw"}`; `python
+  Tools/check_damage_captures.py` (bruise area 0.35/0.63/1.0 at 0.3/0.6/1.0, pass; writes the local review sheet
+  `Tools/ue/out/captures/closeup_damage_sheet.png`); `Tools/ue/verify_damage.py` `run(call_tool)` (PIE ramp 0->0.6 per
+  frame: same mesh/materials, no MID, no hitch; `Tools/ue/out/damage_check.json`).
+- For the director: colours, sizes and placements are all in `damage.json` / the material's colour parameters; the eye
+  bruise tints the painted lash area; the right-side sweat drop is mostly under the hair; body bruising (ribs) is not
+  built (no body masks yet: same method, Body slot).
+- MCP note: `execute_python` returning `runpy.run_path(...)` dumps the whole globals dict; end scripts with `None`.
 
 ### Hair rebuilt (2026-12-13): facets gone in the 1080p close-up
 

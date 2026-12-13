@@ -1,7 +1,7 @@
 # Validation: `SK_C001_Body_Fight`
 
 - Asset: `/Game/Characters/C001/SK_C001_Body_Fight`
-- Validated: 2026-12-13T12:37:25 (UE 5.9.0-61469031+++UE5+Release-5.9)
+- Validated: 2026-12-13T15:23:54 (UE 5.9.0-61469031+++UE5+Release-5.9)
 - **Status: In Progress**  (automated PASS, manual sign-offs incomplete)
 
 | Check | Result | Measured | Limit |
@@ -15,7 +15,7 @@
 | Asset name pattern SK_<C###>_<Part>_<Variant> | ✅ | `"SK_C001_Body_Fight"` | `"^SK_C\\d{3}_[A-Za-z0-9]+_[A-Za-z0-9]+$"` |
 | 52 ARKit morph targets present | ✅ | `{"present": 52, "missing": []}` | `"52/52"` |
 | Required combat sockets present | ✅ | `{"present": 16, "missing": []}` | `"16/16"` |
-| Resident texture memory (estimate) at High / Low | ✅ | `{"high_mb": 78.7, "low_mb": 4.9, "textures": 11}` | `{"high_mb": 128.0, "low_mb": 48.0}` |
+| Resident texture memory (estimate) at High / Low | ✅ | `{"high_mb": 81.3, "low_mb": 5.1, "textures": 13}` | `{"high_mb": 128.0, "low_mb": 48.0}` |
 | Hair is cards (no groom assets with the character) | ✅ | `{"groom_assets": []}` | `"none"` |
 
 ## Manual sign-offs

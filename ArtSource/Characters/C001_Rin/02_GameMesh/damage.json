@@ -1,0 +1,254 @@
+{
+ "_doc": [
+  "Fight-damage and emotion masks for C001 (task 7.4; director 2026-12-10: bruising, cuts, redness; blush = happy, sweat = pain).",
+  "Read by Tools/blender/make_damage_masks.py, which bakes them into the Face slot's UV0 as growth fields.",
+  "Coordinates are the FRONT VIEW of the face in units of the eye distance (IOD, eye centre to eye centre),",
+  "origin = midpoint between the eyes, x = the character's LEFT (screen right in a front view), z = up.",
+  "centre [x, z], radii [rx, rz], rot = degrees counter-clockwise in the front view.",
+  "peak: the field's maximum; a shape appears when its amount passes 1 - peak and grows with it.",
+  "All bruise zones peak at 1.0 so the bruised area is proportional to BruiseAmount.",
+  "min_facing: lowest dot(surface normal, face forward) the zone paints on (0.25 = front of the face; temples need less).",
+  "kind: ellipse (dome), slit (thin lens: length and width grow with the amount), drop (teardrop, point up),",
+  "hatch (diagonal strokes inside the ellipse: anime blush lines).",
+  "wobble: 0..0.3, irregular outline (organic bruise/redness edges); seeded by the zone's own values."
+ ],
+ "texture_res": 1024,
+ "bruise": [
+  {
+   "name": "cheekbone_l",
+   "kind": "ellipse",
+   "centre": [
+    0.56,
+    -0.4
+   ],
+   "radii": [
+    0.3,
+    0.18
+   ],
+   "rot": -18,
+   "peak": 1.0,
+   "wobble": 0.16
+  },
+  {
+   "name": "eye_outer_l",
+   "kind": "ellipse",
+   "centre": [
+    0.7,
+    -0.02
+   ],
+   "radii": [
+    0.17,
+    0.21
+   ],
+   "rot": 10,
+   "peak": 1.0,
+   "wobble": 0.16
+  },
+  {
+   "name": "jaw_r",
+   "kind": "ellipse",
+   "centre": [
+    -0.62,
+    -0.98
+   ],
+   "radii": [
+    0.22,
+    0.14
+   ],
+   "rot": 25,
+   "peak": 1.0,
+   "min_facing": 0.1,
+   "wobble": 0.16
+  }
+ ],
+ "cut": [
+  {
+   "name": "brow_l",
+   "kind": "slit",
+   "from": [
+    0.42,
+    0.4
+   ],
+   "to": [
+    0.82,
+    0.28
+   ],
+   "width": 0.045,
+   "peak": 1.0
+  },
+  {
+   "name": "lip_r",
+   "kind": "slit",
+   "from": [
+    -0.22,
+    -0.86
+   ],
+   "to": [
+    -0.3,
+    -0.96
+   ],
+   "width": 0.03,
+   "peak": 0.8
+  }
+ ],
+ "redness": [
+  {
+   "name": "cheek_l",
+   "kind": "ellipse",
+   "centre": [
+    0.55,
+    -0.45
+   ],
+   "radii": [
+    0.34,
+    0.24
+   ],
+   "rot": -10,
+   "peak": 1.0,
+   "wobble": 0.1
+  },
+  {
+   "name": "cheek_r",
+   "kind": "ellipse",
+   "centre": [
+    -0.55,
+    -0.45
+   ],
+   "radii": [
+    0.34,
+    0.24
+   ],
+   "rot": 10,
+   "peak": 1.0,
+   "wobble": 0.1
+  },
+  {
+   "name": "nose",
+   "kind": "ellipse",
+   "centre": [
+    0.0,
+    -0.4
+   ],
+   "radii": [
+    0.09,
+    0.13
+   ],
+   "rot": 0,
+   "peak": 0.85,
+   "wobble": 0.08
+  }
+ ],
+ "blush": [
+  {
+   "name": "cheek_l",
+   "kind": "ellipse",
+   "centre": [
+    0.55,
+    -0.36
+   ],
+   "radii": [
+    0.28,
+    0.13
+   ],
+   "rot": -6,
+   "peak": 1.0
+  },
+  {
+   "name": "cheek_r",
+   "kind": "ellipse",
+   "centre": [
+    -0.55,
+    -0.36
+   ],
+   "radii": [
+    0.28,
+    0.13
+   ],
+   "rot": 6,
+   "peak": 1.0
+  }
+ ],
+ "hatch": [
+  {
+   "name": "cheek_l",
+   "kind": "hatch",
+   "centre": [
+    0.55,
+    -0.36
+   ],
+   "radii": [
+    0.24,
+    0.1
+   ],
+   "rot": -6,
+   "strokes": 4,
+   "stroke_angle": 60,
+   "stroke_width": 0.022,
+   "peak": 1.0
+  },
+  {
+   "name": "cheek_r",
+   "kind": "hatch",
+   "centre": [
+    -0.55,
+    -0.36
+   ],
+   "radii": [
+    0.24,
+    0.1
+   ],
+   "rot": 6,
+   "strokes": 4,
+   "stroke_angle": 60,
+   "stroke_width": 0.022,
+   "peak": 1.0
+  }
+ ],
+ "sweat": [
+  {
+   "name": "cheek_side_l",
+   "kind": "drop",
+   "centre": [
+    0.86,
+    -0.55
+   ],
+   "radii": [
+    0.07,
+    0.12
+   ],
+   "rot": -8,
+   "peak": 1.0,
+   "min_facing": -0.2
+  },
+  {
+   "name": "cheek_side_r",
+   "kind": "drop",
+   "centre": [
+    -0.84,
+    -0.38
+   ],
+   "radii": [
+    0.065,
+    0.11
+   ],
+   "rot": 8,
+   "peak": 0.8,
+   "min_facing": -0.2
+  },
+  {
+   "name": "jaw_l",
+   "kind": "drop",
+   "centre": [
+    0.62,
+    -1.0
+   ],
+   "radii": [
+    0.055,
+    0.095
+   ],
+   "rot": -5,
+   "peak": 0.6,
+   "min_facing": -0.2
+  }
+ ]
+}

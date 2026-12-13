@@ -6,7 +6,8 @@ Env: XOX_TEX_DIR (default ArtSource/Characters/C001_Rin/02_GameMesh/work/texture
 * Textures -> /Game/Characters/C001/Textures: *_BC sRGB colour; *_ILM and *_Face_Shadow linear (sRGB off).
   Face + Eyes textures never stream (VN close-ups, design D10).
 * MI_C001_Fight_<Slot> (parent M_XOX_Cel): BaseColor/ShadeColor = BC, ILM on, BaseTint white, the approved ShadeTint;
-  Face: face shadow map (UV1) on + InkCrush; Hair: two-sided, the approved hair shade tint.
+  Face: face shadow map (UV1) on + InkCrush + damage/emotion masks (*_Face_Damage, *_Face_FX: linear, BC7);
+  Face + Body: sweat sheen; Hair: two-sided, the approved hair shade tint.
 * Mesh: slots matched by name, outline overlay material, LOD0-3 generated (UE skeletal mesh reduction).
 Report: Tools/ue/out/setup_c001.json
 """
@@ -39,9 +40,13 @@ TEX = {}
 for t in tasks:
     name = os.path.splitext(os.path.basename(t.filename))[0]
     tex = eal.load_asset(f"{TDEST}/{name}")
-    linear = name.endswith("_ILM") or name.endswith("_Shadow")
+    linear = name.endswith(("_ILM", "_Shadow", "_Damage", "_FX"))
     tex.set_editor_property("srgb", not linear)
-    if linear:
+    if name.endswith(("_Damage", "_FX")):
+        # growth fields are thresholded in the material: BC7 keeps the gradients smooth (DXT1's 5-6 bit endpoints
+        # make the shape edges wobble)
+        tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_BC7)
+    elif linear:
         tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
     if "_Face_" in name or "_Eyes_" in name:
         tex.set_editor_property("never_stream", True)
@@ -76,6 +81,17 @@ for slot in ("Body", "Face", "Hair", "Gear", "Eyes"):
         mel.set_material_instance_texture_parameter_value(mi, "FaceShadowTex", TEX["T_C001_Fight_Face_Shadow"])
         mel.set_material_instance_scalar_parameter_value(mi, "UseFaceShadow", 1.0)
         mel.set_material_instance_scalar_parameter_value(mi, "InkCrush", 1.0)
+        # fight damage + emotion masks (task 7.4; Tools/blender/make_damage_masks.py); amounts are Custom Primitive
+        # Data on the mesh component: 0 bruise, 1 cut, 2 redness, 3 blush, 4 sweat
+        for pname, tname in (("DamageMaskTex", "T_C001_Fight_Face_Damage"), ("FaceFXTex", "T_C001_Fight_Face_FX")):
+            if tname in TEX:
+                mel.set_material_instance_texture_parameter_value(mi, pname, TEX[tname])
+        dj = os.path.join(os.path.dirname(TEX_DIR), "C001_Fight_damage.json")
+        if os.path.exists(dj):
+            sk = json.load(open(dj))["skin_ref_linear"]
+            mel.set_material_instance_vector_parameter_value(mi, "SkinRef", unreal.LinearColor(sk[0], sk[1], sk[2], 1))
+    if slot in ("Face", "Body"):
+        mel.set_material_instance_scalar_parameter_value(mi, "SweatSheen", 1.0)
     if slot == "Hair":
         ov = mi.get_editor_property("base_property_overrides")
         ov.set_editor_property("override_two_sided", True)

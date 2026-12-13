@@ -4,7 +4,9 @@ Creates in /Game/Characters/_Shared/Materials:
   MPC_XOX_Lighting      KeyLightDir (towards the light, world), KeyLightColor, Ambient
   M_XOX_Cel             Unlit custom lighting: stepped N.L biased by ILM.G between BaseColor and ShadeColor,
                         ILM.R specular, stepped rim, ILM.A inner lines, face shadow map (SDF) path,
-                        damage masks (bruise / cut / redness) driven by scalar params
+                        damage + emotion masks (bruise / cut / redness, blush / sweat; task 7.4): growth fields in
+                        UV1 thresholded by per-character amounts read from Custom Primitive Data:
+                        0 BruiseAmount, 1 CutAmount, 2 RednessAmount, 3 BlushAmount, 4 SweatAmount
   M_XOX_Outline         Inverted-hull overlay: two-sided masked, back faces only, pushed out along the normal,
                         width scaled by camera distance and vertex colour R
   MI_XOX_Cel_RefSkin / MI_XOX_Outline_Default  test instances; applied to SK_FighterRef_F (+ overlay)
@@ -82,6 +84,14 @@ def vec(name, col, y):
     return node(unreal.MaterialExpressionVectorParameter, -1500, y, parameter_name=name, default_value=col)
 
 
+def cpd(name, index, y):
+    """Scalar read from the primitive's Custom Primitive Data[index] (set at runtime per component)."""
+    n = scalar(name, 0.0, y)
+    n.set_editor_property("use_custom_primitive_data", True)
+    n.set_editor_property("primitive_data_index", index)
+    return n
+
+
 def mpcp(name, y):
     return node(unreal.MaterialExpressionCollectionParameter, -1500, y, collection=mpc, parameter_name=name)
 
@@ -104,10 +114,25 @@ inputs = {
     "RimWidth": scalar("RimWidth", 0.18, 300), "RimCol": vec("RimColor", unreal.LinearColor(0.25, 0.22, 0.22, 1), 360),
     "UseFace": scalar("UseFaceShadow", 0.0, 420),
     "HF": vec("HeadForward", unreal.LinearColor(0, 1, 0, 0), 480), "HR": vec("HeadRight", unreal.LinearColor(1, 0, 0, 0), 540),
-    "Bruise": scalar("BruiseAmount", 0.0, 600), "Cut": scalar("CutAmount", 0.0, 660), "Red": scalar("RednessAmount", 0.0, 720),
-    "BruiseCol": vec("BruiseColor", unreal.LinearColor(0.42, 0.25, 0.40, 1), 780),
-    "CutCol": vec("CutColor", unreal.LinearColor(0.55, 0.05, 0.06, 1), 840),
-    "RedCol": vec("RednessColor", unreal.LinearColor(0.85, 0.35, 0.32, 1), 900),
+    # damage + emotion amounts: per-character runtime values from Custom Primitive Data (CPD_* below), so two fighters
+    # sharing these materials differ and a change costs no material instance, recompile or mesh swap (task 7.4)
+    "Bruise": cpd("BruiseAmount", 0, 600), "Cut": cpd("CutAmount", 1, 660), "Red": cpd("RednessAmount", 2, 720),
+    "Blush": cpd("BlushAmount", 3, 1140), "Sweat": cpd("SweatAmount", 4, 1200),
+    "FXTex": tex_obj("FaceFXTex", BLACK, -150),
+    "NL": None,   # local-space normal (filled below): the masks' facing gate
+    "DmgFwd": vec("DamageForward", unreal.LinearColor(0, 1, 0, 0), 1260),   # the mesh's forward in component space
+    "SkinRef": vec("SkinRef", unreal.LinearColor(0.95, 0.64, 0.52, 1), 1320),  # linear skin colour: tints are relative
+    "BruiseCol": vec("BruiseColor", unreal.LinearColor(0.34, 0.17, 0.30, 1), 780),
+    "BruiseCore": vec("BruiseCoreColor", unreal.LinearColor(0.21, 0.09, 0.21, 1), 1380),
+    "CutCol": vec("CutColor", unreal.LinearColor(0.34, 0.013, 0.02, 1), 840),
+    "RedCol": vec("RednessColor", unreal.LinearColor(0.85, 0.30, 0.23, 1), 900),
+    "RedOpa": scalar("RednessOpacity", 0.45, 1440),
+    "BlushCol": vec("BlushColor", unreal.LinearColor(0.91, 0.34, 0.34, 1), 1500),
+    "BlushOpa": scalar("BlushOpacity", 0.55, 1560),
+    "HatchCol": vec("BlushLineColor", unreal.LinearColor(0.69, 0.12, 0.15, 1), 1620),
+    "SweatCol": vec("SweatColor", unreal.LinearColor(0.60, 0.83, 1.0, 1), 1680),
+    "SweatLine": vec("SweatLineColor", unreal.LinearColor(0.10, 0.26, 0.60, 1), 1740),
+    "SweatSheen": scalar("SweatSheen", 0.0, 1800),   # 1 on skin slots: sweat adds wet highlights
     "InkCrush": scalar("InkCrush", 0.0, 960),       # 0 = off; 1 = near-black texels (lashes, liner) crushed to black
     "InkLow": scalar("InkLow", 0.006, 1020),        # linear luminance: below = full ink
     "InkHigh": scalar("InkHigh", 0.045, 1080),      # linear luminance: above = untouched (sRGB ~0.24)
@@ -125,14 +150,36 @@ float lb = dot(baseS.rgb * BaseTint.rgb, float3(0.2126, 0.7152, 0.0722));
 float inkf = lerp(1.0, saturate((lb - InkLow) / max(InkHigh - InkLow, 1e-4)), InkCrush);
 base *= inkf;
 shade *= inkf;
-// damage masks (R bruise, G cut, B redness), flat cel tints
-float3 dm = Texture2DSample(DmgTex, DmgTexSampler, UV).rgb;
-base  = lerp(base,  RedCol.rgb,    saturate(dm.b * Red));
-base  = lerp(base,  BruiseCol.rgb, saturate(dm.r * Bruise));
-base  = lerp(base,  CutCol.rgb,    saturate(dm.g * Cut) > 0.5 ? 1 : 0);
-shade = lerp(shade, RedCol.rgb * 0.75,    saturate(dm.b * Red));
-shade = lerp(shade, BruiseCol.rgb * 0.75, saturate(dm.r * Bruise));
-shade = lerp(shade, CutCol.rgb * 0.75,    saturate(dm.g * Cut) > 0.5 ? 1 : 0);
+// damage + emotion masks (task 7.4), sampled in UV1 (the face's front projection). Each channel is a growth field:
+// a flat, anti-aliased cel shape is drawn where field > 1 - amount, so shapes grow from their cores as the amount
+// rises (bruise area is proportional to it). Damage textures: R bruise, G cut, B redness; FX: R blush, G blush
+// lines, B sweat drops. Tints multiply relative to the skin colour, so painted lashes, brows and lines stay drawn.
+// Gate: the projection also lands on the back of the head; only surfaces facing forward show the masks.
+float4 dm = Texture2DSample(DmgTex, DmgTexSampler, FaceUV);
+float4 fx = Texture2DSample(FXTex, FXTexSampler, FaceUV);
+float gate = smoothstep(-0.45, -0.25, dot(normalize(NL), normalize(DmgFwd.xyz)));
+// thresholds (A: the bruise's darker core); the 0.04 floor keeps compression noise in empty texels from drawing
+float4 tD = max(1.0 - float4(Bruise, Cut, Red, Bruise * 0.35), 0.04);
+float3 tF = max(1.0 - float3(Blush, Blush, Sweat), 0.04);
+float4 wD = max(fwidth(dm.rgbr), 1e-4);
+float3 wF = max(fwidth(fx.rgb), 1e-4);
+float4 mD = saturate((dm.rgbr - tD) / wD + 0.5) * step(1e-3, float4(Bruise, Cut, Red, Bruise)) * gate;
+float3 mF = saturate((fx.rgb - tF) / wF + 0.5) * step(1e-3, float3(Blush, Blush, Sweat)) * gate;
+float3 inv = 1.0 / max(SkinRef.rgb, 1e-3);
+float3 k = 1;
+k = lerp(k, RedCol.rgb * inv, mD.b * RedOpa);
+k = lerp(k, BlushCol.rgb * inv, mF.r * BlushOpa);
+k = lerp(k, BruiseCol.rgb * inv, mD.r);
+k = lerp(k, BruiseCore.rgb * inv, mD.a);
+k = lerp(k, HatchCol.rgb * inv, mF.g);
+k = lerp(k, CutCol.rgb * inv, mD.g);
+base *= k;
+shade *= k;
+// sweat drops: flat fill with a ~2 px ink outline (pixel-width from the field's screen gradient)
+float sIn = saturate((fx.b - tF.z) / wF.z - 2.0);
+float3 sCol = lerp(SweatLine.rgb, SweatCol.rgb, sIn);
+base  = lerp(base,  sCol,        mF.b);
+shade = lerp(shade, sCol * 0.85, mF.b);
 // body: stepped half-lambert, biased by ILM.G (0.5 = neutral)
 float hl  = dot(n, l) * 0.5 + 0.5;
 float th  = 1.0 - ilm.g;
@@ -151,12 +198,19 @@ float3 col = lerp(shade, base, lit);
 float3 h = normalize(l + v);
 float spec = ilm.r * step(1.0 - 0.3 * max(ilm.b, 0.05), saturate(dot(n, h))) * lit;
 float rim  = step(1.0 - RimWidth, 1.0 - saturate(dot(n, v))) * lit;
-col += SpecCol.rgb * spec + RimCol.rgb * rim;
+// sweat sheen: extra stepped wet highlights on skin slots (SweatSheen = 1)
+float wet = SweatSheen * saturate(Sweat * 1.5) * step(0.965, saturate(dot(n, h))) * lit;
+col += SpecCol.rgb * spec + RimCol.rgb * rim + wet * 0.35;
 col *= ilm.a;                                  // inner lines
 return col * LightCol.rgb + base * Ambient;
 """
 cu = node(unreal.MaterialExpressionCustom, -600, 0, code=HLSL, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3,
           description="XOX Cel")
+nl = node(unreal.MaterialExpressionTransform, -1300, 1260,
+          transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
+          transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+mel.connect_material_expressions(node(unreal.MaterialExpressionVertexNormalWS, -1500, 1250), "", nl, "")
+inputs["NL"] = nl
 cu.set_editor_property("inputs", [cin(k) for k in inputs])
 for k, src in inputs.items():
     mel.connect_material_expressions(src, "", cu, k)

@@ -1,0 +1,36 @@
+{
+ "frames": {
+  "base": 90,
+  "ramp": 60,
+  "hold": 90
+ },
+ "target": 0.6,
+ "base": {
+  "n": 90,
+  "mean_ms": 9.32,
+  "max_ms": 16.5
+ },
+ "ramp": {
+  "n": 60,
+  "mean_ms": 8.76,
+  "max_ms": 11.83
+ },
+ "hold": {
+  "n": 91,
+  "mean_ms": 8.72,
+  "max_ms": 13.52
+ },
+ "hitch_limit_ms": 24.78,
+ "mesh_same": true,
+ "materials_same": true,
+ "dynamic_materials": [],
+ "materials": [
+  "/Game/Characters/C001/Materials/MI_C001_Fight_Body.MI_C001_Fight_Body",
+  "/Game/Characters/C001/Materials/MI_C001_Fight_Face.MI_C001_Fight_Face",
+  "/Game/Characters/C001/Materials/MI_C001_Fight_Gear.MI_C001_Fight_Gear",
+  "/Game/Characters/C001/Materials/MI_C001_Fight_Hair.MI_C001_Fight_Hair",
+  "/Game/Characters/C001/Materials/MI_C001_Fight_Eyes.MI_C001_Fight_Eyes"
+ ],
+ "no_hitch": true,
+ "pass": true
+}
