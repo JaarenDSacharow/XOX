@@ -60,6 +60,8 @@ These are not obvious from the code:
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below). Open: 1.3
 second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.4 damage; 9.x sign-offs.
 No LFS locks are held after the 7.3 commit.
+**Next:** 7.4 fight-damage material (bruising, cuts, redness as runtime parameters, verified at 0.6); fold in the blush
+(happy) and sweat (pain) effects the expression sheet asks for. Or act on the director's notes for 8.2 / 7.2 / 7.3.
 
 ### Task 7.3 (2026-12-12): expressions, visemes, lip-sync; awaiting the director's sign-off
 
