@@ -1,0 +1,619 @@
+{
+ "fbx": "C:/DEV/XOX/ArtSource/Characters/C001_Rin/03_Export/SK_C001_Body_Fight.fbx",
+ "meshes": {
+  "C001_Fight_Body": {
+   "triangles": 26756,
+   "materials": [
+    "MI_C001_Fight_Body",
+    "MI_C001_Fight_Face"
+   ],
+   "uv_channels": 2,
+   "uv0_overlap_pixels_per_material": {
+    "1": 0,
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 4,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": [
+    "CS_ArmUp_L",
+    "CS_ArmUp_R",
+    "CS_ArmFwd_L",
+    "CS_ArmFwd_R",
+    "CS_LegUp_R",
+    "CS_LegUp_L",
+    "CS_KneeBend_L",
+    "CS_KneeBend_R",
+    "CS_HeadTurn_L",
+    "CS_HeadTurn_R",
+    "CS_HeadDown",
+    "CS_HeadUp",
+    "CS_HeadTilt_L",
+    "CS_HeadTilt_R",
+    "eyeBlinkLeft",
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft",
+    "eyeBlinkRight",
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawRight",
+    "jawOpen",
+    "mouthClose",
+    "mouthFunnel",
+    "mouthPucker",
+    "mouthLeft",
+    "mouthRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "noseSneerLeft",
+    "noseSneerRight"
+   ]
+  },
+  "C001_Fight_Choker": {
+   "triangles": 256,
+   "materials": [
+    "MI_C001_Fight_Gear"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 2,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "C001_Fight_Gloves": {
+   "triangles": 4532,
+   "materials": [
+    "MI_C001_Fight_Gear"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 4,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "C001_Fight_Hair": {
+   "triangles": 6000,
+   "materials": [
+    "MI_C001_Fight_Hair"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eye": {
+   "triangles": 140,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": [
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft"
+   ]
+  },
+  "helper-l-eyelashes-1": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-1.001": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-1.002": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-1.003": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-1.004": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-1.005": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-1.006": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-1.007": {
+   "triangles": 44,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2": {
+   "triangles": 42,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2.001": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2.002": {
+   "triangles": 8,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2.003": {
+   "triangles": 6,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2.004": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2.005": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2.006": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-l-eyelashes-2.007": {
+   "triangles": 24,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-lower-teeth": {
+   "triangles": 96,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": [
+    "jawForward",
+    "jawLeft",
+    "jawRight",
+    "jawOpen",
+    "mouthFunnel"
+   ]
+  },
+  "helper-r-eye": {
+   "triangles": 140,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": [
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight"
+   ]
+  },
+  "helper-r-eyelashes-1": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-1.001": {
+   "triangles": 44,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-1.002": {
+   "triangles": 22,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-1.003": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-1.004": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-1.005": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-1.006": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-1.007": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2": {
+   "triangles": 24,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2.001": {
+   "triangles": 8,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2.002": {
+   "triangles": 42,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2.003": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2.004": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2.005": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2.006": {
+   "triangles": 4,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-r-eyelashes-2.007": {
+   "triangles": 2,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-tights": {
+   "triangles": 5298,
+   "materials": [],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 0,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": []
+  },
+  "helper-tongue": {
+   "triangles": 448,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": [
+    "jawForward",
+    "jawLeft",
+    "jawRight",
+    "jawOpen",
+    "tongueOut"
+   ]
+  },
+  "helper-upper-teeth": {
+   "triangles": 96,
+   "materials": [
+    "MI_C001_Fight_Eyes"
+   ],
+   "uv_channels": 1,
+   "uv0_overlap_pixels_per_material": {
+    "0": 0
+   },
+   "uv0_overlap": false,
+   "max_influences": 1,
+   "vertices_over_influence_limit": 0,
+   "shape_keys": [
+    "mouthFunnel"
+   ]
+  }
+ }
+}

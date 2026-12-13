@@ -1,8 +1,8 @@
 # Validation: `SK_C001_Body_Fight`
 
 - Asset: `/Game/Characters/C001/SK_C001_Body_Fight`
-- Validated: 2026-12-12T13:10:21 (UE 5.9.0-61469031+++UE5+Release-5.9)
-- **Status: In Progress**  (automated FAIL, manual sign-offs incomplete)
+- Validated: 2026-12-12T21:10:50 (UE 5.9.0-61469031+++UE5+Release-5.9)
+- **Status: In Progress**  (automated PASS, manual sign-offs incomplete)
 
 | Check | Result | Measured | Limit |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | UV channel 0 non-overlapping (per material) | ✅ | `{"overlapping_pixels_by_material_index": {}}` | `"0 px at 1024\u00b2 raster"` |
 | Max bone influences per vertex | ✅ | `{"max": 4, "vertices_over": 0}` | `"<= 8"` |
 | Asset name pattern SK_<C###>_<Part>_<Variant> | ✅ | `"SK_C001_Body_Fight"` | `"^SK_C\\d{3}_[A-Za-z0-9]+_[A-Za-z0-9]+$"` |
-| 52 ARKit morph targets present | ❌ | `{"present": 0, "missing": ["eyeBlinkLeft", "eyeLookDownLeft", "eyeLookInLeft", "eyeLookOutLeft", "eyeLookUpLeft", "eyeSquintLeft", "eyeWideLeft", "eyeBlinkRight", "eyeLookDownRight", "eyeLookInRight", "\u2026"]}` | `"52/52"` |
+| 52 ARKit morph targets present | ✅ | `{"present": 52, "missing": []}` | `"52/52"` |
 | Required combat sockets present | ✅ | `{"present": 16, "missing": []}` | `"16/16"` |
 | Resident texture memory (estimate) at High / Low | ✅ | `{"high_mb": 78.7, "low_mb": 4.9, "textures": 11}` | `{"high_mb": 128.0, "low_mb": 48.0}` |
 | Hair is cards (no groom assets with the character) | ✅ | `{"groom_assets": []}` | `"none"` |

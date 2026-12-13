@@ -1,10 +1,10 @@
 {
  "asset": "/Game/Characters/C001/SK_C001_Body_Fight",
  "character_id": "C001",
- "validated_at": "2026-12-12T13:10:21",
+ "validated_at": "2026-12-12T21:10:50",
  "engine": "5.9.0-61469031+++UE5+Release-5.9",
  "status": "In Progress",
- "automated_pass": false,
+ "automated_pass": true,
  "manual_signoffs": {
   "rom": null,
   "closeup_fidelity": null,
@@ -85,22 +85,10 @@
   {
    "id": "arkit_curves",
    "check": "52 ARKit morph targets present",
-   "pass": false,
+   "pass": true,
    "measured": {
-    "present": 0,
-    "missing": [
-     "eyeBlinkLeft",
-     "eyeLookDownLeft",
-     "eyeLookInLeft",
-     "eyeLookOutLeft",
-     "eyeLookUpLeft",
-     "eyeSquintLeft",
-     "eyeWideLeft",
-     "eyeBlinkRight",
-     "eyeLookDownRight",
-     "eyeLookInRight",
-     "\u2026"
-    ]
+    "present": 52,
+    "missing": []
    },
    "limit": "52/52"
   },

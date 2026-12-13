@@ -51,18 +51,36 @@ These are not obvious from the code:
 - **FBX import:** uses the legacy importer (`XOX_LEGACY_FBX=1`, the default in `import_character.py`).
 - **Retargeting:** Unreal's Python can't set SKEL_Fighter's translation retargeting modes. They are set by hand in the editor and only verified by `Tools/ue/set_retarget_modes.py`.
 - **C001 game mesh pipeline:**
-  - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives`.
+  - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
 ## Handoff (updated 2026-12-12, end of session)
 
-**Progress:** 30 of 41 tasks done (7.1 skinning accepted, 8.3 hit/hurt volumes done on 2026-12-12). Open: 1.3
-second-machine toolchain check; 6.2 likeness sign-off; 6.6 street outfit; 7.2–7.4 (ARKit, VN expressions, damage);
-8.2 physics asset (knockout and hit reaction PASS; awaiting the director's review, then mark it done); 9.x sign-offs.
+**Progress:** 30 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass)
+and 7.2 ARKit shapes (technically complete, see below). Open: 1.3 second-machine toolchain check; 6.2 likeness
+sign-off; 6.6 street outfit; 7.3 VN expressions + visemes; 7.4 damage; 9.x sign-offs.
+No LFS locks are held after the 7.2 commit.
 
-**8.2 (2026-12-12, session 4): knockout passes; the fence collision was the cause all along. Awaiting the director's review, see "Task 8.2 session 4" below.** Older 8.2 sections below are superseded where they disagree.
-No LFS locks are held (C001 mesh, physics asset and `SM_Octagon_Fence` were unlocked after commit `9466dc9`).
-Next after 8.2: the open 7.x tasks (7.2 ARKit curves is the validator's only failing check) or 6.6 street outfit.
+### Task 7.2 (2026-12-12): 52 ARKit shapes in, validator 11/11; awaiting the director's look
+
+- Source: MakeHuman's CC0 `faceunits01` targets (`ArtSource/Shared/BaseMesh/faceunits01/`, see its README), on the
+  base mesh Rin is wrapped from: they land by vertex index on her body, eyes, teeth and tongue.
+- `Tools/blender/make_face_shapes.py -- <work>/C001_Fight_corrected.blend <makehuman_base.obj> <faceunits01 dir>
+  <03_Export>/SK_C001_Body_Fight.fbx C001_Fight`: a new pipeline stage after `make_correctives` (it writes the game FBX
+  last). Offsets carried by ONE head rotation + a smoothed, clamped local scale (`XOX_FACE_CARRY=global`): per-vertex
+  rotations tore the jaw and lips where the wrap reshaped the face most. Contact sheet of all 52 at full weight:
+  `<work>/C001_Fight_face_sheet.png` (`XOX_FACE_SHEET_UNITS`, `XOX_FACE_TILE`, `XOX_FACE_CAM_DIST` for close-ups).
+- UE: reimported (60 morphs = 52 ARKit + 8 correctives; physics asset kept), setup_c001, bake_corrective_curves,
+  validator 11/11 (`arkit_curves` now passes). SKEL_Fighter flags the 52 names as morph-target curves (needed by
+  Live Link Face too).
+- Test ("recorded ARKit", no iPhone here): `Tools/ue/build_face_rom.py` builds `/Game/Characters/_Shared/Anims/Test/
+  A_Face_ARKit_ROM` (26 s, each curve pulsed in turn, ARKit order) and checks in PIE: every curve reaches 1.0 at its
+  peak with no crosstalk, no curve without a morph, none unflagged; no curve/morph warnings in the log. UE close-ups:
+  `Tools/ue/out/anim_previews/face_rom/`. Note `get_morph_target` reads only manual overrides; read
+  `AnimInstance.get_curve_value`.
+- For the director (the route's "hand-correct for the anime face"): the blink drags the painted lash line over the
+  closed lid (dark streaky band); jawOpen leaves a crease the cel outline draws across the chin; tongueOut is large for
+  her mouth; the units are subtle by ARKit design. With an iPhone, a real Live Link Face session is the final check.
 
 **No tech artist.** Only a line (2D) artist. The director reviews the ROM; Claude does all rigging and skinning fixes.
 Never plan on hand-painted weights.
