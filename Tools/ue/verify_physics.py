@@ -192,6 +192,34 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
     ref_cw = {b: capsule_world(ref_c, b) for b in bodies}
     base_pen = {(a, b): max(raw_pen(ref_cw, a, b), 0.0) for i, a in enumerate(bodies) for b in bodies[i + 1:]}
 
+    # anatomical bend of knees and elbows, sign-safe (no frame conventions): in the parent bone's own frame, a knee is
+    # flexed when the shin points behind the thigh, an elbow when the forearm points in front of the upper arm;
+    # 0 = straight, negative = hyperextended
+    TIP = {"lowerarm_l": "hand_l", "lowerarm_r": "hand_r", "calf_l": "foot_l", "calf_r": "foot_r"}
+    hinges = [ch for ch in PARENT if LIMITS[ch][0] == "hinge"]
+
+    def _unit(v):
+        n = v.length() or 1.0
+        return v * (1.0 / n)
+
+    def raw_bend(c, ch, fwd_local):
+        par = PARENT[ch]
+        tp = c.get_socket_transform(par, unreal.RelativeTransformSpace.RTS_WORLD)
+        up = _unit(c.get_socket_location(ch) - c.get_socket_location(par))
+        lo = _unit(c.get_socket_location(TIP[ch]) - c.get_socket_location(ch))
+        flex = tp.transform_direction(fwd_local) * (1.0 if ch.startswith("lowerarm") else -1.0)
+        return math.degrees(math.atan2(lo.dot(flex), lo.dot(up)))
+
+    fwd = {ch: ref_c.get_socket_transform(PARENT[ch], unreal.RelativeTransformSpace.RTS_WORLD).inverse_transform_direction(
+        unreal.Vector(0, 1, 0)) for ch in hinges}
+    bend0 = {ch: raw_bend(ref_c, ch, fwd[ch]) for ch in hinges}
+    rep["hinge_bind_bend"] = {ch: round(b, 1) for ch, b in bend0.items()}
+
+    def hinge_bends(c):
+        """Anatomical bend: 0 = straight, positive = flexed, negative = hyperextended (the bind pose's elbows are
+        already ~40 deg bent)."""
+        return {ch: raw_bend(c, ch, fwd[ch]) for ch in hinges}
+
     def measure(c):
         worst_pen, pens = 0.0, []
         cw = {b: capsule_world(c, b) for b in bodies}
@@ -204,35 +232,25 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
                     pens.append((a, b, round(pen, 1)))
                 worst_pen = max(worst_pen, pen)
         over = []
+        bends = hinge_bends(c)
         for ch in PARENT:
-            d = qmul(qinv(ref_rel[ch]), rel_rot(c, ch))
+            d = qmul(qinv(ref_rel[ch]), rel_rot(c, ch))      # rotation from the bind pose, in the joint (child) frame
             if d[3] < 0:
                 d = tuple(-x for x in d)
-            twist = abs(math.degrees(2 * math.atan2(d[0], d[3])))
-            swing = math.degrees(2 * math.acos(max(-1.0, min(1.0, math.sqrt(d[3] ** 2 + d[0] ** 2)))))
+            tn = math.sqrt(d[0] ** 2 + d[3] ** 2) or 1.0
+            qt = (d[0] / tn, 0.0, 0.0, d[3] / tn)                # twist about X; swing = d * twist^-1 (UE: swing * twist)
+            qs = qmul(d, qinv(qt))
+            twist = abs(math.degrees(2 * math.atan2(qt[0], qt[3])))
+            s1 = abs(math.degrees(2 * math.atan2(qs[2], qs[3])))  # swing 1 turns about Z
+            s2 = abs(math.degrees(2 * math.atan2(qs[1], qs[3])))  # swing 2 turns about Y
             lim = LIMITS[ch]
             if lim[0] == "hinge":
-                h = phys["constraints"][ch]
-                k = {"swing1": 2, "swing2": 1}[h["uses"]]
-                bend = h["bend_sign"] * math.degrees(2 * math.atan2(d[k], d[3]))
-                lo, hi = (-lim[1] / 2.0, lim[1] / 2.0) if h.get("symmetric") else (0.0, lim[1])
-                if bend < lo - 5 or bend > hi + 5 or twist > 10:
+                bend = bends[ch]
+                if bend < -5 or bend > lim[1] + 5 or twist > 10:
                     over.append((ch, "bend", round(bend, 1), "twist", round(twist, 1)))
-            elif swing > max(lim[0], lim[1]) + 5 or twist > lim[2] + 5:
-                over.append((ch, "swing", round(swing, 1), "twist", round(twist, 1)))
+            elif s1 > lim[0] + 5 or s2 > lim[1] + 5 or twist > lim[2] + 5:   # Chaos limits each swing axis on its own
+                over.append((ch, "swing1/2", [round(s1, 1), round(s2, 1)], "twist", round(twist, 1)))
         return worst_pen, pens, over
-
-    def hinge_bends(c):
-        out = {}
-        for ch, h in phys["constraints"].items():
-            if "uses" not in h:
-                continue
-            d = qmul(qinv(ref_rel[ch]), rel_rot(c, ch))
-            if d[3] < 0:
-                d = tuple(-x for x in d)
-            k = {"swing1": 2, "swing2": 1}[h["uses"]]
-            out[ch] = h["bend_sign"] * math.degrees(2 * math.atan2(d[k], d[3]))
-        return out
 
     # ---------- knockout ----------
     ko, ko_c = find("XOXP_KO")
@@ -270,6 +288,7 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
         wp, pens, over = measure(ko_c)
         for ch, b in hinge_bends(ko_c).items():
             rep.setdefault("hinge_min_bend", {})[ch] = round(min(rep.get("hinge_min_bend", {}).get(ch, 999), b), 1)
+            rep.setdefault("hinge_max_bend", {})[ch] = round(max(rep.get("hinge_max_bend", {}).get(ch, -999), b), 1)
         samples.append({"t": t, "worst_penetration_cm": round(wp, 1), "penetrations": pens, "over_limit": over,
                         "pelvis_z": round(ko_c.get_socket_location("pelvis").z, 1)})
         if t in (0.5, 1.0, 4.0):
@@ -283,7 +302,7 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
     worst = {}
     for smp in samples:
         for o in smp["over_limit"]:
-            worst[o[0]] = max(worst.get(o[0], 0), abs(o[2]))
+            worst[o[0]] = max(worst.get(o[0], 0), max(abs(x) for x in (o[2] if isinstance(o[2], list) else [o[2]])))
     rep["knockout"] = {"samples": samples, "worst_over_by_joint": worst,
                        "max_penetration_cm": max(s["worst_penetration_cm"] for s in samples),
                        "any_over_limit": any(s["over_limit"] for s in samples)}
@@ -323,5 +342,5 @@ async def _run_pie(call_tool, rep, PARENT, LIMITS, phys, caps):
                            "max_pelvis_off_cm": max(x["pelvis_off_cm"] for x in track)}
     json.dump(rep, open(os.path.join(OUT, f"physics_check_{NAME}.json"), "w"), indent=1)
     return {"ko_max_pen": rep["knockout"]["max_penetration_cm"], "ko_over": rep["knockout"]["any_over_limit"],
-            "ko_worst": rep["knockout"]["worst_over_by_joint"], "hinge_min_bend": rep.get("hinge_min_bend"), "ko_samples": [(x["t"], x["over_limit"]) for x in rep["knockout"]["samples"][:3]], "control": rep["control_animated_over_limit"],
+            "ko_worst": rep["knockout"]["worst_over_by_joint"], "hinge_min_bend": rep.get("hinge_min_bend"), "hinge_max_bend": rep.get("hinge_max_bend"), "hinge_bind_bend": rep.get("hinge_bind_bend"), "ko_samples": [(x["t"], x["over_limit"]) for x in rep["knockout"]["samples"][:3]], "control": rep["control_animated_over_limit"],
             "ko_last": samples[-1], "hit": {k: v for k, v in rep["hit_reaction"].items() if k != "track"}}

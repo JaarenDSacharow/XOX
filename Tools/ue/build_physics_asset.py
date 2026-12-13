@@ -573,7 +573,12 @@ def measure_full():
     shapes["head"] = along(owner["head"], (bw("head")[0], bw("head")[1], bw("neck_02")[2]), seg["head"][1],
                            r_pct=75, shrink=1.0)
     for s in ("l", "r"):
-        shapes[f"clavicle_{s}"] = along(owner[f"clavicle_{s}"], *seg[f"clavicle_{s}"], r_pct=40, shrink=0.8)
+        # a slim capsule along the collarbone (by its vertices it came out a 7 cm ball that swallowed the neck's side)
+        cl = along(owner[f"clavicle_{s}"], *seg[f"clavicle_{s}"], r_pct=40, shrink=1.0)
+        cl_len = norm(sub(*seg[f"clavicle_{s}"]))
+        cl["radius"] = min(cl["radius"], 4.5)
+        cl["length"] = max(cl_len * 0.8 - 2 * cl["radius"], 0.0)
+        shapes[f"clavicle_{s}"] = cl
         shapes[f"upperarm_{s}"] = along(owner[f"upperarm_{s}"], *seg[f"upperarm_{s}"])
         shapes[f"lowerarm_{s}"] = along(owner[f"lowerarm_{s}"], *seg[f"lowerarm_{s}"])
         shapes[f"hand_{s}"] = along(owner[f"hand_{s}"], *seg[f"hand_{s}"], r_pct=55, shrink=1.0, extend=True)
@@ -588,6 +593,13 @@ def measure_full():
         el = bw(f"lowerarm_{s}")
         fa = unit(sub(bw(f"hand_{s}"), el))
         hinge[f"lowerarm_{s}"] = (unit(cross(fa, (0.0, 1.0, 0.0))), el, bw(f"hand_{s}"), (0.0, 1.0, 0.0))
+    # how far each hinge is already bent at bind (A-pose elbows ~40 deg, knees ~6), in the bend's own plane: the lower
+    # segment's angle from the upper one towards the flexion direction (the full 3D angle also counts the knees' inward
+    # turn: 18 deg instead of 6, which put the knee's range 12 deg into hyperextension)
+    for ch, (par, tip) in {f"{j}_{s}": (p_, t) for s in ("l", "r") for j, p_, t in
+                           (("lowerarm", f"upperarm_{s}", f"hand_{s}"), ("calf", f"thigh_{s}", f"foot_{s}"))}.items():
+        a, b = unit(sub(bw(ch), bw(par))), unit(sub(bw(tip), bw(ch)))
+        hinge[ch] = hinge[ch] + (math.degrees(math.atan2(dot(b, hinge[ch][3]), dot(b, a))),)
     eas.destroy_actor(actor)
     return shapes, bt, hinge
 
@@ -637,7 +649,7 @@ async def build_full(call_tool):
         await call_tool(T + "AddConstraint", physicsAsset=pa, bone1Name=child, bone2Name=parent)
         lim = FULL_LIMITS[child]
         if lim[0] == "hinge":
-            ax, j, tip, flex_dir = hinge[child]
+            ax, j, tip, flex_dir, bind_bend = hinge[child]
             la = local_axis_of(bt[child], ax)
             k = max(range(3), key=lambda i: abs(la[i]))
             key = "swing1" if k == 2 else "swing2"          # UE: swing 1 turns about the frame's Z, swing 2 about its Y
@@ -645,9 +657,13 @@ async def build_full(call_tool):
                     "swing2Motion": "Locked", key + "Motion": "Limited", key + "LimitDegrees": lim[1] / 2.0}
             axw = bt[child].transform_direction(unreal.Vector(*[1.0 if i == k else 0.0 for i in range(3)]))
             sign = 1.0 if dot(cross((axw.x, axw.y, axw.z), sub(tip, j)), flex_dir) > 0 else -1.0
-            off = float(os.environ.get(f"XOX_HINGE_SIGN_{child}", -sign if child.endswith("_r") else sign))
+            # Chaos ignores angularRotationOffset (measured 2026-12-12: the range stayed +-range/2 about the bind pose),
+            # so the parent frame itself is turned about the hinge axis: the range's centre (range/2 from straight)
+            # sits centre_rel degrees of flexion away from the bind pose
+            centre_rel = lim[1] / 2.0 - bind_bend
             rep["constraints"][child] = {"parent": parent, "uses": key, "range": lim[1], "hinge_local_axis": "XYZ"[k],
-                                         "axis_dot": round(la[k], 3), "bend_sign": sign, "offset_sign": off}
+                                         "axis_dot": round(la[k], 3), "bend_sign": sign,
+                                         "bind_bend": round(bind_bend, 1), "frame_turn": round(sign * centre_rel, 1)}
         else:
             info = {"bone1Name": child, "bone2Name": parent, "swing1Motion": "Limited", "swing1LimitDegrees": lim[0],
                     "swing2Motion": "Limited", "swing2LimitDegrees": lim[1], "twistMotion": "Limited",
@@ -680,10 +696,16 @@ async def build_full(call_tool):
                 p_ + "bEnableProjection": True, p_ + "bEnableMassConditioning": True,
                 "defaultInstance.bDisableCollision": True}
         h = rep["constraints"][c]
+        vals["defaultInstance.angularRotationOffset"] = {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}
         if "uses" in h:
-            ang = h["offset_sign"] * h["range"] / 2.0
-            vals["defaultInstance.angularRotationOffset"] = {
-                "pitch": ang if h["uses"] == "swing2" else 0.0, "yaw": ang if h["uses"] == "swing1" else 0.0, "roll": 0.0}
+            f = math.radians(h["frame_turn"])
+            k = "XYZ".index(h["hinge_local_axis"])
+            if k != 2:
+                raise RuntimeError(f"{c}: hinge about local {h['hinge_local_axis']}, frame turn written for Z only")
+            xa = unreal.Vector(math.cos(f), math.sin(f), 0.0)          # the child's X and Y turned about its Z
+            ya = unreal.Vector(-math.sin(f), math.cos(f), 0.0)
+            vals["defaultInstance.priAxis2"] = v(tp.inverse_transform_direction(tc.transform_direction(xa)))
+            vals["defaultInstance.secAxis2"] = v(tp.inverse_transform_direction(tc.transform_direction(ya)))
         await call_tool(O + "SetProperties", instance=ref, values=json.dumps(vals))
         seen[c] = o.get_name()
     missing = sorted(set(FULL_PARENT) - set(seen))

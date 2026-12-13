@@ -1,0 +1,242 @@
+{
+ "mesh": "/Game/Characters/C001/SK_C001_Body_Fight",
+ "knockout": {
+  "samples": [
+   {
+    "t": 0.25,
+    "worst_penetration_cm": 0.0,
+    "penetrations": [],
+    "over_limit": [],
+    "pelvis_z": 60.9
+   },
+   {
+    "t": 0.5,
+    "worst_penetration_cm": 0.1,
+    "penetrations": [],
+    "over_limit": [],
+    "pelvis_z": 15.4
+   },
+   {
+    "t": 0.75,
+    "worst_penetration_cm": 0.1,
+    "penetrations": [],
+    "over_limit": [],
+    "pelvis_z": 16.5
+   },
+   {
+    "t": 1.0,
+    "worst_penetration_cm": 0.1,
+    "penetrations": [],
+    "over_limit": [
+     [
+      "upperarm_r",
+      "swing1/2",
+      [
+       87.7,
+       77.5
+      ],
+      "twist",
+      29.0
+     ]
+    ],
+    "pelvis_z": 15.6
+   },
+   {
+    "t": 1.5,
+    "worst_penetration_cm": 0.1,
+    "penetrations": [],
+    "over_limit": [
+     [
+      "upperarm_r",
+      "swing1/2",
+      [
+       90.7,
+       89.9
+      ],
+      "twist",
+      50.5
+     ]
+    ],
+    "pelvis_z": 14.3
+   },
+   {
+    "t": 2.0,
+    "worst_penetration_cm": 0.1,
+    "penetrations": [],
+    "over_limit": [
+     [
+      "upperarm_r",
+      "swing1/2",
+      [
+       90.5,
+       89.8
+      ],
+      "twist",
+      50.5
+     ]
+    ],
+    "pelvis_z": 14.3
+   },
+   {
+    "t": 3.0,
+    "worst_penetration_cm": 0.1,
+    "penetrations": [],
+    "over_limit": [
+     [
+      "upperarm_r",
+      "swing1/2",
+      [
+       90.5,
+       90.0
+      ],
+      "twist",
+      50.5
+     ]
+    ],
+    "pelvis_z": 14.3
+   },
+   {
+    "t": 4.0,
+    "worst_penetration_cm": 0.1,
+    "penetrations": [],
+    "over_limit": [
+     [
+      "upperarm_r",
+      "swing1/2",
+      [
+       90.4,
+       89.8
+      ],
+      "twist",
+      50.5
+     ]
+    ],
+    "pelvis_z": 14.2
+   }
+  ],
+  "worst_over_by_joint": {
+   "upperarm_r": 90.7
+  },
+  "max_penetration_cm": 0.1,
+  "any_over_limit": true
+ },
+ "hit_reaction": {
+  "track": [
+   {
+    "t": 0.05,
+    "head_off_cm": 3.4,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.1,
+    "head_off_cm": 3.8,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.15,
+    "head_off_cm": 4.1,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.2,
+    "head_off_cm": 4.1,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.25,
+    "head_off_cm": 4.8,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.3,
+    "head_off_cm": 5.2,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.35,
+    "head_off_cm": 5.1,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.4,
+    "head_off_cm": 4.7,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.45,
+    "head_off_cm": 4.4,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.5,
+    "head_off_cm": 4.1,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.55,
+    "head_off_cm": 3.7,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   },
+   {
+    "t": 0.6,
+    "head_off_cm": 3.7,
+    "hands_off_cm": 0.0,
+    "pelvis_off_cm": 0.0
+   }
+  ],
+  "max_head_off_cm": 5.2,
+  "max_hands_off_cm": 0.0,
+  "max_pelvis_off_cm": 0.0
+ },
+ "hinge_bind_bend": {
+  "lowerarm_l": 40.6,
+  "calf_l": 6.5,
+  "lowerarm_r": 40.8,
+  "calf_r": 6.2
+ },
+ "hinge_min_bend": {
+  "lowerarm_l": -0.3,
+  "calf_l": 26.7,
+  "lowerarm_r": -0.5,
+  "calf_r": 28.4
+ },
+ "hinge_max_bend": {
+  "lowerarm_l": 111.6,
+  "calf_l": 133.3,
+  "lowerarm_r": 145.3,
+  "calf_r": 142.5
+ },
+ "control_animated_over_limit": [
+  [
+   "hand_l",
+   "swing1/2",
+   [
+    7.1,
+    4.0
+   ],
+   "twist",
+   27.2
+  ],
+  [
+   "hand_r",
+   "swing1/2",
+   [
+    7.8,
+    0.4
+   ],
+   "twist",
+   27.7
+  ]
+ ]
+}
