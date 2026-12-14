@@ -363,6 +363,59 @@ np.maximum.at(pants_off, bidx[pm], off[pm])
 hm = (part_v == PARTS.index("Hoodie")) & (off < pants_off[bidx] + 0.5)
 OA[hm] += NA[bidx[hm]] * (pants_off[bidx[hm]] + 0.5 - off[hm])[:, None]
 rep["hoodie_over_pants_pushed"] = int(hm.sum())
+# legs (S5 found these crossings in the bind pose): the clearance pushes inner-leg pants along the body normal, i.e.
+# towards the midline, so the two baggy legs crossed each other and the shoes touched. Keep each shoe and each pants leg
+# on its own side of the midline (GAP cm off it; the pants feathered out over 6 cm below the crotch so the crotch seam
+# stays joined), then push the pants hems back out of the shoes.
+GAP = float(os.environ.get("XOX_OUTFIT_LEG_GAP", 0.1))
+# crotch: 6 cm under the hip joints (her knees nearly touch in the bind pose, so the body midline can't tell)
+CROTCH = float(np.mean([(arm.matrix_world @ arm.data.bones[b].head_local).z for b in ("thigh_l", "thigh_r")])) - 6.0
+rep["crotch_z"] = round(CROTCH, 1)
+# side of each garment vertex: by its body vertex's left/right leg weights (the knees cross the midline in bind)
+def _lr(i):
+    l = sum(w_ for g, w_ in BW[i] if g.endswith("_l"))
+    r = sum(w_ for g, w_ in BW[i] if g.endswith("_r"))
+    return 1.0 if l > r + 0.2 else (-1.0 if r > l + 0.2 else 0.0)
+LR = np.array([_lr(i) for i in range(nV)])
+side = LR[bidx]
+for sgn in (1, -1):
+    sj = shoe & (np.sign(OT[:, 0]) == sgn)                     # the foot each shoe vertex came from (as in the fit)
+    need = GAP + 0.5 - (OA[sj, 0] * sgn).min()                 # 0.5 cm more: the pants hem goes between
+    if need > 0:
+        OA[sj, 0] += sgn * need
+    rep[f"shoe_shift_{'l' if sgn > 0 else 'r'}_cm"] = round(float(max(need, 0)), 2)
+w = np.clip((CROTCH - OA[:, 2]) / 6.0, 0, 1) * (part_v == PARTS.index("Pants")) * (side != 0)
+# inner leg: the S1 rays from the inner leg went through the other pants leg and landed on its far side (each leg's inner
+# wall reached 5-7 cm past the midline). Inner-facing pants (body normal towards the midline) are set back to D_IN cm
+# off the skin, feathered by how much the normal faces the midline, then relaxed with their neighbours.
+D_IN = float(os.environ.get("XOX_OUTFIT_INNER_LEG", 1.5))
+facing = np.clip((-(NA[bidx, 0] * side) - 0.2) / 0.4, 0, 1) * w
+tgt = BA[bidx] + NA[bidx] * D_IN
+offn = ((OA - BA[bidx]) * NA[bidx]).sum(1)
+mv = (facing > 0) & ((offn > D_IN) | (np.linalg.norm(OA - tgt, axis=1) > D_IN))
+OA[mv] += facing[mv, None] * (tgt[mv] - OA[mv])
+for _ in range(6):
+    G = OA.copy()
+    for j in np.where(facing > 0)[0]:
+        if len(onb[j]) >= 2:
+            G[j] = OA[j] + 0.5 * min(1.0, facing[j] * 1.5) * (OA[onb[j]].mean(0) - OA[j])
+    OA = G
+rep["pants_inner_leg_set_back"] = int(mv.sum())
+lim = side * GAP
+cross = (OA[:, 0] * side < GAP) & (w > 0)
+OA[cross, 0] = OA[cross, 0] + w[cross] * (lim[cross] - OA[cross, 0])
+rep["pants_midline_clamped"] = int(cross.sum())
+shoe_f = [f for k, f in enumerate(OF) if fpart[k] == PARTS.index("Shoes")]
+sbvh = BVHTree.FromPolygons([Vector(v) for v in OA], shoe_f)
+pushed = 0
+for j in np.where((part_v == PARTS.index("Pants")) & (OA[:, 2] < 16))[0]:
+    loc, n, _, d = sbvh.find_nearest(Vector(OA[j]), 4.0)
+    if loc is not None and (Vector(OA[j]) - loc).dot(n) < 0.4:
+        OA[j] = np.array(loc + n * 0.4)
+        if side[j] != 0 and OA[j, 0] * side[j] < GAP:            # the push must not take the hem across the midline
+            OA[j, 0] = side[j] * GAP
+        pushed += 1
+rep["pants_out_of_shoes"] = pushed
 # hood: rebuilt on the finished bind-pose hoodie (same grid and vertex order as the T copy that reserved its UVs)
 hoodie_f = [f for k, f in enumerate(OF) if fpart[k] == PARTS.index("Hoodie")]
 hbvh = BVHTree.FromPolygons([Vector(v) for v in OA], hoodie_f)
@@ -380,9 +433,62 @@ me.update()
 
 # ---------- 4. weights ----------
 out.vertex_groups.clear()
+# S5: hunched poses (guard, clinch) crumpled the hoodie's shoulders, collar and hood base, which copied the body's
+# sharp skin weights. Cloth spans the body, so the hoodie and hood weights are smoothed over the garment
+# (WSMOOTH rounds), faded to none within WS_EDGE cm of an opening (cuffs, hem, front edge, collar: there the cloth
+# must keep following the skin under it).
+WSMOOTH = int(os.environ.get("XOX_OUTFIT_WSMOOTH", 10))
+WS_EDGE = float(os.environ.get("XOX_OUTFIT_WSMOOTH_EDGE", 4.0))
+W = [dict(BW[bidx[j]]) for j in range(nO)]
+if WSMOOTH:
+    import heapq
+    ecount = {}
+    for p in me.polygons:
+        for e in p.edge_keys:
+            ecount[e] = ecount.get(e, 0) + 1
+    edge_v = np.zeros(nO, bool)
+    for (a, b), c in ecount.items():
+        if c == 1:
+            edge_v[a] = edge_v[b] = True
+    cloth = np.isin(part_v, [PARTS.index("Hoodie"), PARTS.index("Hood")])
+    edge_v &= cloth & (part_v == PARTS.index("Hoodie"))         # the hood's rim is no skin opening
+    dist = np.full(nO, np.inf)
+    hq = [(0.0, int(j)) for j in np.flatnonzero(edge_v)]
+    dist[edge_v] = 0
+    heapq.heapify(hq)
+    while hq:
+        d, j = heapq.heappop(hq)
+        if d > dist[j]:
+            continue
+        for k in onb[j]:
+            if not cloth[k]:
+                continue
+            nd = d + float(np.linalg.norm(OA[j] - OA[k]))
+            if nd < dist[k]:
+                dist[k] = nd
+                heapq.heappush(hq, (nd, int(k)))
+    a_ = np.clip(dist / WS_EDGE, 0, 1) * cloth * 0.5
+    for _ in range(WSMOOTH):
+        NW = []
+        for j in range(nO):
+            if a_[j] <= 0 or len(onb[j]) == 0:
+                NW.append(W[j])
+                continue
+            acc = {}
+            for k in onb[j]:
+                for g, w_ in W[k].items():
+                    acc[g] = acc.get(g, 0.0) + w_ / len(onb[j])
+            m = {g: (1 - a_[j]) * W[j].get(g, 0.0) + a_[j] * acc.get(g, 0.0) for g in set(W[j]) | set(acc)}
+            NW.append(m)
+        W = NW
+    for j in range(nO):
+        m = {g: w_ for g, w_ in W[j].items() if w_ >= 0.01}
+        t = sum(m.values()) or 1.0
+        W[j] = {g: w_ / t for g, w_ in m.items()}
+    rep["weight_smooth"] = {"rounds": WSMOOTH, "edge_cm": WS_EDGE, "smoothed_verts": int((a_ > 0).sum())}
 groups = {}
 for j in range(nO):
-    for gname, w in BW[bidx[j]]:
+    for gname, w in W[j].items():
         if gname not in groups:
             groups[gname] = out.vertex_groups.new(name=gname)
         groups[gname].add([j], w, "REPLACE")

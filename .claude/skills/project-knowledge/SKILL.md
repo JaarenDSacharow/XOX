@@ -54,17 +54,17 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14: 6.6 street outfit, S1-S4 done (in UE, swap in BP_C001_Fighter))
+## Handoff (updated 2026-12-14: 6.6 street outfit, S1-S5 done; awaiting the director's review)
 
 **Progress:** 31 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
 sign-off; 6.6 street outfit (in progress, below); 9.x sign-offs. No LFS locks are held.
-**Next:** 6.6 stage S5 clipping check (below), or act on notes, or on the line artist's paint-over when it comes back
+**Next:** the director's notes on 6.6 (below; S6 only if wanted), or act on notes, or on the line artist's paint-over when it comes back
 (`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X:
 ask for one PSD back first and check it applies). Remaining close-up problems (2)-(5) below are still open.
 
-### Task 6.6 street outfit (started 2026-12-14): S1-S4 done, S5-S6 to do (director: S1 look acceptable, build a real hood)
+### Task 6.6 street outfit (started 2026-12-14): S1-S5 done, S6 optional (director: S1 look acceptable, build a real hood)
 
 Decisions taken (defaults, report to the director): source = the existing street Meshy model
 (`01_Blockout/meshy/work/C001_Street_meshy_v2.glb/.blend`, local; no new credits); it already lines up with the game
@@ -109,7 +109,7 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
 - S3 `Tools/blender/make_body_variant.py -- <work>/C001_Fight_face.blend <work>/C001_Street_A.blend
   <03_Export>/SK_C001_Body_Street.fbx` (~5 s): the fight body file with body faces deleted where the hoodie/pants hold
   a copy (face key = set of `body_index`) AND every vertex is > 4 cm along the surface from uncovered skin
-  (`XOX_BODYCUT_MARGIN`; openings keep a band); lower leg 8-26 cm kept (shows through the baggy hem,
+  (`XOX_BODYCUT_MARGIN`; openings keep a band); lower leg 8-26 cm kept (superseded in S5: none kept now; was: shows through the baggy hem,
   `XOX_BODYCUT_FOOT/LEG`); feet below 8 cm deleted (closed shoes). Same skeleton, weights, 87 shape keys, UVs,
   slots; exports every mesh (gloves, choker, hair, eyes/teeth) like make_face_shapes. Body 26,756 -> 17,530 tris
   (4,613 faces deleted: 2,606 under the garments, 2,007 feet); LOD0 with the outfit 43.6k. 27 kept ankle vertices
@@ -130,9 +130,33 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
 - S4 review (local): `Tools/ue/out/anim_previews/C001_Street_{,Front_}{Fighter_ROM,LeadJab}/`, sheets
   `anim_previews/C001_Street_keyposes.png` (guard, arms up, arms forward, squat, kick, jab; side over front) and
   `C001_Street_closeup.png`. In UE the pants read charcoal (darker than the Blender renders); BaseTint can lift them.
-- Still to do: S5 clipping check through the ROM and
-  combat clips (garment vs body penetration per frame), S6 physics bones for hood/hem (design D9/D11) only if the ROM
-  needs them.
+- S5 `Tools/blender/check_outfit_clipping.py -- <work>/C001_Street_Body.blend <work>/C001_Street_A.blend <work>/clipcheck
+  <clip.fbx>...` (~1 min for 10 clips): poses the street body + gloves + outfit with each clip (local bone rotations
+  copied 1:1, translations at rest), every 2nd frame: triangle crossings (BVH overlap) garment x skin / glove / other
+  garment / itself, skin outside the garment it sits under, folded faces; worst frame per metric rendered
+  (`clip_<clip>_<frame>_<metric>_{close,full,fullback}.png`, camera along the garment normal) + JSON. Clips: the ROM
+  (`ArtSource/Shared/Animation/ROM/A_Fighter_ROM.fbx`) and the 9 Mocap clips exported from UE (AssetExportTask,
+  FbxExportOption export_preview_mesh False) to local `work/clips/`. SKEL_Fighter rest orientations equal C001's.
+- S5 found and fixed (in S2/S3): (1) the two baggy pants legs crossed each other 5-7 cm past the midline (S1's
+  inner-leg rays went through the other leg and landed on its far side; the clearance then pushed them further):
+  S2 now sets inner-facing pants back to 1.5 cm off the skin, relaxes them, and clamps each leg 0.1 cm off the
+  midline below the crotch (6 cm under the hip joints; leg side by the body's _l/_r weights: the knees cross the
+  midline in bind); (2) the two shoes overlapped ~2.5-3 cm: each moved outward to 0.6 cm off the midline (sorted by
+  the foot they came from); pants hems pushed 0.4 cm out of the shoes; (3) kept lower-leg skin poked through the
+  pants when the knee bent and showed as specks at the hem: S3 keeps no lower leg now (`XOX_BODYCUT_LEG` 0) and also
+  deletes skin lying inside the pants (the inner thighs S1 missed); (4) hunched poses crumpled the hoodie shoulders,
+  collar and hood: S2 smooths the hoodie/hood weights (10 rounds, faded to none within 4 cm of an opening).
+  Body 16,838 tris now; LOD0 with the outfit 42.9k.
+- S5 result after the fixes (Blender metrics, worst frame per clip): no skin through pants or shoes in any clip but
+  where her hands rest on the pants (ROM arms-down, RoundhouseKickB hand on hip: fingers sink 1-2 cm into the baggy
+  pants); hood self-crossings 3-19 (ClinchDefend 99, was 382); remaining garment self-crossings sit under the
+  surface (sleeve/armpit, crotch, knee backs). UE renders after reimport (`anim_previews/C001_Street_{,Front_,Back_}
+  {Fighter_ROM,LeadJab,CrossPunch,RoundhouseKickB,ClinchDefend}`, sheets `C001_Street_S5_{Side,Front,Back}_sheet.png`,
+  `C001_Street_S5_closeup.png`): no visible clipping in the guard, the ROM or the combat clips. Seen: the hood lies
+  flat on the back and barely reads from behind; ragged white rims on the shoe tops (S1 sneaker projection); dark
+  Meshy texture streaks on the shoulders/collar.
+- S6 (physics bones for hood/hem, design D9/D11): not needed for clipping; only if the director wants the hood to move.
+  6.6 awaits the director's review (tasks.md not ticked).
 
 ### Paint-over kit for the line artist (2026-12-13, not a tasks.md item)
 

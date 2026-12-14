@@ -6,10 +6,12 @@
 Same skeleton, weights, morphs, UVs and material slots as SK_C001_Body_Fight; only faces are removed:
 - a body face is COVERED when the hoodie or the pants has a copy of it (the garments are body copies: their
   `body_index` names the body vertex each garment vertex came from);
+- faces lying wholly inside the pants count as covered too (the inner thighs, which the S1 copies missed);
 - a covered face is deleted only when all its vertices are more than MARGIN cm (along the body surface) from any
   uncovered skin: openings (neck, cuffs, the open hoodie front, the waist) keep a band of skin, so a look into an
   opening never sees through the body;
-- the lower leg inside the baggy pants hem (FOOT_CUT..LEG_KEEP cm) is kept: it shows through the hem gap;
+- no lower leg is kept inside the pants (XOX_BODYCUT_LEG=0, the default since S5): kept shin skin poked through the
+  baggy pants whenever the knee bent, and through the hem as specks; looking up the hem shows the closed shoe top;
 - the feet below FOOT_CUT are deleted (the closed shoes hide them; the heel poked through the shoe).
 Output: <out.fbx> (armature `root` + every mesh of the fight body file, as make_face_shapes exports it),
 <work>/<name>_Body.blend, <name>_Body.json, renders <work>/<name>_Body_{front,back,side,low,cut_front,cut_back}.png.
@@ -31,7 +33,7 @@ NAME = argv[3] if len(argv) > 3 else "C001_Street"
 WORK = os.path.dirname(os.path.abspath(FACE))
 MARGIN = float(os.environ.get("XOX_BODYCUT_MARGIN", 4.0))
 FOOT_CUT = float(os.environ.get("XOX_BODYCUT_FOOT", 8.0))
-LEG_KEEP = float(os.environ.get("XOX_BODYCUT_LEG", 26.0))
+LEG_KEEP = float(os.environ.get("XOX_BODYCUT_LEG", 0.0))
 PARTS = ["Hoodie", "Hood", "Pants", "Shoes"]
 rep = {"margin_cm": MARGIN, "foot_cut_cm": FOOT_CUT, "leg_keep_cm": LEG_KEEP}
 
@@ -62,6 +64,21 @@ for p, k in zip(om.polygons, part_f):
     if PARTS[k] in ("Hoodie", "Pants"):
         covered_keys.add(frozenset(int(bidx[v]) for v in p.vertices))
 covered = np.array([frozenset(f) in covered_keys for f in BF])
+# skin inside the pants that the S1 copies missed (the inner thighs: their rays went astray): a face whose vertices
+# are all inside the pants (behind the nearest pants surface, within 6 cm) counts as covered too
+pf_ = [p for p, k in zip(om.polygons, part_f) if PARTS[k] == "Pants"]
+pv_ = sorted({v for p in pf_ for v in p.vertices})
+rm_ = {v: i for i, v in enumerate(pv_)}
+pbvh = BVHTree.FromPolygons([tuple(OA[v]) for v in pv_], [[rm_[v] for v in p.vertices] for p in pf_])
+inside = np.zeros(nV, bool)
+for i in range(nV):
+    if BA[i, 2] > 80:
+        continue
+    loc, n, _, d = pbvh.find_nearest(Vector(BA[i]), 6.0)
+    inside[i] = loc is not None and (Vector(BA[i]) - loc).dot(n) < -0.05
+extra = np.array([all(inside[v] for v in f) for f in BF]) & ~covered
+covered |= extra
+rep["covered_inside_pants_extra"] = int(extra.sum())
 rep["covered_faces"] = int(covered.sum())
 
 # ---------- distance (along the body surface) from uncovered skin ----------

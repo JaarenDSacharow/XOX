@@ -139,9 +139,9 @@
   "lod_regenerate": true,
   "lod_triangles": [
    10388,
-   2595,
+   2596,
    1297,
-   648
+   649
   ],
   "morphs": 0
  },
@@ -170,10 +170,10 @@
   ],
   "lod_regenerate": true,
   "lod_triangles": [
-   33237,
-   8308,
-   4153,
-   2076
+   32545,
+   8135,
+   4067,
+   2033
   ],
   "morphs": 79,
   "physics_asset": "/Game/Characters/C001/SK_C001_Body_Fight_PhysicsAsset.SK_C001_Body_Fight_PhysicsAsset"
