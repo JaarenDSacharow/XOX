@@ -32,7 +32,7 @@ FACE, OUTFIT, FBX = argv[:3]
 NAME = argv[3] if len(argv) > 3 else "C001_Street"
 WORK = os.path.dirname(os.path.abspath(FACE))
 MARGIN = float(os.environ.get("XOX_BODYCUT_MARGIN", 4.0))
-FOOT_CUT = float(os.environ.get("XOX_BODYCUT_FOOT", 8.0))
+FOOT_CUT = float(os.environ.get("XOX_BODYCUT_FOOT", 14.0))      # 14 (was 8): the heel showed behind the shoe
 LEG_KEEP = float(os.environ.get("XOX_BODYCUT_LEG", 0.0))
 PARTS = ["Hoodie", "Hood", "Pants", "Shoes"]
 rep = {"margin_cm": MARGIN, "foot_cut_cm": FOOT_CUT, "leg_keep_cm": LEG_KEEP}
@@ -109,7 +109,11 @@ while heap:
             dist[j] = nd
             heapq.heappush(heap, (nd, j))
 
-kill = np.array([(c and all(dist[v] > MARGIN for v in f)) or all(z[v] < FOOT_CUT for v in f)
+# near the neck the collar stands off the body: looking down past it showed the cut edge, so the band there is wider
+MARGIN_UP = float(os.environ.get("XOX_BODYCUT_MARGIN_UP", 9.0))
+mv_ = MARGIN + (MARGIN_UP - MARGIN) * np.clip((z - 115.0) / 10.0, 0, 1)
+rep["margin_up_cm"] = MARGIN_UP
+kill = np.array([(c and all(dist[v] > mv_[v] for v in f)) or all(z[v] < FOOT_CUT for v in f)
                  for f, c in zip(BF, covered)])
 rep["deleted_faces"] = int(kill.sum())
 rep["deleted_under_garment"] = int((kill & covered).sum())

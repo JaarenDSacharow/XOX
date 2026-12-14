@@ -240,6 +240,39 @@ for k, okm in ok_part.items():
     rgb[bad] = med
     fixed[PARTS[k]] = {"texels": int(m.sum()), "replaced": int(bad.sum()), "median": [round(float(x), 3) for x in med]}
 rep["bake_fix"] = fixed
+# dark streaks: Meshy painted creases into the hoodie (shoulders, collar, sleeves) and the cel lighting draws its own
+# shadows over them. Above the pocket line (T-pose z > STREAK_Z), hoodie texels much darker than their surroundings
+# (value < STREAK_K x the local mean of the hoodie's non-dark texels, box radius STREAK_R px) take that local colour.
+# The pocket and hem seams below stay.
+STREAK_Z = float(os.environ.get("XOX_OUTFIT_STREAK_Z", 100.0))
+STREAK_K = float(os.environ.get("XOX_OUTFIT_STREAK_K", 0.9))
+STREAK_R = int(os.environ.get("XOX_OUTFIT_STREAK_R", 24))
+fidx = raster(np.arange(len(me.polygons)))
+fz = np.array([OT[list(p.vertices), 2].mean() for p in me.polygons])
+hz = (lab == PARTS.index("Hoodie")) & (fz[np.maximum(fidx, 0)] > STREAK_Z) & (fidx >= 0)
+
+
+def boxmean(val, m, r):
+    """Mean of val over the texels where m, in a (2r+1)^2 box (summed-area table)."""
+    def box(x):
+        c = np.pad(np.cumsum(np.cumsum(x, 0), 1), ((1, 0), (1, 0)))
+        n = x.shape[0]
+        i0 = np.clip(np.arange(n) - r, 0, n)
+        i1 = np.clip(np.arange(n) + r + 1, 0, n)
+        return c[i1][:, i1] - c[i0][:, i1] - c[i1][:, i0] + c[i0][:, i0]
+    cnt = box(m.astype(np.float64))
+    out_ = np.stack([box(val[..., k] * m) for k in range(val.shape[-1])], -1)
+    return out_ / np.maximum(cnt, 1)[..., None], cnt
+
+
+hm_ = lab == PARTS.index("Hoodie")
+val = rgb.max(2)
+loc1, _ = boxmean(rgb, hm_, STREAK_R)
+keep_ = hm_ & (val >= STREAK_K * loc1.max(2))            # second pass: the mean without the dark texels
+loc2, cnt2 = boxmean(rgb, keep_, STREAK_R)
+dark = hz & (val < STREAK_K * loc2.max(2)) & (cnt2 > 0)
+rgb[dark] = loc2[dark]
+rep["streaks_replaced_texels"] = int(dark.sum())
 # empty texture space: grow island colours outward (8 px) then the hoodie pink
 filled = lab >= 0
 for _ in range(8):
@@ -416,6 +449,50 @@ for j in np.where((part_v == PARTS.index("Pants")) & (OA[:, 2] < 16))[0]:
             OA[j, 0] = side[j] * GAP
         pushed += 1
 rep["pants_out_of_shoes"] = pushed
+# ragged edges: the open edges of the hoodie (cuffs, hem, front edge, collar) and of the pants (waist, hems) end in a
+# sawtooth (S1 kept faces by their corners' hits); smooth each edge along itself (Taubin: no shrinking), then relax the
+# row behind it. The shoes' top rims (projected onto Meshy's sneaker collar) are smoothed over their top 3 cm.
+ecount = {}
+for p in me.polygons:
+    for e in p.edge_keys:
+        ecount[e] = ecount.get(e, 0) + 1
+bnb = {}
+for (a_, b_), c in ecount.items():
+    if c == 1 and part_v[a_] == part_v[b_] and PARTS[part_v[a_]] in ("Hoodie", "Pants"):
+        bnb.setdefault(a_, []).append(b_)
+        bnb.setdefault(b_, []).append(a_)
+bv = np.array([v for v, n in bnb.items() if len(n) == 2])
+EDGE_IT = int(os.environ.get("XOX_OUTFIT_EDGE_SMOOTH", 30))
+for _ in range(EDGE_IT):
+    for lam in (0.5, -0.53):
+        M = np.array([OA[bnb[v]].mean(0) for v in bv])
+        OA[bv] += lam * (M - OA[bv])
+ring = np.array(sorted({k for v in bv for k in onb[v] if k not in bnb}))
+for _ in range(3):
+    if len(ring):
+        M = np.array([OA[onb[k]].mean(0) for k in ring])
+        OA[ring] += 0.5 * (M - OA[ring])
+rep["edge_smoothed_verts"] = int(len(bv))
+for sgn in (1, -1):
+    sj = np.where(shoe & (np.sign(OT[:, 0]) == sgn))[0]
+    top = OA[sj, 2].max()
+    w_ = np.clip((OA[sj, 2] - (top - 3.0)) / 1.5, 0, 1)
+    for _ in range(10):
+        for lam in (0.5, -0.53):
+            M = np.array([OA[onb[j]].mean(0) for j in sj])
+            OA[sj] += lam * w_[:, None] * (M - OA[sj])
+rep["shoe_top_smoothed"] = True
+# the smoothing must not pull the soft pieces back under the skin
+off = ((OA - BA[bidx]) * NA[bidx]).sum(1)
+for k, p in enumerate(PARTS):
+    if p in CLEAR:
+        m = (part_v == k) & (off < CLEAR[p])
+        OA[m] += NA[bidx[m]] * (CLEAR[p] - off[m])[:, None]
+# ... and that push must not take the pants legs back across the midline (her thighs touch): clamp again
+w = np.clip((CROTCH - OA[:, 2]) / 6.0, 0, 1) * (part_v == PARTS.index("Pants")) * (side != 0)
+cross = (OA[:, 0] * side < GAP) & (w > 0)
+OA[cross, 0] = OA[cross, 0] + w[cross] * (side[cross] * GAP - OA[cross, 0])
+rep["pants_midline_clamped_after_smoothing"] = int(cross.sum())
 # hood: rebuilt on the finished bind-pose hoodie (same grid and vertex order as the T copy that reserved its UVs)
 hoodie_f = [f for k, f in enumerate(OF) if fpart[k] == PARTS.index("Hoodie")]
 hbvh = BVHTree.FromPolygons([Vector(v) for v in OA], hoodie_f)

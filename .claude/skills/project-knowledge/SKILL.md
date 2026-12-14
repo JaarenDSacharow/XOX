@@ -54,17 +54,17 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14: 6.6 street outfit, S1-S5 done; awaiting the director's review)
+## Handoff (updated 2026-12-14: 6.6 street outfit done, textures cleaned)
 
-**Progress:** 31 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
+**Progress:** 32 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
-sign-off; 6.6 street outfit (in progress, below); 9.x sign-offs. No LFS locks are held.
-**Next:** the director's notes on 6.6 (below; S6 only if wanted), or act on notes, or on the line artist's paint-over when it comes back
+sign-off; 9.x sign-offs. No LFS locks are held.
+**Next:** act on notes, the open items above, or the line artist's paint-over when it comes back, or act on notes, or on the line artist's paint-over when it comes back
 (`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X:
 ask for one PSD back first and check it applies). Remaining close-up problems (2)-(5) below are still open.
 
-### Task 6.6 street outfit (started 2026-12-14): S1-S5 done, S6 optional (director: S1 look acceptable, build a real hood)
+### Task 6.6 street outfit (2026-12-14): done (S1-S5 + texture cleanup; S6 optional) (director: S1 look acceptable, build a real hood)
 
 Decisions taken (defaults, report to the director): source = the existing street Meshy model
 (`01_Blockout/meshy/work/C001_Street_meshy_v2.glb/.blend`, local; no new credits); it already lines up with the game
@@ -155,8 +155,17 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   `C001_Street_S5_closeup.png`): no visible clipping in the guard, the ROM or the combat clips. Seen: the hood lies
   flat on the back and barely reads from behind; ragged white rims on the shoe tops (S1 sneaker projection); dark
   Meshy texture streaks on the shoulders/collar.
-- S6 (physics bones for hood/hem, design D9/D11): not needed for clipping; only if the director wants the hood to move.
-  6.6 awaits the director's review (tasks.md not ticked).
+- Texture/edge cleanup (director, 2026-12-14): S2 removes Meshy's painted creases above the pocket line (hoodie
+  texels darker than 0.9 x the local mean of non-dark hoodie texels, 24 px box, T-pose z > 100 -> that local colour;
+  `XOX_OUTFIT_STREAK_K/R/Z`), Taubin-smooths every open hoodie/pants edge along itself (30 rounds, `XOX_OUTFIT_EDGE_SMOOTH`;
+  the sawtooth hems, cuffs and lapels showed the shoe/skin in their notches) and the shoes' top 3 cm, then redoes the
+  clearance AND the pants midline clamp (the clearance pushed the inner legs back across where the thighs touch).
+  S3: feet/ankles cut below 14 cm (`XOX_BODYCUT_FOOT`, was 8: the heel showed behind the shoe) and a wider skin band
+  near the neck (`XOX_BODYCUT_MARGIN_UP` 9 cm above 115-125 cm: looking past the standing collar showed the cut edge).
+  Body 17,082 tris, LOD0 with the outfit 43.2k. The flecks left at the collarbone are the fight body's own texture
+  (the paint-over's job).
+- S6 (physics bones for hood/hem, design D9/D11): not done; only if the director wants the hood to move.
+  **6.6 marked done (director, 2026-12-14).**
 
 ### Paint-over kit for the line artist (2026-12-13, not a tasks.md item)
 
