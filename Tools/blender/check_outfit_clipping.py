@@ -47,6 +47,23 @@ out.parent = arm
 for m in out.modifiers:
     if m.type == "ARMATURE":
         m.object = arm
+# the hood's physics bones (S2 adds them to the outfit's armature; the street body's has none): rebuilt from S2's
+# report, at rest here (the clips do not drive them; UE swings them)
+_hb = json.load(open(os.path.splitext(OUTFITBL)[0] + ".json")).get("hood_bones")
+if _hb:
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    _inv, _prev = arm.matrix_world.inverted(), arm.data.edit_bones[_hb["parent"]]
+    _J = np.array(_hb["joints_cm"])
+    _d = (_J[-1] - _J[0]) / np.linalg.norm(_J[-1] - _J[0])       # one orientation for the chain, as S2 builds it
+    for k, nm in enumerate(_hb["bones"]):
+        b = arm.data.edit_bones.new(nm)
+        b.head = _inv @ Vector(_J[k])
+        b.tail = _inv @ Vector(_J[k] + _d * np.linalg.norm(_J[k + 1] - _J[k]))
+        b.align_roll(_inv.to_3x3() @ Vector((0.0, 1.0, 0.0)))
+        b.parent, b.use_connect = _prev, False
+        _prev = b
+    bpy.ops.object.mode_set(mode="OBJECT")
 for pb in arm.pose.bones:
     pb.rotation_mode = "QUATERNION"
 

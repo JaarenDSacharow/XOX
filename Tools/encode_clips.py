@@ -1,6 +1,7 @@
 """Turn Tools/ue/render_clips.py frame folders into labelled MP4s (sRGB-encodes the linear captures once).
 
   python Tools/encode_clips.py            -> Tools/ue/out/anim_previews/<clip>.mp4 (+ frames deleted unless --keep)
+  --manifest <name>.json   another manifest in that folder (render_pie.py writes <prefix>manifest.json)
 """
 import json
 import os
@@ -13,7 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(__file__), "ue", "out", "anim_previews")
 FPS = 30
-man = json.load(open(os.path.join(OUT, "manifest.json")))
+MAN = sys.argv[sys.argv.index("--manifest") + 1] if "--manifest" in sys.argv else "manifest.json"
+man = json.load(open(os.path.join(OUT, MAN)))
 try:
     font = ImageFont.truetype("arial.ttf", 22)
 except OSError:

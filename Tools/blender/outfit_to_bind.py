@@ -563,6 +563,74 @@ if WSMOOTH:
         t = sum(m.values()) or 1.0
         W[j] = {g: w_ / t for g, w_ in m.items()}
     rep["weight_smooth"] = {"rounds": WSMOOTH, "edge_cm": WS_EDGE, "smoothed_verts": int((a_ > 0).sum())}
+# hood physics bones (design D9/D11, 6.6 S6): a chain hood_01..hood_N down the hood's centre line, from HOOD_ROOT_ROW
+# of the grid to the tip, parented to the body bone that carries the hood's top. Hood vertices below the chain root
+# move to the chain (weight peaks mid-bone, blends across joints), faded in over the first half bone; the rim and
+# the sides by the neck (above the root) keep the body weights. UE swings the chain (AnimDynamics, ABP_C001_Outfit).
+HOOD_BONES = int(os.environ.get("XOX_HOOD_BONES", 3))
+HOOD_ROOT_ROW = int(os.environ.get("XOX_HOOD_ROOT_ROW", 3))
+if HOOD_BONES:
+    NT_, NS_ = xox_hood.NT, xox_hood.NS
+    G_ = OA[hood_idx].reshape(NS_, NT_, 3)
+    col = G_[:, NT_ // 2]
+    rr = np.linspace(HOOD_ROOT_ROW, NS_ - 1, HOOD_BONES + 1)
+    J_ = np.array([col[int(np.floor(r))] + (r - np.floor(r)) * (col[min(int(np.floor(r)) + 1, NS_ - 1)] -
+                                                                 col[int(np.floor(r))]) for r in rr])
+    root_v = hood_idx[HOOD_ROOT_ROW * NT_ + NT_ // 2]
+    hparent = max(W[root_v].items(), key=lambda kv: kv[1])[0]
+    bpy.context.view_layer.objects.active = arm
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.data.edit_bones
+    inv = arm.matrix_world.inverted()
+    prev = eb[hparent]
+    hnames = []
+    # ONE orientation for the whole chain (root -> tip direction): AnimDynamics takes a chained body's joint frame
+    # as identity relative to its parent body (rest = straight chain), so bent rest joints get pulled straight and
+    # clamped. The heads still sit on the hood's curve; the mesh does not care about bone orientation.
+    cdir = (J_[-1] - J_[0]) / np.linalg.norm(J_[-1] - J_[0])
+    for k in range(HOOD_BONES):
+        b = eb.new(f"hood_{k + 1:02d}")
+        b.head = inv @ Vector(J_[k])
+        b.tail = inv @ Vector(J_[k] + cdir * np.linalg.norm(J_[k + 1] - J_[k]))
+        b.align_roll(inv.to_3x3() @ Vector((0.0, 1.0, 0.0)))      # local Z = straight back (out of the back)
+        b.parent, b.use_connect, b.use_deform = prev, False, True
+        prev = b
+        hnames.append(b.name)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # chain parameter t (0 at the root joint, HOOD_BONES at the tip) by height along the chain
+    jz = J_[:, 2]
+    hz_ = OA[hood_idx, 2]
+    t_ = np.interp(-hz_, -jz, np.arange(HOOD_BONES + 1.0), left=0.0, right=float(HOOD_BONES))
+    t_[hz_ > jz[0]] = 0.0
+    # feathered: in over HOOD_RAMP bones below the root, and out toward the hood's sides (|theta| from SIDE0 to 1 of
+    # the grid's half width), which keep following the shoulders; a hard edge creased in hunched poses (clinch)
+    RAMP = float(os.environ.get("XOX_HOOD_RAMP", 1.5))
+    SIDE0 = float(os.environ.get("XOX_HOOD_SIDE0", 0.35))
+    free = np.clip(t_ / RAMP, 0, 1)
+    free = free * free * (3 - 2 * free)
+    tv_ = np.abs((np.arange(len(hood_idx)) % NT_) / (NT_ - 1) * 2 - 1)
+    side = np.clip((tv_ - SIDE0) / (1 - SIDE0), 0, 1)
+    free = free * (1 - side * side * (3 - 2 * side))
+    for q, j in enumerate(hood_idx):
+        if free[q] <= 0:
+            continue
+        s = np.clip(t_[q] - 0.5, 0, HOOD_BONES - 1)
+        b0 = int(min(np.floor(s), HOOD_BONES - 2)) if HOOD_BONES > 1 else 0
+        u = float(np.clip(s - b0, 0, 1)) if HOOD_BONES > 1 else 0.0
+        cw = {hnames[b0]: 1 - u}
+        if HOOD_BONES > 1 and u > 0:
+            cw[hnames[b0 + 1]] = u
+        m = {g: (1 - free[q]) * w_ for g, w_ in W[j].items()}
+        for g, w_ in cw.items():
+            m[g] = m.get(g, 0.0) + free[q] * w_
+        m = {g: w_ for g, w_ in m.items() if w_ >= 0.01}
+        tt = sum(m.values())
+        W[j] = {g: w_ / tt for g, w_ in m.items()}
+    rep["hood_bones"] = {"bones": hnames, "parent": hparent, "joints_cm": np.round(J_, 2).tolist(),
+                         "free_verts": int((free > 0).sum()), "fully_free": int((free >= 1).sum())}
 groups = {}
 for j in range(nO):
     for gname, w in W[j].items():

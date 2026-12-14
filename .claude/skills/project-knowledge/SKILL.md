@@ -54,17 +54,18 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14: 6.6 street outfit done, textures cleaned)
+## Handoff (updated 2026-12-14: 6.6 street outfit done, hood physics bones added)
 
 **Progress:** 32 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
 sign-off; 9.x sign-offs. No LFS locks are held.
-**Next:** act on notes, the open items above, or the line artist's paint-over when it comes back, or act on notes, or on the line artist's paint-over when it comes back
+**Next:** the director reviews the hood physics (`Tools/ue/out/anim_previews/C001_StreetHood_*.mp4`); act on notes, the
+open items above, or on the line artist's paint-over when it comes back
 (`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X:
 ask for one PSD back first and check it applies). Remaining close-up problems (2)-(5) below are still open.
 
-### Task 6.6 street outfit (2026-12-14): done (S1-S5 + texture cleanup; S6 optional) (director: S1 look acceptable, build a real hood)
+### Task 6.6 street outfit (2026-12-14): done (S1-S5 + texture cleanup + S6 hood physics) (director: S1 look acceptable, build a real hood)
 
 Decisions taken (defaults, report to the director): source = the existing street Meshy model
 (`01_Blockout/meshy/work/C001_Street_meshy_v2.glb/.blend`, local; no new credits); it already lines up with the game
@@ -164,8 +165,30 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   near the neck (`XOX_BODYCUT_MARGIN_UP` 9 cm above 115-125 cm: looking past the standing collar showed the cut edge).
   Body 17,082 tris, LOD0 with the outfit 43.2k. The flecks left at the collarbone are the fight body's own texture
   (the paint-over's job).
-- S6 (physics bones for hood/hem, design D9/D11): not done; only if the director wants the hood to move.
   **6.6 marked done (director, 2026-12-14).**
+- S6 hood physics (director, 2026-12-14; design D9/D11; no hem bones):
+  - Bones: S2 adds `hood_01..03` under `spine_05` down the hood's centre line (grid row 3 to the tip, 135 -> 117 cm),
+    ALL WITH ONE ORIENTATION (root -> tip): AnimDynamics takes a chained body's joint frame as identity to its parent,
+    so a bent rest chain is pulled straight (the tip stood 24 deg off the back). Weights: hood vertices below the root
+    blend to the chain, ramped in over 1.5 bones and faded out toward the hood's sides (|theta| 0.35 -> 1,
+    `XOX_HOOD_RAMP/SIDE0`): a hard edge creased in the clinch hunch. The clip check rebuilds the bones (at rest) from
+    the S2 json.
+  - UE: importing a mesh with new bones merges them into SKEL_Fighter IN MEMORY ONLY; `import_character.py` now saves
+    the skeleton (lock `SKEL_Fighter.uasset` first; 95 bones). `ABP_C001_Outfit` (`Tools/ue/abp_c001_outfit.dsl`, written
+    over MCP, AnimBlueprintDslToolset): CopyPoseFromMesh (attached parent) -> AnimDynamics on hood_02..03 (hood_01
+    follows the spine: simulated it stood up at the nape) in spine_05's space -> output. BP_C001_Fighter: Outfit
+    component anim class = that ABP, no leader pose, OnlyTickPoseWhenRendered. AnimDynamics pitfalls (engine source):
+    each PhysicsBodyDefinition must name its BoundBone (unnamed ones are dropped and rebuilt with defaults); the angular
+    spring's AngularTarget defaults to zero (no spring); a chained body's spring target is in SIM space (set to the
+    hood's rest Y in spine_05 space, re-read it after a hood rebuild); TwistAxis defaults to X (set Y, the bone axis).
+  - Checking: `Tools/ue/render_pie.py` renders in Simulate (fixed 30 fps step, `-UseFixedTimeStep -FPS=30`), camera
+    can follow a bone (`XOX_FOLLOW`), logs every hood bone's swing per frame (`<prefix>hood_swing.json`).
+    `render_clips.py` cannot show it: Sequencer evaluates only the animated mesh in the editor world, so a component
+    with its own AnimBP stays in the bind pose there; with XOX_STREET it now gives the outfit leader pose (hood at
+    rest) and binds the body component only (an actor binding drove the outfit too). Result: rest within ~2 deg, roundhouse swings out 35 deg (the limit), punches 7-12,
+    clinch no flips. Blender clip check: hood metrics at or below S5 but ClinchDefend hood self 117 (was 99).
+    Review: `anim_previews/C001_StreetHood_{Fighter_ROM,RoundhouseKickB,LeadJab,CrossPunch,ClinchDefend,
+    LongLeftSideStep}.mp4`, sheet `C001_StreetHood_S6_sheet.png`.
 
 ### Paint-over kit for the line artist (2026-12-13, not a tasks.md item)
 

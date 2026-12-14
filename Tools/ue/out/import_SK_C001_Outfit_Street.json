@@ -17,6 +17,8 @@
   "/Game/Characters/_Shared/SKEL_Fighter"
  ],
  "new_skeletons": [],
+ "skeleton_bones": 95,
+ "skeleton_saved": true,
  "mesh_skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
  "morph_targets": [],
  "pass": true

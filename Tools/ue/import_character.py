@@ -72,12 +72,18 @@ t.save = True
 t.options = build_options()
 unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
 after = skeletons()
+# a mesh with bones the shared skeleton lacks (C001's hood physics bones) merges them into SKEL_Fighter in memory
+# only: save the skeleton too, or the AnimBPs never see those bones (lock SKEL_Fighter.uasset before such an import)
+_skel = eal.load_asset(SKELETON)
+_skel_bones = len(unreal.AnimPoseExtensions.get_bone_names(unreal.AnimPoseExtensions.get_reference_pose(_skel)))
+_skel_saved = bool(eal.save_loaded_asset(_skel, only_if_is_dirty=True))
 
 mesh = eal.load_asset(f"{DEST}/{NAME}")
 rep = {
     "fbx": FBX, "asset": f"{DEST}/{NAME}", "imported": list(t.imported_object_paths),
     "skeletons_before": before, "skeletons_after": after,
     "new_skeletons": [s for s in after if s not in before],
+    "skeleton_bones": _skel_bones, "skeleton_saved": _skel_saved,
     "mesh_skeleton": mesh.skeleton.get_path_name() if mesh and mesh.skeleton else None,
 }
 rep["morph_targets"] = [m_.get_name() for m_ in mesh.get_editor_property("morph_targets")] if mesh else []

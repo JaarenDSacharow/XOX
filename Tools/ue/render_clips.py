@@ -129,6 +129,12 @@ def start_job(i):
             if STREET:
                 a.set_editor_property("StreetOutfit", True)
                 a.call_method("ApplyOutfit")              # construction ran before the flag was set
+                # the outfit runs its own AnimBP (copy pose + hood physics, 6.6 S6), which never evaluates under
+                # Sequencer in the editor world (it would stay in the bind pose): follow the body by leader pose here,
+                # hood at rest. Hood motion: Tools/ue/render_pie.py (Simulate).
+                for oc in a.get_components_by_class(unreal.SkeletalMeshComponent):
+                    if oc.get_name().startswith("Outfit"):
+                        oc.set_leader_pose_component(a.get_editor_property("mesh"))
             c = a.get_editor_property("mesh")              # the body (the outfit is a second skeletal mesh component)
             if SHOW_VOLUMES:
                 state.setdefault("extra", []).extend(show_volumes(a))
@@ -151,7 +157,9 @@ def start_job(i):
     ls.set_playback_start(0)
     ls.set_playback_end(int(round(length * FPS)) + 1)
     for a, c, L, clip in acts:
-        bnd = ls.add_possessable(a)
+        # a fighter Blueprint: bind the body component only. An actor binding's animation track drives EVERY skeletal
+        # mesh of the actor, which would take the street outfit off its own AnimBP (copy pose + hood physics).
+        bnd = ls.add_possessable(c) if ACTOR_BP else ls.add_possessable(a)
         trk = bnd.add_track(unreal.MovieSceneSkeletalAnimationTrack)
         sec = trk.add_section()
         prm = sec.get_editor_property("params")
