@@ -60,10 +60,13 @@ These are not obvious from the code:
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
 sign-off; 9.x sign-offs. No LFS locks are held.
-**Next:** the director will revisit the rebuilt hood (`Tools/ue/out/anim_previews/C001_StreetHood_{Back,Side}_*.mp4`,
-`C001_StreetHood_{Back,Side}_review.png`, `C001_StreetHood_neck_close.png`); act on notes, the
-(`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X:
-ask for one PSD back first and check it applies). Remaining close-up problems (2)-(5) below are still open.
+**Next:** the director will revisit the rebuilt street hood (commit `bc96f2e`; review
+`Tools/ue/out/anim_previews/C001_StreetHood_{Back,Side}_*.mp4`, `C001_StreetHood_{Back,Side}_review.png`,
+`C001_StreetHood_neck_close.png`; known: one tiny skin spot at the rim in the cross punch's hardest head turn, the
+ROM arms-overhead poses push the hoodie shoulders into the hood's sides). Otherwise act on notes, the open items
+above, or on the line artist's paint-over when it comes back (`python Tools/paintover.py apply`, review
+`work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X: ask for one PSD back first and check it
+applies). Remaining close-up problems (2)-(5) below are still open.
 
 ### Task 6.6 street outfit (2026-12-14): done (S1-S5 + texture cleanup + S6 hood physics) (director: S1 look acceptable, build a real hood)
 
@@ -106,6 +109,12 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   the shrugging shoulders and skin came through). 2,016 tris. Bind: hood x hoodie 12, self 12, skin 0.
   Clip check (no physics): skin x hood jab 4, roundhouses 11/54, cross 200, clinch 282/594 (mostly hidden under the
   surface); one tiny skin spot left at the rim side in the cross punch's hardest head turn (UE back view f29).
+  Rebuild after any hood change: S1 (`build_street_outfit.py`: the grid's UV space) -> S2 (`outfit_to_bind.py`; lock
+  the FBX) -> `Tools/ue/setup_c001_street.py` (in the open editor over MCP, or headless with the editor closed; lock
+  the outfit/body/MI/texture/SKEL_Fighter assets) -> re-read the hood's rest Y in spine_05 space and put it in
+  `Tools/ue/abp_c001_outfit.dsl` (AngularTarget of hood_03, plus the bone lengths in BoxExtents/LocalJointOffset) ->
+  write it over MCP (AnimBlueprintDslToolset.Write), compile, save -> `render_pie.py` side + back sets. Quick Blender
+  look: render the A blend's neck from 5 views next to the Meshy model (the sheets above were made that way).
 - S2 `Tools/blender/outfit_to_bind.py -- <work>/C001_Street_T.blend <work>/C001_Fight_face.blend
   <C001_Street_meshy_v2.blend> <03_Export>/SK_C001_Outfit_Street.fbx` (~30 s, OPTIX): smart-project UVs per piece,
   join (face attribute `part`), average island scale + pack (23.4 px/cm at 4K, body 23.9); Cycles bake of the
@@ -491,6 +500,16 @@ Renders (a separate editor instance; `render_clips.py` loads RigGym and quits th
 - each run rewrites `anim_previews/manifest.json`; merge the two runs' manifests before `python Tools/encode_clips.py --keep`.
 
 ### Lessons from this review (to avoid repeating)
+
+- Look at the thing before tuning its physics: the first hood swung correctly but was a flat sheet the same colour as
+  the hoodie, invisible from every angle; the director saw no hood and no movement. Compare against the design
+  (Meshy views) before adding motion.
+- Editor-world previews (`render_clips.py`, Sequencer) never evaluate a second component's own AnimBP; use
+  `render_pie.py` (Simulate, fixed step) for anything driven by an AnimBP or physics.
+- Clip-check counts for a garment that is meant to fold (a rolled rim, a hem tuck) mislead: read the worst-frame
+  renders. Per-vertex pushes out of a surface fold neighbouring rows; cast rows along non-crossing rays instead.
+- A stray `inspect.py` in the scratch folder shadowed Python's stdlib (numpy failed to import): never name scratch
+  scripts after stdlib modules.
 
 - **First check every joint against the sculpt** (textured bind render, ruler, joint markers): 12 passes on the knee
   were wasted because its joint was 6 cm too low. Never tune weights before the joints are confirmed.
