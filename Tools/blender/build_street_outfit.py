@@ -19,8 +19,9 @@ body under it can be hidden by the same index.
    sneaker the same way, collapse-decimated to XOX_SHOE_TRIS, kept 0.3 cm outside the foot; body_index = nearest foot
    vertex. The pants hem is pushed 0.4 cm outside the shoes.
 3. Relax + reproject (XOX_OUTFIT_RELAX rounds): Laplacian smoothing of the garment, then each vertex snaps back onto
-   the garment surface (nearest point within reach), so Meshy's fold noise does not crumple the quads. Vertices that
-   never hit are carried by their neighbours' smoothed displacement.
+   the garment surface (nearest point within 1.5 cm; only vertices that hit), so Meshy's fold noise does not crumple
+   the quads. Vertices that never hit (filled holes: shoulder tops stand out of Meshy's hoodie; pants under the hoodie)
+   are carried by their neighbours' smoothed displacement.
 Writes <out_dir>/<name>_T.blend (objects <name>_Hoodie/_Pants/_Shoes with an int attribute `body_index` and a vertex
 colour `meshy` sampled from the Meshy texture), <name>_T.json and preview renders <name>_T_{front,side,back,34}.png.
 """
@@ -35,6 +36,9 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import xox_hood  # noqa: E402
+
 argv = sys.argv[sys.argv.index("--") + 1:]
 SRC, STREET, OUT = argv[0], argv[1], argv[2]
 NAME = argv[3] if len(argv) > 3 else "C001_Street"
@@ -43,13 +47,16 @@ rep = {"source": os.path.basename(STREET)}
 
 # garment: reach (cm) along the body normal, minimum offset, kept body height range (z, T pose)
 GARMENTS = {
-    "Hoodie": {"reach": 14.0, "clear": 0.5, "z": (80.0, 144.0), "depth": 6.0},
+    "Hoodie": {"reach": 14.0, "clear": 0.5, "z": (80.0, 142.0), "depth": 6.0, "smooth": 8},
     "Pants": {"reach": 16.0, "clear": 0.4, "z": (3.0, 100.0)},
 }
 SHOE_TRIS = int(os.environ.get("XOX_SHOE_TRIS", 2400))   # both shoes
 SHOE_TOP = 12.0                                           # foot proxy: body faces below this height (cm)
 DEPTH = 3.0          # rays start this far inside the body: Meshy cloth that hugs the skin can sit just inside ours
                      # (hoodie: 6 cm, Rin's shoulders and upper back stand up to ~5 cm out of the Meshy hoodie)
+SHOULDER_SMOOTH = int(os.environ.get("XOX_OUTFIT_SHOULDER_SMOOTH", 12))
+CLEAN_MIN, CLEAN_MAX = 0.8, 2.0          # hoodie offset (cm) in the shoulder / collar clean zone
+DESPIKE = float(os.environ.get("XOX_OUTFIT_DESPIKE", 1.2))   # cm from the neighbours' median offset
 CHEST_DMIN = float(os.environ.get("XOX_OUTFIT_CHEST_DMIN", 0.9))    # on the chest front, pink closer than this is the top's stripe, not the hoodie
 
 
@@ -154,6 +161,11 @@ def bary_of(p, tri):
     return np.clip(np.array([1 - v - w, v, w]), 0, 1)
 
 
+def smooth01(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 def smooth_field(F, verts, fixed, iters):
     """Average F over vertex neighbours within `verts` (set mask), keeping `fixed` rows."""
     F = F.copy()
@@ -167,6 +179,15 @@ def smooth_field(F, verts, fixed, iters):
     return F
 
 
+fadj = {}
+for fi_, f in enumerate(BF):
+    for a, b_ in zip(f, f[1:] + f[:1]):
+        fadj.setdefault((min(a, b_), max(a, b_)), []).append(fi_)
+fn_all = [[] for _ in BF]
+for fl in fadj.values():
+    if len(fl) == 2:
+        fn_all[fl[0]].append(fl[1])
+        fn_all[fl[1]].append(fl[0])
 objs, GEO = {}, {}
 for gname, cfg in GARMENTS.items():
     sel = np.where(CLASS[gname])[0]
@@ -222,16 +243,38 @@ for gname, cfg in GARMENTS.items():
         fc = np.array([BV[f].mean(0) for f in BF])
         fth = (np.degrees(np.arctan2(fc[:, 1], fc[:, 0])) % 360 // 15).astype(int)
         keep |= (BFM == body_slot) & (np.abs(fc[:, 0]) < 22) & (fc[:, 2] > 80) & (fc[:, 2] <= waist[fth])
-    # fill pinholes / drop specks by face adjacency (twice)
-    fadj = {}
-    for fi_, f in enumerate(BF):
-        for a, b_ in zip(f, f[1:] + f[:1]):
-            fadj.setdefault((min(a, b_), max(a, b_)), []).append(fi_)
-    fn = [[] for _ in BF]
-    for fl in fadj.values():
-        if len(fl) == 2:
-            fn[fl[0]].append(fl[1])
-            fn[fl[1]].append(fl[0])
+    # fill pinholes / drop specks by face adjacency
+    fn = fn_all
+    if gname == "Hoodie":
+        # holes: body faces in the hoodie's band that miss (shoulder tops stand out of Meshy's hoodie, the hood lump
+        # hides the upper back) are filled when their uncovered patch does not reach an opening (front of the chest,
+        # neck, below the hem, hands)
+        fc = np.array([BV[f].mean(0) for f in BF])
+        band = (BFM == body_slot) & (fc[:, 2] > zlo) & (fc[:, 2] < zhi)
+        opening = (~band) | ((fc[:, 1] < -3) & (np.abs(fc[:, 0]) < 14) & (fc[:, 2] > 85)) | (np.abs(fc[:, 0]) > 59)
+        seen = np.zeros(len(BF), bool)
+        filled = 0
+        for s0 in np.where(band & ~keep)[0]:
+            if seen[s0]:
+                continue
+            st, comp, opn = [s0], [], False
+            seen[s0] = True
+            while st:
+                k = st.pop()
+                comp.append(k)
+                for j in fn_all[k]:
+                    if keep[j]:
+                        continue
+                    if opening[j]:
+                        opn = True
+                        continue
+                    if not seen[j]:
+                        seen[j] = True
+                        st.append(j)
+            if not opn:
+                keep[comp] = True
+                filled += len(comp)
+        rep["hoodie_holes_filled_faces"] = filled
     for _ in range(4):
         cnt = np.array([sum(keep[j] for j in fn[k]) for k in range(len(BF))])
         deg = np.array([len(fn[k]) for k in range(len(BF))])
@@ -271,16 +314,98 @@ for gname, cfg in GARMENTS.items():
             nb = nbrs[i][gv[nbrs[i]]]
             if len(nb) >= 2:
                 Q[i] = 0.5 * P[i] + 0.5 * P[nb].mean(0)
-        for i in np.where(gv)[0]:
-            loc, hn, fi, d = gbvh.find_nearest(Vector(Q[i]), 3.0)
+        for i in np.where(gv & hit)[0]:                      # filled vertices follow their neighbours only
+            loc, hn, fi, d = gbvh.find_nearest(Vector(Q[i]), 1.5)
             if loc is not None:
                 Q[i] = np.array(loc)
                 HF[i] = sel[fi]
         P = Q
+    # despike: an offset far from its neighbours' median (stray hits on Meshy's hood lump / folds) takes the median,
+    # then a gentle smoothing of the offset field (clean cel bands; big folds survive)
+    D = P - BV
+    nsp = 0
+    for _ in range(3):
+        for i in np.where(gv)[0]:
+            nb = nbrs[i][gv[nbrs[i]]]
+            if len(nb) >= 3:
+                med = np.median(D[nb], axis=0)
+                if np.linalg.norm(D[i] - med) > DESPIKE:
+                    D[i] = med
+                    nsp += 1
+    for _ in range(cfg.get("smooth", 2)):
+        G = D.copy()
+        for i in np.where(gv)[0]:
+            nb = nbrs[i][gv[nbrs[i]]]
+            if len(nb) >= 2:
+                G[i] = 0.5 * D[i] + 0.5 * D[nb].mean(0)
+        D = G
+    if gname == "Hoodie":
+        # shoulder caps and collar: Meshy is unreliable there (its sleeve tops sit inside Rin's shoulders, its collar
+        # is a crumpled lump under the head), and big noisy offsets rotate badly on the way to the bind pose. There
+        # the hoodie becomes a clean even layer: offset along the body normal = the smoothed normal offset, clamped to
+        # 0.8-2.0 cm, blended in by a feathered zone weight (shoulders |x| 8-36 cm above 118 cm; collar within 13 cm
+        # of the neck axis above 132 cm, not the hood's lapel line)
+        ax = np.abs(BV[:, 0])
+        w_sh = smooth01((ax - 6) / 4) * (1 - smooth01((ax - 36) / 8)) * smooth01((BV[:, 2] - 116) / 6)
+        w_nk = (1 - smooth01((np.hypot(BV[:, 0], BV[:, 1]) - 11) / 4)) * smooth01((BV[:, 2] - 130) / 4)
+        wz = np.maximum(w_sh, w_nk) * gv
+        on = (D * BN).sum(1)
+        on_s = smooth_field(on[:, None], gv, np.zeros(nV, bool), 10)[:, 0]
+        Dn = BN * np.clip(on_s, CLEAN_MIN, CLEAN_MAX)[:, None]
+        D = D * (1 - wz[:, None]) + Dn * wz[:, None]
+        zone = gv & (wz > 0)
+        for _ in range(SHOULDER_SMOOTH):
+            G = D.copy()
+            for i in np.where(zone)[0]:
+                nb = nbrs[i][gv[nbrs[i]]]
+                if len(nb) >= 2:
+                    G[i] = D[i] + wz[i] * (D[nb].mean(0) - D[i])
+            D = G
+        rep["hoodie_clean_zone_vertices"] = int((wz > 0.5).sum())
+    P = BV + D
+    rep[f"{gname}_despiked"] = nsp
     # clearance: never inside the body's own offset (pushed out along the body normal)
     out_d = ((P - BV) * BN).sum(1)
     low = gv & (out_d < clear)
     P[low] += BN[low] * (clear - out_d[low])[:, None]
+    if gname == "Hoodie":
+        # the open front's edge follows the body quads (a sawtooth): snap it to Meshy's lapel line. x_edge(z) = the
+        # inner edge of Meshy's front hoodie faces per 2 cm band (3rd percentile of |x|, per side, smoothed); boundary
+        # vertices of the opening go onto it, other front vertices are kept outside it
+        zb = np.arange(84, 142, 2.0)
+        fr = CLASS["Hoodie"] & (cen[:, 1] < -4)
+        xe = {}
+        for sgn in (1, -1):
+            e = []
+            for z0 in zb:
+                m = fr & (np.abs(cen[:, 2] - z0) < 1.0) & (np.sign(cen[:, 0]) == sgn)
+                e.append(np.percentile(np.abs(cen[m, 0]), 3) if m.sum() > 20 else np.nan)
+            e = np.array(e)
+            e = np.where(np.isnan(e), np.nanmedian(e), e)
+            for _ in range(3):
+                e[1:-1] = 0.25 * e[:-2] + 0.5 * e[1:-1] + 0.25 * e[2:]
+            xe[sgn] = e
+        rep["lapel_edge_cm"] = {"z": zb[::4].tolist(), "x_left": np.round(xe[1][::4], 1).tolist(),
+                                "x_right": np.round(-xe[-1][::4], 1).tolist()}
+        ecount = {}
+        for k in faces:
+            f = BF[k]
+            for a, b_ in zip(f, f[1:] + f[:1]):
+                key = (min(a, b_), max(a, b_))
+                ecount[key] = ecount.get(key, 0) + 1
+        bnd = np.zeros(nV, bool)
+        for (a, b_), c in ecount.items():
+            if c == 1:
+                bnd[a] = bnd[b_] = True
+        front = gv & (BV[:, 1] < -2) & (np.abs(BV[:, 0]) < 20) & (BV[:, 2] > 84) & (BV[:, 2] < 140)
+        nsn = 0
+        for i in np.where(front)[0]:
+            sgn = 1 if P[i, 0] >= 0 else -1
+            x_e = np.interp(P[i, 2], zb, xe[sgn])
+            if bnd[i] or abs(P[i, 0]) < x_e:
+                P[i, 0] = sgn * x_e
+                nsn += 1
+        rep["lapel_vertices_snapped"] = nsn
     GEO[gname] = dict(faces=faces, gv=gv, P=P, gbvh=gbvh, sel=sel, hit=hit, cand=cand, big=big)
 
 # ---------- layering: hoodie outside the pants (same body vertex, offset along its normal) ----------
@@ -333,6 +458,37 @@ for gname in GARMENTS:
                   "offset_cm_p50_p95_max": [round(float(x), 2) for x in np.percentile(off, [50, 95, 100])],
                   "components": int(len(big))}
     print("[XOX]", gname, rep[gname], flush=True)
+
+# ---------- hood (director 2026-12-14: a real hood instead of Meshy's bump; see xox_hood.py). Built here only to
+# reserve its UV space; outfit_to_bind.py rebuilds it on the bind-pose hoodie (same grid, same vertex order).
+hoodie = objs["Hoodie"]
+hbvh = BVHTree.FromObject(hoodie, bpy.context.evaluated_depsgraph_get())
+hidx = np.zeros(len(hoodie.data.vertices), np.int32)
+hoodie.data.attributes["body_index"].data.foreach_get("value", hidx)
+HVc = np.array([tuple(v.co) for v in hoodie.data.vertices])
+HP_, hhits, miss = xox_hood.grid(hbvh)
+hbi = [int(hidx[int(np.argmin(((HVc - q) ** 2).sum(1)))]) for q in hhits]
+hfaces = xox_hood.faces()
+hme = bpy.data.meshes.new(f"{NAME}_Hood")
+hme.from_pydata(HP_.tolist(), [], hfaces)
+hme.update()
+# winding: outward (away from the neck axis)
+hcen = np.array([HP_[f].mean(0) for f in hfaces])
+fl = sum(1 for p_, c_ in zip(hme.polygons, hcen) if Vector(p_.normal).dot(Vector((c_[0], c_[1], 0))) < 0)
+if fl > len(hfaces) / 2:
+    hme.flip_normals()
+hme.attributes.new("body_index", "INT", "POINT").data.foreach_set("value", np.array(hbi, np.int32))
+hcolv = np.tile(np.array([[0.91, 0.56, 0.63, 1.0]], np.float32), (len(HP_), 1))
+hme.color_attributes.new("meshy", "FLOAT_COLOR", "POINT").data.foreach_set("color", hcolv.ravel())
+hme.uv_layers.new(name="UVMap")
+for p_ in hme.polygons:
+    p_.use_smooth = True
+hood = bpy.data.objects.new(f"{NAME}_Hood", hme)
+sc.collection.objects.link(hood)
+objs["Hood"] = hood
+rep["Hood"] = {"triangles": 2 * len(hfaces), "vertices": len(HP_), "rays_missed": miss,
+               "theta_deg": xox_hood.THETA, "top_cm": xox_hood.TOP, "tip_cm": xox_hood.TIP, "rim_offset_cm": xox_hood.RIM}
+print("[XOX] Hood", rep["Hood"], flush=True)
 
 # ---------- shoes: a closed, smoothed foot proxy pushed out onto the Meshy sneaker (the body foot's toes crumple when
 # projected, and Meshy's sneaker surface is too holed to cut out directly)
@@ -470,7 +626,7 @@ pants.data.update()
 rep["layer_Pants_over_Shoes"] = {"pushed": npush}
 print("[XOX] Shoes", rep["Shoes"], flush=True)
 
-rep["triangles_total"] = sum(rep[g]["triangles"] for g in ("Hoodie", "Pants", "Shoes"))
+rep["triangles_total"] = sum(rep[g]["triangles"] for g in ("Hoodie", "Hood", "Pants", "Shoes"))
 
 
 # ---------- previews: Meshy colours on the garments over the grey body ----------
@@ -497,7 +653,8 @@ cam.data.type = "ORTHO"
 cam.data.ortho_scale = 175
 for view, loc, tgt, osc in (("front", (0, -600, 85), (0, 0, 85), 175), ("side", (600, 0, 85), (0, 0, 85), 175),
                             ("back", (0, 600, 85), (0, 0, 85), 175), ("34", (420, -420, 95), (0, 0, 85), 175),
-                            ("chest", (150, -400, 118), (0, 0, 115), 60), ("feet", (120, -300, 40), (0, 0, 10), 50)):
+                            ("chest", (150, -400, 118), (0, 0, 115), 60), ("feet", (120, -300, 40), (0, 0, 10), 50),
+                            ("hood", (250, 350, 150), (0, 0, 132), 60), ("hood_side", (400, 0, 132), (0, 0, 132), 60)):
     cam.data.ortho_scale = osc
     cam.location = Vector(loc)
     cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()

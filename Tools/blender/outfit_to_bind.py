@@ -1,0 +1,431 @@
+"""6.6 S2: the C001 street outfit shells -> one skinned mesh in the Fighter bind pose, textured, exported to FBX.
+
+  blender -b --python Tools/blender/outfit_to_bind.py -- <work>/C001_Street_T.blend <work>/C001_Fight_face.blend \
+      <C001_Street_meshy_v2.blend> <03_Export>/SK_C001_Outfit_Street.fbx [name]
+
+1. UVs: each piece (hoodie, hood, pants, shoes) smart-projected, joined into one mesh (face attribute `part`),
+   islands packed into one 4K map (one material slot, MI_<name>_Outfit: the body has 5, the limit is 6).
+2. BaseColor baked in the T pose from the street Meshy model (Cycles, selected-to-active, short rays). Texels whose
+   colour does not belong to their piece (pants under the hoodie hem catch the hoodie; the hood catches Meshy's hair
+   lump) take the piece's median colour. -> <work>/textures/T_<name>_Outfit_BC.png
+3. T -> bind: every hoodie/hood/pants vertex rides its body vertex (`body_index`): offset carried by the body's local
+   frame (normal + edge tangent) from the T body (<work>'s Base_T) to the bind body (C001_Fight_face.blend); shoes
+   move rigidly with each foot (Kabsch); the hood is rebuilt on the finished bind-pose hoodie (xox_hood.py). The hoodie and hood above the chest are relaxed in the
+   bind pose (the shoulders fold as the arms come down; an even offset on a fold crumples). Then clearance along the bind normals (hoodie and hood
+   0.5 cm, pants 0.4 cm) and the hoodie kept 0.5 cm outside the pants.
+4. Weights: each vertex copies its body vertex's weights (the body's MakeHuman weights; shoes: nearest foot vertex).
+5. Export: armature `root` + SK_<name>_Outfit (same FBX settings as the body), <work>/<name>_A.blend, <name>_A.json,
+   renders <work>/<name>_A_{front,34,back,side}.png (outfit textured over the fight body).
+"""
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import xox_hood  # noqa: E402
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+TBL, FACE, STREET, FBX = argv[:4]
+NAME = argv[4] if len(argv) > 4 else "C001_Street"
+WORK = os.path.dirname(os.path.abspath(TBL))
+TEXD = os.path.join(WORK, "textures")
+os.makedirs(TEXD, exist_ok=True)
+RES = int(os.environ.get("XOX_OUTFIT_RES", 4096))
+PARTS = ["Hoodie", "Hood", "Pants", "Shoes"]
+CLEAR = {"Hoodie": 0.5, "Hood": 0.5, "Pants": 0.4}
+RELAX_A = int(os.environ.get("XOX_OUTFIT_RELAX_A", 6))
+rep = {"res": RES}
+
+# ---------- bind body (face.blend) ----------
+bpy.ops.wm.open_mainfile(filepath=FACE)
+sc = bpy.context.scene
+arm = bpy.data.objects["root"]
+fbody = bpy.data.objects[next(o.name for o in bpy.data.objects if o.name.endswith("_Body") and o.type == "MESH")]
+bm_ = fbody.data
+nV = len(bm_.vertices)
+BA = np.array([tuple(fbody.matrix_world @ v.co) for v in bm_.vertices])
+gnames = {g.index: g.name for g in fbody.vertex_groups}
+BW = [[(gnames[g.group], g.weight) for g in v.groups if g.weight > 1e-4] for v in bm_.vertices]
+BF = [list(p.vertices) for p in bm_.polygons]
+nbr = [set() for _ in range(nV)]
+for f in BF:
+    for a, b in zip(f, f[1:] + f[:1]):
+        nbr[a].add(b)
+        nbr[b].add(a)
+nb0 = np.array([min(s) if s else i for i, s in enumerate(nbr)])
+
+
+def vnormals(V):
+    N = np.zeros_like(V)
+    for f in BF:
+        p = V[f]
+        n = np.cross(p[1] - p[0], p[2] - p[0])
+        if len(f) == 4:
+            n = n + np.cross(p[2] - p[0], p[3] - p[0])
+        N[f] += n
+    return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+
+
+def frames(V):
+    N = vnormals(V)
+    t = V[nb0] - V
+    t -= (t * N).sum(1)[:, None] * N
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    b = np.cross(N, t)
+    return np.stack([t, b, N], axis=2), N       # columns t, b, n
+
+
+# ---------- T objects ----------
+with bpy.data.libraries.load(TBL) as (src, dst):
+    dst.objects = [f"{NAME}_{p}" for p in PARTS] + [n for n in src.objects if n.endswith("_Base_T")]
+tobjs = {}
+for o in dst.objects:
+    sc.collection.objects.link(o)
+    tobjs[o.name] = o
+bodyT = next(o for n, o in tobjs.items() if n.endswith("_Base_T"))
+BT = np.array([tuple(bodyT.matrix_world @ v.co) for v in bodyT.data.vertices])
+assert len(BT) == nV, "T body and bind body differ in vertex count"
+bodyT.hide_render = True
+
+# ---------- 1. UVs, join ----------
+pieces = []
+for k, p in enumerate(PARTS):
+    o = tobjs[f"{NAME}_{p}"]
+    o.data.attributes.new("part", "INT", "FACE").data.foreach_set("value", np.full(len(o.data.polygons), k, np.int32))
+    bpy.ops.object.select_all(action="DESELECT")
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, area_weight=0.0,
+                             scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    pieces.append(o)
+bpy.ops.object.select_all(action="DESELECT")
+for o in pieces:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = pieces[0]
+bpy.ops.object.join()
+out = pieces[0]
+out.name = out.data.name = f"SK_{NAME}_Outfit"
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.select_all(action="SELECT")
+bpy.ops.uv.average_islands_scale()                      # one texel density for all pieces
+bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
+bpy.ops.object.mode_set(mode="OBJECT")
+me = out.data
+nO = len(me.vertices)
+part_f = np.zeros(len(me.polygons), np.int32)
+me.attributes["part"].data.foreach_get("value", part_f)
+bidx = np.zeros(nO, np.int32)
+me.attributes["body_index"].data.foreach_get("value", bidx)
+part_v = np.zeros(nO, np.int32)
+for p in me.polygons:
+    part_v[list(p.vertices)] = part_f[p.index]
+OT = np.array([tuple(out.matrix_world @ v.co) for v in me.vertices])
+rep["vertices"] = nO
+rep["triangles"] = {PARTS[k]: int(sum(len(p.vertices) - 2 for p in me.polygons if part_f[p.index] == k))
+                    for k in range(len(PARTS))}
+rep["triangles"]["total"] = sum(rep["triangles"].values())
+_uv = np.zeros(len(me.loops) * 2)
+me.uv_layers.active.data.foreach_get("uv", _uv)
+_uv = _uv.reshape(-1, 2)
+_a3 = _au = 0.0
+for p in me.polygons:
+    li = list(p.loop_indices)
+    for k in range(1, len(li) - 1):
+        a, b, c = _uv[li[0]], _uv[li[k]], _uv[li[k + 1]]
+        _au += abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+    _a3 += p.area
+rep["texel_density_px_per_cm"] = round(float(math.sqrt(_au / _a3) * RES), 2)
+
+# ---------- 2. bake BaseColor from the street Meshy (T pose) ----------
+mat = bpy.data.materials.new(f"MI_{NAME}_Outfit")
+mat.use_nodes = True
+me.materials.clear()
+me.materials.append(mat)
+img = bpy.data.images.new(f"T_{NAME}_Outfit_BC", RES, RES, alpha=True)
+img.generated_color = (1, 0, 1, 1)
+nt = mat.node_tree
+tn = nt.nodes.new("ShaderNodeTexImage")
+tn.image = img
+nt.nodes.active = tn
+with bpy.data.libraries.load(STREET) as (src, dst):
+    dst.objects = ["Body"]
+meshy = dst.objects[0]
+sc.collection.objects.link(meshy)
+meshy.hide_render = True
+sc.render.engine = "CYCLES"
+try:
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for dt in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = dt
+            prefs.get_devices()
+            if any(d.type == dt for d in prefs.devices):
+                for d in prefs.devices:
+                    d.use = d.type == dt
+                sc.cycles.device = "GPU"
+                rep["device"] = dt
+                break
+        except Exception:
+            continue
+except Exception:
+    pass
+sc.cycles.samples = 4
+bk = sc.render.bake
+bk.use_selected_to_active, bk.use_cage = True, False
+bk.cage_extrusion, bk.max_ray_distance = 1.2, 2.5
+bk.use_pass_direct = bk.use_pass_indirect = False
+bk.use_pass_color = True
+bpy.ops.object.select_all(action="DESELECT")
+meshy.select_set(True)
+out.select_set(True)
+bpy.context.view_layer.objects.active = out
+bpy.ops.object.bake(type="DIFFUSE", margin=0)
+BC = np.array(img.pixels[:], np.float32).reshape(RES, RES, 4)
+
+
+def raster(values_per_face):
+    """Per-texel face value (-1 outside islands)."""
+    lab = np.full((RES, RES), -1, np.int32)
+    uvd = me.uv_layers.active.data
+    for p in me.polygons:
+        pts = [np.array(uvd[li].uv) * RES for li in p.loop_indices]
+        for k in range(1, len(pts) - 1):
+            a, b, c = pts[0], pts[k], pts[k + 1]
+            x0, x1 = int(max(min(a[0], b[0], c[0]) - 1, 0)), int(min(max(a[0], b[0], c[0]) + 2, RES))
+            y0, y1 = int(max(min(a[1], b[1], c[1]) - 1, 0)), int(min(max(a[1], b[1], c[1]) + 2, RES))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            xs, ys = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(d) < 1e-12:
+                continue
+            l1 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / d
+            l2 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / d
+            inside = (l1 >= -0.02) & (l2 >= -0.02) & (1 - l1 - l2 >= -0.02)
+            sub = lab[y0:y1, x0:x1]
+            sub[inside] = values_per_face[p.index]
+    return lab
+
+
+lab = raster(part_f)
+rgb = BC[..., :3]
+mx, mn = rgb.max(2), rgb.min(2)
+sat = (mx - mn) / np.maximum(mx, 1e-6)
+hue = np.degrees(np.arctan2(np.sqrt(3) * (rgb[..., 1] - rgb[..., 2]), 2 * rgb[..., 0] - rgb[..., 1] - rgb[..., 2])) % 360
+miss = (rgb[..., 0] > 0.95) & (rgb[..., 1] < 0.05) & (rgb[..., 2] > 0.95)      # magenta = no hit
+pinkish = ((hue > 318) | (hue < 8)) & (sat > 0.18) & (mx > 0.25)
+greyish = (sat < 0.18) & (mx > 0.12) & (mx < 0.65)
+white = (sat < 0.12) & (mx > 0.3)
+ok_part = {0: pinkish, 1: pinkish, 2: greyish, 3: white}
+fixed = {}
+for k, okm in ok_part.items():
+    m = lab == k
+    if PARTS[k] == "Hood":
+        okm = np.zeros_like(okm)                 # rebuilt in the bind pose: flat hoodie pink (median below)
+    good = m & okm & ~miss
+    med = np.median(rgb[good], axis=0) if good.any() else np.array(fixed.get("Hoodie", {}).get("median",
+                                                                                            [0.9, 0.55, 0.6]))
+    bad = m & ~good
+    rgb[bad] = med
+    fixed[PARTS[k]] = {"texels": int(m.sum()), "replaced": int(bad.sum()), "median": [round(float(x), 3) for x in med]}
+rep["bake_fix"] = fixed
+# empty texture space: grow island colours outward (8 px) then the hoodie pink
+filled = lab >= 0
+for _ in range(8):
+    grow = ~filled
+    acc = np.zeros_like(rgb)
+    cnt = np.zeros(filled.shape)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        sh_f = np.roll(filled, (dy, dx), (0, 1))
+        sh_c = np.roll(rgb, (dy, dx), (0, 1))
+        acc += sh_c * sh_f[..., None]
+        cnt += sh_f
+    new = grow & (cnt > 0)
+    rgb[new] = acc[new] / cnt[new][:, None]
+    filled |= new
+rgb[~filled] = fixed["Hoodie"]["median"]
+BC[..., :3] = rgb
+BC[..., 3] = 1
+img.pixels = BC.ravel()
+img.filepath_raw = os.path.join(TEXD, f"T_{NAME}_Outfit_BC.png")
+img.file_format = "PNG"
+img.save()
+rep["texture"] = img.filepath_raw
+bpy.data.objects.remove(meshy)
+
+# ---------- 3. T -> bind ----------
+FT, NT_ = frames(BT)
+FA, NA = frames(BA)
+OA = OT.copy()
+def kabsch(P, Q):
+    pc, qc = P.mean(0), Q.mean(0)
+    H = (P - pc).T @ (Q - qc)
+    U, S, Vt = np.linalg.svd(H)
+    d = np.sign(np.linalg.det(Vt.T @ U.T))
+    R = Vt.T @ np.diag([1, 1, d]) @ U.T
+    return R, qc - R @ pc
+
+
+soft = ~np.isin(part_v, [PARTS.index("Shoes"), PARTS.index("Hood")])
+for j in np.where(soft)[0]:
+    i = bidx[j]
+    local = FT[i].T @ (OT[j] - BT[i])
+    OA[j] = BA[i] + FA[i] @ local
+
+
+
+
+shoe = part_v == PARTS.index("Shoes")
+rep["shoe_rigid_fit_cm"] = {}
+for side, sgn in (("l", 1), ("r", -1)):
+    fv = np.where((BT[:, 2] < 12) & (np.sign(BT[:, 0]) == sgn))[0]
+    R, t = kabsch(BT[fv], BA[fv])
+    res = np.linalg.norm((BT[fv] @ R.T + t) - BA[fv], axis=1)
+    rep["shoe_rigid_fit_cm"][side] = round(float(np.percentile(res, 95)), 2)
+    sj = shoe & (np.sign(OT[:, 0]) == sgn)
+    OA[sj] = OT[sj] @ R.T + t
+# the shoulders fold as the arms come down: an even offset on a fold overlaps itself (crumples). Relax the hoodie and
+# hood above the chest (feathered from 118 to 126 cm) in the bind pose, then the clearance below puts it back outside.
+onb = [set() for _ in range(nO)]
+for e in me.edges:
+    a, b = e.vertices
+    onb[a].add(b)
+    onb[b].add(a)
+onb = [np.array(sorted(x)) for x in onb]
+up = part_v == PARTS.index("Hoodie")
+wr = np.clip((OA[:, 2] - 118) / 8, 0, 1) * up
+for _ in range(RELAX_A):
+    G = OA.copy()
+    for j in np.where(wr > 0)[0]:
+        if len(onb[j]) >= 2:
+            G[j] = OA[j] + 0.5 * wr[j] * (OA[onb[j]].mean(0) - OA[j])
+    OA = G
+rep["bind_relax_iters"] = RELAX_A
+# untangle: faces folded against the body under them (face normal . carrying body normals < 0.3) get their vertices
+# relaxed, repeatedly, until none are left (or 20 rounds)
+OF = [list(p.vertices) for p in me.polygons]
+fpart = part_f
+soft_f = ~np.isin(fpart, [PARTS.index("Shoes"), PARTS.index("Hood")])
+folded_hist = []
+for _ in range(20):
+    bad = np.zeros(nO, bool)
+    nf = 0
+    for k, f in enumerate(OF):
+        if not soft_f[k]:
+            continue
+        q = OA[f]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        if len(f) == 4:
+            n = n + np.cross(q[2] - q[0], q[3] - q[0])
+        n /= max(np.linalg.norm(n), 1e-9)
+        nb_ = NA[bidx[f]].mean(0)
+        if n @ nb_ < 0.3:
+            bad[f] = True
+            nf += 1
+    folded_hist.append(nf)
+    if nf == 0:
+        break
+    G = OA.copy()
+    grow = bad.copy()
+    for j in np.where(bad)[0]:
+        grow[onb[j]] = True
+    for j in np.where(grow)[0]:
+        if len(onb[j]) >= 2:
+            G[j] = 0.3 * OA[j] + 0.7 * OA[onb[j]].mean(0)
+    OA = G
+rep["folded_faces_per_round"] = folded_hist
+rep["folded_faces_by_part"] = {PARTS[k]: int(sum(1 for i_, f in enumerate(OF) if fpart[i_] == k and (bad[f].all())))
+                               for k in range(len(PARTS))}
+_bc = np.array([OA[f].mean(0) for i_, f in enumerate(OF) if soft_f[i_] and bad[f].all()])
+rep["folded_face_centres_sample"] = np.round(_bc[::max(1, len(_bc) // 12)], 1).tolist() if len(_bc) else []
+# clearance (along the bind normal of the carrying body vertex) + hoodie over pants
+off = ((OA - BA[bidx]) * NA[bidx]).sum(1)
+for k, p in enumerate(PARTS):
+    if p in CLEAR:
+        m = (part_v == k) & (off < CLEAR[p])
+        OA[m] += NA[bidx[m]] * (CLEAR[p] - off[m])[:, None]
+        rep[f"clearance_pushed_{p}"] = int(m.sum())
+off = ((OA - BA[bidx]) * NA[bidx]).sum(1)
+pants_off = np.full(nV, -1e9)
+pm = part_v == PARTS.index("Pants")
+np.maximum.at(pants_off, bidx[pm], off[pm])
+hm = (part_v == PARTS.index("Hoodie")) & (off < pants_off[bidx] + 0.5)
+OA[hm] += NA[bidx[hm]] * (pants_off[bidx[hm]] + 0.5 - off[hm])[:, None]
+rep["hoodie_over_pants_pushed"] = int(hm.sum())
+# hood: rebuilt on the finished bind-pose hoodie (same grid and vertex order as the T copy that reserved its UVs)
+hoodie_f = [f for k, f in enumerate(OF) if fpart[k] == PARTS.index("Hoodie")]
+hbvh = BVHTree.FromPolygons([Vector(v) for v in OA], hoodie_f)
+HPa, hhits, hmiss = xox_hood.grid(hbvh)
+hood_idx = np.where(part_v == PARTS.index("Hood"))[0]
+assert len(hood_idx) == len(HPa), "hood grid size changed"
+OA[hood_idx] = HPa
+hv = np.where(part_v == PARTS.index("Hoodie"))[0]
+for q, j in zip(hhits, hood_idx):
+    bidx[j] = bidx[hv[int(np.argmin(((OA[hv] - q) ** 2).sum(1)))]]
+rep["hood_rays_missed"] = hmiss
+for j, v in enumerate(me.vertices):
+    v.co = out.matrix_world.inverted() @ Vector(OA[j])
+me.update()
+
+# ---------- 4. weights ----------
+out.vertex_groups.clear()
+groups = {}
+for j in range(nO):
+    for gname, w in BW[bidx[j]]:
+        if gname not in groups:
+            groups[gname] = out.vertex_groups.new(name=gname)
+        groups[gname].add([j], w, "REPLACE")
+out.parent = arm
+out.matrix_parent_inverse = arm.matrix_world.inverted()
+md = out.modifiers.new("Armature", "ARMATURE")
+md.object = arm
+rep["weight_groups"] = len(groups)
+for p in me.polygons:
+    p.use_smooth = True
+# lining: a second UV-free hint for UE (back faces show the lining colour; set in the material)
+
+# ---------- 5. renders, export ----------
+sc.render.engine = "BLENDER_WORKBENCH"
+shd = sc.display.shading
+shd.light, shd.color_type, shd.show_cavity = "STUDIO", "TEXTURE", False
+for o in bpy.data.objects:
+    if o.type == "MESH":
+        o.hide_render = not (o == out or o == fbody or o.name.endswith(("_Hair", "_Gloves", "_Choker")) or
+                             o.name.startswith("helper-"))
+bodyT.hide_render = True
+sc.render.resolution_x, sc.render.resolution_y = 900, 1000
+cam = bpy.data.objects.get("Cam") or bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+if cam.name not in sc.collection.objects:
+    sc.collection.objects.link(cam)
+sc.camera = cam
+cam.data.type = "ORTHO"
+cam.data.ortho_scale = 180
+for view, loc in (("front", (0, -600, 85)), ("34", (420, -420, 95)), ("back", (0, 600, 85)), ("side", (600, 0, 85))):
+    cam.location = Vector(loc)
+    cam.rotation_euler = (Vector((0, 0, 85)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    sc.render.filepath = os.path.join(WORK, f"{NAME}_A_{view}.png")
+    bpy.ops.render.render(write_still=True)
+bpy.data.objects.remove(bodyT)
+os.makedirs(os.path.dirname(os.path.abspath(FBX)), exist_ok=True)
+bpy.ops.object.select_all(action="DESELECT")
+arm.select_set(True)
+out.select_set(True)
+bpy.ops.export_scene.fbx(filepath=FBX, use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
+                         primary_bone_axis="Y", secondary_bone_axis="X", bake_anim=False, mesh_smooth_type="FACE",
+                         use_armature_deform_only=False, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
+                         axis_forward="-Z", axis_up="Y", use_tspace=True, use_mesh_modifiers=False)
+rep["fbx"] = FBX
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, f"{NAME}_A.blend"))
+json.dump(rep, open(os.path.join(WORK, f"{NAME}_A.json"), "w"), indent=1)
+print("[XOX] outfit to bind:", json.dumps(rep))

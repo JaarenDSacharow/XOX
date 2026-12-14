@@ -54,17 +54,17 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14, end of session: 6.6 street outfit started, stage S1 garment shells)
+## Handoff (updated 2026-12-14: 6.6 street outfit, S1 shells + real hood + S2 bind/texture/FBX done)
 
 **Progress:** 31 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
 sign-off; 6.6 street outfit (in progress, below); 9.x sign-offs. No LFS locks are held.
-**Next:** 6.6 stage S2 (below), or act on notes, or on the line artist's paint-over when it comes back
+**Next:** 6.6 stage S3 (below), or act on notes, or on the line artist's paint-over when it comes back
 (`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X:
 ask for one PSD back first and check it applies). Remaining close-up problems (2)-(5) below are still open.
 
-### Task 6.6 street outfit (started 2026-12-14): S1 garment shells built, S2-S6 to do
+### Task 6.6 street outfit (started 2026-12-14): S1 + S2 done, S3-S6 to do (director: S1 look acceptable, build a real hood)
 
 Decisions taken (defaults, report to the director): source = the existing street Meshy model
 (`01_Blockout/meshy/work/C001_Street_meshy_v2.glb/.blend`, local; no new credits); it already lines up with the game
@@ -86,13 +86,26 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   `meshy`), `C001_Street_T.json`, renders `C001_Street_T_{front,side,back,34,chest,feet}.png`, review sheet
   `C001_Street_T_sheet.png` (top: Meshy street, bottom: game shells). Triangles: hoodie 3,548, pants 3,204,
   shoes 2,400 = 9,152 (LOD0 with the body 51.6k <= 60k).
-- S1 known issues: hoodie collar edges ragged at the neck and the lapel edges follow body quads (staircase); the
-  hood is a bump on the back (Meshy's hood is a lump, no real hood shape); lapels ~1 cm narrower than Meshy at the
-  waist; shoes slightly lumpy; the hood/drawstrings have no geometry of their own.
-- S2 next: carry the shells to the bind A pose (per-vertex body frames T -> bind, body indices from
-  `C001_Fight_face.blend`), weights = the body vertex's weights (shoes: nearest foot vertex), one UV layout for the
-  three pieces + bake BaseColor from the Meshy street texture (plus a lining colour on back faces), export
-  `03_Export/SK_C001_Outfit_Street.fbx`.
+- S1 later fixes: hoodie holes filled where the uncovered patch does not reach an opening (shoulder tops); filled
+  vertices follow neighbours (no reprojection); despike (offset > 1.2 cm from the neighbours' median); shoulder caps +
+  collar become an even 0.8-2.0 cm layer (feathered zone; Meshy unreliable there, and big offsets crumple in the
+  bind pose); the open front's edge snapped to Meshy's lapel line (x_edge(z) per side); hoodie offset smoothing 8.
+- Hood (director: build a real one): `Tools/blender/xox_hood.py`, a 37x17 grid around the neck axis (theta +-60,
+  top 140, tip 117 cm, rim 4 cm off the back = the opening) ray-cast onto the hoodie. S1 builds it in T only to
+  reserve its UV space; S2 REBUILDS it on the bind-pose hoodie (moving it between poses folded its sides). Flat hoodie
+  pink texture. 1,152 tris.
+- S2 `Tools/blender/outfit_to_bind.py -- <work>/C001_Street_T.blend <work>/C001_Fight_face.blend
+  <C001_Street_meshy_v2.blend> <03_Export>/SK_C001_Outfit_Street.fbx` (~30 s, OPTIX): smart-project UVs per piece,
+  join (face attribute `part`), average island scale + pack (23.4 px/cm at 4K, body 23.9); Cycles bake of the
+  Meshy BaseColor in T (cage 1.2 / ray 2.5), texels whose colour does not fit their piece -> the piece's median,
+  8 px dilation -> `work/textures/T_C001_Street_Outfit_BC.png` (local). T -> bind: body-vertex frames (normal +
+  edge tangent), shoes Kabsch per foot (p95 0.24 cm); hoodie relaxed above the chest in bind (6), untangle of faces
+  folded against the body (0 left), clearance, hoodie over pants; weights copied from the body vertex (22 groups);
+  armature `root`, body FBX settings. Output: `03_Export/SK_C001_Outfit_Street.fbx` (tracked, LFS), local
+  `work/C001_Street_A.blend/.json`, renders `work/C001_Street_A_{front,34,back,side}.png`. 10,388 tris (hoodie
+  3,632, hood 1,152, pants 3,204, shoes 2,400); LOD0 with the body ~52.9k.
+- Still visible: small dark specks of Meshy texture at the collar; the lining is not coloured yet (do it in the UE
+  material: back faces, TwoSidedSign); the body foot pokes through the shoe heel (goes with S3's hidden feet).
 - S3 body variant with the covered faces deleted (`SK_C001_Body_Street`, keep the ankle/lower leg inside the pants
   hem visible), S4 UE import + outfit swap (leader pose) in `BP_C001_Fighter`, S5 clipping check through the ROM and
   combat clips (garment vs body penetration per frame), S6 physics bones for hood/hem (design D9/D11) only if the ROM
