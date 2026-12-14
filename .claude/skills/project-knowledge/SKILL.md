@@ -54,17 +54,17 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14: 6.6 street outfit, S1 + S2 + S3 body variant done)
+## Handoff (updated 2026-12-14: 6.6 street outfit, S1-S4 done (in UE, swap in BP_C001_Fighter))
 
 **Progress:** 31 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
 sign-off; 6.6 street outfit (in progress, below); 9.x sign-offs. No LFS locks are held.
-**Next:** 6.6 stage S4 (below; needs the UE editor + MCP), or act on notes, or on the line artist's paint-over when it comes back
+**Next:** 6.6 stage S5 clipping check (below), or act on notes, or on the line artist's paint-over when it comes back
 (`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X:
 ask for one PSD back first and check it applies). Remaining close-up problems (2)-(5) below are still open.
 
-### Task 6.6 street outfit (started 2026-12-14): S1-S3 done, S4-S6 to do (director: S1 look acceptable, build a real hood)
+### Task 6.6 street outfit (started 2026-12-14): S1-S4 done, S5-S6 to do (director: S1 look acceptable, build a real hood)
 
 Decisions taken (defaults, report to the director): source = the existing street Meshy model
 (`01_Blockout/meshy/work/C001_Street_meshy_v2.glb/.blend`, local; no new credits); it already lines up with the game
@@ -116,7 +116,18 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   (8-12 cm) sit outside the shoe in bind, under the pants. Local: `work/C001_Street_Body.blend/.json`, renders
   `work/C001_Street_Body_{cut_front,cut_back,cut_side,front,side,low,neck}.png`, sheet `C001_Street_Body_sheet.png`.
   Renders use back faces ON: the cut back view shows the inside of the front.
-- Still to do: S4 UE import + outfit swap (leader pose) in `BP_C001_Fighter`, S5 clipping check through the ROM and
+- S4 (UE, open editor over MCP): `create_cel_materials.py` rerun (M_XOX_Cel gained `UseLining` + `LiningColor`:
+  back faces (TwoSidedSign) take the lining colour and the flipped normal; default off), then
+  `Tools/ue/setup_c001_street.py` (imports both FBX with the standard profile, T_C001_Street_Outfit_BC,
+  MI_C001_Street_Outfit two-sided + UseLining, outline, LOD0-3: outfit 10,388/2,595/1,297/648; street body 33,237 at
+  LOD0 incl. hair/gloves, 79 morphs (CS_LegUp_L/R dropped: their skin is gone), the fight physics asset).
+  BP_C001_Fighter: component `Outfit` (SkeletalMeshComponent under Mesh, SK_C001_Outfit_Street, hidden), bool
+  `StreetOutfit` (instance editable, category Outfit), function `ApplyOutfit` (body asset Street/Fight, outfit leader
+  pose = Mesh, visibility = StreetOutfit), called first in the construction script. At runtime: set StreetOutfit then
+  call ApplyOutfit. Python can't rerun construction scripts on a spawned actor: `a.call_method("ApplyOutfit")`.
+  `render_clips.py`: `XOX_STREET=1` (with XOX_ACTOR_BP) wears the street outfit; the BP's body is read with
+  `get_editor_property("mesh")` (get_component_by_class may return the Outfit now).
+- Still to do: S5 clipping check through the ROM and
   combat clips (garment vs body penetration per frame), S6 physics bones for hood/hem (design D9/D11) only if the ROM
   needs them.
 

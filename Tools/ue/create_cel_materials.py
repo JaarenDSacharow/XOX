@@ -6,7 +6,8 @@ Creates in /Game/Characters/_Shared/Materials:
                         ILM.R specular, stepped rim, ILM.A inner lines, face shadow map (SDF) path,
                         damage + emotion masks (bruise / cut / redness, blush / sweat; task 7.4): growth fields in
                         UV1 thresholded by per-character amounts read from Custom Primitive Data:
-                        0 BruiseAmount, 1 CutAmount, 2 RednessAmount, 3 BlushAmount, 4 SweatAmount
+                        0 BruiseAmount, 1 CutAmount, 2 RednessAmount, 3 BlushAmount, 4 SweatAmount;
+                        garment lining (task 6.6): UseLining = 1 colours back faces LiningColor (two-sided MI)
   M_XOX_Outline         Inverted-hull overlay: two-sided masked, back faces only, pushed out along the normal,
                         width scaled by camera distance and vertex colour R
   MI_XOX_Cel_RefSkin / MI_XOX_Outline_Default  test instances; applied to SK_FighterRef_F (+ overlay)
@@ -136,6 +137,10 @@ inputs = {
     "InkCrush": scalar("InkCrush", 0.0, 960),       # 0 = off; 1 = near-black texels (lashes, liner) crushed to black
     "InkLow": scalar("InkLow", 0.006, 1020),        # linear luminance: below = full ink
     "InkHigh": scalar("InkHigh", 0.045, 1080),      # linear luminance: above = untouched (sRGB ~0.24)
+    # two-sided garments (task 6.6): with UseLining = 1 back faces show LiningColor, lit from the flipped normal
+    "TSS": node(unreal.MaterialExpressionTwoSidedSign, -1500, 1860),
+    "UseLining": scalar("UseLining", 0.0, 1920),
+    "LiningColor": vec("LiningColor", unreal.LinearColor(0.36, 0.093, 0.13, 1), 1980),   # sRGB #A15666
 }
 HLSL = r"""
 float3 n = normalize(N);
@@ -145,6 +150,8 @@ float4 baseS = Texture2DSample(BaseTex, BaseTexSampler, UV);
 float3 base  = baseS.rgb * BaseTint.rgb;
 float3 shade = Texture2DSample(ShadeTex, ShadeTexSampler, UV).rgb * ShadeTint.rgb;
 float4 ilm   = lerp(float4(0, 0.5, 0, 1), Texture2DSample(ILMTex, ILMTexSampler, UV), UseILM);
+// garment lining: back faces of a two-sided garment (UseLining) take the lining colour and the flipped normal
+if (UseLining > 0.5 && TSS < 0) { base = LiningColor.rgb; shade = LiningColor.rgb * ShadeTint.rgb; n = -n; }
 // ink crush: thin dark lines (lashes, liner) blur to grey at game resolution; pull near-black back to black
 float lb = dot(baseS.rgb * BaseTint.rgb, float3(0.2126, 0.7152, 0.0722));
 float inkf = lerp(1.0, saturate((lb - InkLow) / max(InkHigh - InkLow, 1e-4)), InkCrush);

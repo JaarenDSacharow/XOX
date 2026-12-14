@@ -1,0 +1,23 @@
+{
+ "fbx": "C:\\DEV\\XOX\\ArtSource\\Characters\\C001_Rin\\03_Export\\SK_C001_Outfit_Street.fbx",
+ "asset": "/Game/Characters/C001/SK_C001_Outfit_Street",
+ "imported": [
+  "/Game/Characters/C001/SK_C001_Outfit_Street.SK_C001_Outfit_Street"
+ ],
+ "skeletons_before": [
+  "/Game/Characters/C901/body_final_v3_Skeleton",
+  "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+  "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+  "/Game/Characters/_Shared/SKEL_Fighter"
+ ],
+ "skeletons_after": [
+  "/Game/Characters/C901/body_final_v3_Skeleton",
+  "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+  "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+  "/Game/Characters/_Shared/SKEL_Fighter"
+ ],
+ "new_skeletons": [],
+ "mesh_skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+ "morph_targets": [],
+ "pass": true
+}

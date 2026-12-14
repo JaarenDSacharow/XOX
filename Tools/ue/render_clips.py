@@ -79,6 +79,7 @@ ACTOR_BP = None
 if os.environ.get("XOX_ACTOR_BP"):                          # e.g. /Game/Characters/C001/BP_C001_Fighter
     ACTOR_BP = unreal.EditorAssetLibrary.load_blueprint_class(os.environ["XOX_ACTOR_BP"])
 SHOW_VOLUMES = os.environ.get("XOX_SHOW_VOLUMES", "0") == "1"   # draw hurt / hit volumes (task 8.3 debug check)
+STREET = os.environ.get("XOX_STREET", "0") == "1"          # fighter Blueprint wears the street outfit (task 6.6)
 
 
 def show_volumes(actor):
@@ -125,7 +126,10 @@ def start_job(i):
         if ACTOR_BP:                                       # a fighter Blueprint (Character: capsule-centred, mesh yaw -90)
             a = eas.spawn_actor_from_class(ACTOR_BP, loc + unreal.Vector(0, 0, MESH.get_bounds().box_extent.z),
                                            unreal.Rotator(roll=0, pitch=0, yaw=yw + 90))
-            c = a.get_component_by_class(unreal.SkeletalMeshComponent)
+            if STREET:
+                a.set_editor_property("StreetOutfit", True)
+                a.call_method("ApplyOutfit")              # construction ran before the flag was set
+            c = a.get_editor_property("mesh")              # the body (the outfit is a second skeletal mesh component)
             if SHOW_VOLUMES:
                 state.setdefault("extra", []).extend(show_volumes(a))
         else:

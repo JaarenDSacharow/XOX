@@ -1,0 +1,181 @@
+{
+ "import_SK_C001_Outfit_Street": {
+  "fbx": "C:\\DEV\\XOX\\ArtSource\\Characters\\C001_Rin\\03_Export\\SK_C001_Outfit_Street.fbx",
+  "asset": "/Game/Characters/C001/SK_C001_Outfit_Street",
+  "imported": [
+   "/Game/Characters/C001/SK_C001_Outfit_Street.SK_C001_Outfit_Street"
+  ],
+  "skeletons_before": [
+   "/Game/Characters/C901/body_final_v3_Skeleton",
+   "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+   "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+   "/Game/Characters/_Shared/SKEL_Fighter"
+  ],
+  "skeletons_after": [
+   "/Game/Characters/C901/body_final_v3_Skeleton",
+   "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+   "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+   "/Game/Characters/_Shared/SKEL_Fighter"
+  ],
+  "new_skeletons": [],
+  "mesh_skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+  "morph_targets": [],
+  "pass": true
+ },
+ "import_SK_C001_Body_Street": {
+  "fbx": "C:\\DEV\\XOX\\ArtSource\\Characters\\C001_Rin\\03_Export\\SK_C001_Body_Street.fbx",
+  "asset": "/Game/Characters/C001/SK_C001_Body_Street",
+  "imported": [
+   "/Game/Characters/C001/SK_C001_Body_Street.SK_C001_Body_Street"
+  ],
+  "skeletons_before": [
+   "/Game/Characters/C901/body_final_v3_Skeleton",
+   "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+   "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+   "/Game/Characters/_Shared/SKEL_Fighter"
+  ],
+  "skeletons_after": [
+   "/Game/Characters/C901/body_final_v3_Skeleton",
+   "/Game/Characters/Mannequins/Meshes/SK_Mannequin",
+   "/Game/Characters/_Shared/Mixamo/SK_MixamoSource_Skeleton",
+   "/Game/Characters/_Shared/SKEL_Fighter"
+  ],
+  "new_skeletons": [],
+  "mesh_skeleton": "/Game/Characters/_Shared/SKEL_Fighter.SKEL_Fighter",
+  "morph_targets": [
+   "CS_HeadTurn_L",
+   "CS_HeadTurn_R",
+   "CS_HeadDown",
+   "CS_HeadUp",
+   "CS_HeadTilt_L",
+   "CS_HeadTilt_R",
+   "eyeBlinkLeft",
+   "eyeLookDownLeft",
+   "eyeLookInLeft",
+   "eyeLookOutLeft",
+   "eyeLookUpLeft",
+   "eyeSquintLeft",
+   "eyeWideLeft",
+   "eyeBlinkRight",
+   "eyeLookDownRight",
+   "eyeLookInRight",
+   "eyeLookOutRight",
+   "eyeLookUpRight",
+   "eyeSquintRight",
+   "eyeWideRight",
+   "jawForward",
+   "jawLeft",
+   "jawRight",
+   "jawOpen",
+   "mouthClose",
+   "mouthFunnel",
+   "mouthPucker",
+   "mouthLeft",
+   "mouthRight",
+   "mouthSmileLeft",
+   "mouthSmileRight",
+   "mouthFrownLeft",
+   "mouthFrownRight",
+   "mouthDimpleLeft",
+   "mouthDimpleRight",
+   "mouthStretchLeft",
+   "mouthStretchRight",
+   "mouthRollLower",
+   "mouthRollUpper",
+   "mouthShrugLower",
+   "mouthShrugUpper",
+   "mouthPressLeft",
+   "mouthPressRight",
+   "mouthLowerDownLeft",
+   "mouthLowerDownRight",
+   "mouthUpperUpLeft",
+   "mouthUpperUpRight",
+   "browDownLeft",
+   "browDownRight",
+   "browInnerUp",
+   "browOuterUpLeft",
+   "browOuterUpRight",
+   "cheekPuff",
+   "cheekSquintLeft",
+   "cheekSquintRight",
+   "noseSneerLeft",
+   "noseSneerRight",
+   "viseme_PP",
+   "viseme_FF",
+   "viseme_TH",
+   "viseme_DD",
+   "viseme_kk",
+   "viseme_CH",
+   "viseme_SS",
+   "viseme_nn",
+   "viseme_RR",
+   "viseme_aa",
+   "viseme_E",
+   "viseme_I",
+   "viseme_O",
+   "viseme_U",
+   "Expr_Neutral",
+   "Expr_Happy",
+   "Expr_Angry",
+   "Expr_Sad",
+   "Expr_Surprised",
+   "Expr_Determined",
+   "Expr_PainEffort",
+   "tongueOut"
+  ],
+  "pass": true
+ },
+ "texture": [
+  4096,
+  4096
+ ],
+ "outfit": {
+  "slots": [
+   {
+    "slot": "MI_C001_Street_Outfit",
+    "material": "MI_C001_Street_Outfit"
+   }
+  ],
+  "lod_regenerate": true,
+  "lod_triangles": [
+   10388,
+   2595,
+   1297,
+   648
+  ],
+  "morphs": 0
+ },
+ "body": {
+  "slots": [
+   {
+    "slot": "MI_C001_Fight_Body",
+    "material": "MI_C001_Fight_Body"
+   },
+   {
+    "slot": "MI_C001_Fight_Face",
+    "material": "MI_C001_Fight_Face"
+   },
+   {
+    "slot": "MI_C001_Fight_Gear",
+    "material": "MI_C001_Fight_Gear"
+   },
+   {
+    "slot": "MI_C001_Fight_Hair",
+    "material": "MI_C001_Fight_Hair"
+   },
+   {
+    "slot": "MI_C001_Fight_Eyes",
+    "material": "MI_C001_Fight_Eyes"
+   }
+  ],
+  "lod_regenerate": true,
+  "lod_triangles": [
+   33237,
+   8308,
+   4153,
+   2076
+  ],
+  "morphs": 79,
+  "physics_asset": "/Game/Characters/C001/SK_C001_Body_Fight_PhysicsAsset.SK_C001_Body_Fight_PhysicsAsset"
+ }
+}
