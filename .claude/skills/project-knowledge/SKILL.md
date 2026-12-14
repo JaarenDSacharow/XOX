@@ -54,14 +54,14 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14: 6.6 street outfit done, hood physics bones added)
+## Handoff (updated 2026-12-14: 6.6 street outfit done, hood rebuilt as a bunched roll + physics)
 
 **Progress:** 32 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
 (below) and the look of the 7.4 damage/emotion masks. Open: 1.3 second-machine toolchain check; 6.2 likeness
 sign-off; 9.x sign-offs. No LFS locks are held.
-**Next:** the director reviews the hood physics (`Tools/ue/out/anim_previews/C001_StreetHood_*.mp4`); act on notes, the
-open items above, or on the line artist's paint-over when it comes back
+**Next:** the director will revisit the rebuilt hood (`Tools/ue/out/anim_previews/C001_StreetHood_{Back,Side}_*.mp4`,
+`C001_StreetHood_{Back,Side}_review.png`, `C001_StreetHood_neck_close.png`); act on notes, the
 (`python Tools/paintover.py apply`, review `work/paintover/*_after_*.png`, then `setup_c001`; he works in ibisPaint X:
 ask for one PSD back first and check it applies). Remaining close-up problems (2)-(5) below are still open.
 
@@ -91,10 +91,21 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   vertices follow neighbours (no reprojection); despike (offset > 1.2 cm from the neighbours' median); shoulder caps +
   collar become an even 0.8-2.0 cm layer (feathered zone; Meshy unreliable there, and big offsets crumple in the
   bind pose); the open front's edge snapped to Meshy's lapel line (x_edge(z) per side); hoodie offset smoothing 8.
-- Hood (director: build a real one): `Tools/blender/xox_hood.py`, a 37x17 grid around the neck axis (theta +-60,
-  top 140, tip 117 cm, rim 4 cm off the back = the opening) ray-cast onto the hoodie. S1 builds it in T only to
-  reserve its UV space; S2 REBUILDS it on the bind-pose hoodie (moving it between poses folded its sides). Flat hoodie
-  pink texture. 1,152 tris.
+- Hood (director: build a real one; REBUILT 2026-12-14 as the Meshy design's bunched roll): `Tools/blender/xox_hood.py`,
+  a 49x22 grid: columns around the neck (theta +-100 from the back, ending in the lapel tops), rows along one profile
+  per column relative to the hoodie's collar edge: inner face (stands 3-3.6 cm up from the collar, lining colour),
+  a half-roll lip (2.2 cm), outer face down to the bulge (5 cm behind the neck), then a U drape to 121 cm at the back
+  (gone by +-66; its rows are cast from the neck centre at falling elevation, solved per column to end at the U's
+  height, lifted along the ray: rows never cross; horizontal rays could not follow the shoulder slope), last row a
+  1.3 cm hem tuck. Kept outside the hoodie, body (normal push), choker and hair (horizontal rays). S1 builds it in T to
+  reserve UV space; S2 rebuilds it on the bind hoodie and UVs it from its own grid (one island: smart-project cut the
+  hem into tiny islands and the seam line came out in dashes). Texture: flat hoodie pink, lining colour on the inner
+  face + inner half of the lip, seam line (0.62 x pink) on the lower 35% of the last drape row (|theta| <= 62).
+  Weights: rim blends toward the nearest neck/head skin's weights (0.55 at the top of the inner face; it tore on hard
+  head turns); from the outer lip down the hood copies the hoodie vertex under it (smoothed, its side bands lagged
+  the shrugging shoulders and skin came through). 2,016 tris. Bind: hood x hoodie 12, self 12, skin 0.
+  Clip check (no physics): skin x hood jab 4, roundhouses 11/54, cross 200, clinch 282/594 (mostly hidden under the
+  surface); one tiny skin spot left at the rim side in the cross punch's hardest head turn (UE back view f29).
 - S2 `Tools/blender/outfit_to_bind.py -- <work>/C001_Street_T.blend <work>/C001_Fight_face.blend
   <C001_Street_meshy_v2.blend> <03_Export>/SK_C001_Outfit_Street.fbx` (~30 s, OPTIX): smart-project UVs per piece,
   join (face attribute `part`), average island scale + pack (23.4 px/cm at 4K, body 23.9); Cycles bake of the
@@ -167,7 +178,7 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   (the paint-over's job).
   **6.6 marked done (director, 2026-12-14).**
 - S6 hood physics (director, 2026-12-14; design D9/D11; no hem bones):
-  - Bones: S2 adds `hood_01..03` under `spine_05` down the hood's centre line (grid row 3 to the tip, 135 -> 117 cm),
+  - Bones: S2 adds `hood_01..03` under `spine_05` down the hood's centre line (from the bulge, xox_hood.ROOT_ROW, to the tip: 139 -> 120 cm),
     ALL WITH ONE ORIENTATION (root -> tip): AnimDynamics takes a chained body's joint frame as identity to its parent,
     so a bent rest chain is pulled straight (the tip stood 24 deg off the back). Weights: hood vertices below the root
     blend to the chain, ramped in over 1.5 bones and faded out toward the hood's sides (|theta| 0.35 -> 1,

@@ -107,6 +107,19 @@ for k, p in enumerate(PARTS):
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, area_weight=0.0,
                              scale_to_bounds=False)
     bpy.ops.object.mode_set(mode="OBJECT")
+    if p == "Hood":
+        # the hood is a regular grid (xox_hood): ONE island laid out from it (v = arc length down each column, u =
+        # arc length around at mid-height); smart-project cut its hem into a dozen islands of a few texels each,
+        # and the painted seam line came out in dashes
+        G = np.array([tuple(v.co) for v in o.data.vertices]).reshape(xox_hood.NS, xox_hood.NT, 3)
+        Vc = np.vstack([np.zeros((1, xox_hood.NT)), np.cumsum(np.linalg.norm(np.diff(G, axis=0), axis=2), axis=0)])
+        mid = G[xox_hood.NS // 2]
+        Uc = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))])
+        uvl = o.data.uv_layers.active.data
+        for poly in o.data.polygons:
+            for li in poly.loop_indices:
+                vi = o.data.loops[li].vertex_index
+                uvl[li].uv = (Uc[vi % xox_hood.NT] / 100.0, Vc[vi // xox_hood.NT, vi % xox_hood.NT] / 100.0)
     pieces.append(o)
 bpy.ops.object.select_all(action="DESELECT")
 for o in pieces:
@@ -218,6 +231,35 @@ def raster(values_per_face):
     return lab
 
 
+def raster_v(vals, face_mask):
+    """Per-texel interpolation of a per-vertex value over the faces in face_mask (NaN elsewhere)."""
+    out_ = np.full((RES, RES), np.nan, np.float32)
+    uvd = me.uv_layers.active.data
+    for p in me.polygons:
+        if not face_mask[p.index]:
+            continue
+        li = list(p.loop_indices)
+        pts = [np.array(uvd[l].uv) * RES for l in li]
+        vv = [vals[me.loops[l].vertex_index] for l in li]
+        for k in range(1, len(pts) - 1):
+            a, b, c = pts[0], pts[k], pts[k + 1]
+            x0, x1 = int(max(min(a[0], b[0], c[0]) - 1, 0)), int(min(max(a[0], b[0], c[0]) + 2, RES))
+            y0, y1 = int(max(min(a[1], b[1], c[1]) - 1, 0)), int(min(max(a[1], b[1], c[1]) + 2, RES))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            xs, ys = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(d) < 1e-12:
+                continue
+            l1 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / d
+            l2 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / d
+            l3 = 1 - l1 - l2
+            inside = (l1 >= -0.02) & (l2 >= -0.02) & (l3 >= -0.02)
+            sub = out_[y0:y1, x0:x1]
+            sub[inside] = (l1 * vv[0] + l2 * vv[k] + l3 * vv[k + 1])[inside]
+    return out_
+
+
 lab = raster(part_f)
 rgb = BC[..., :3]
 mx, mn = rgb.max(2), rgb.min(2)
@@ -240,6 +282,44 @@ for k, okm in ok_part.items():
     rgb[bad] = med
     fixed[PARTS[k]] = {"texels": int(m.sum()), "replaced": int(bad.sum()), "median": [round(float(x), 3) for x in med]}
 rep["bake_fix"] = fixed
+# hood lining: the rim's inner face and the inner half of the lip face the neck, where a real hood shows its lining;
+# they take the lining colour (MI_C001_Street_Outfit LiningColor (0.356, 0.093, 0.133) linear, as sRGB)
+LINING_SRGB = np.array([0.63, 0.34, 0.40], np.float32)
+_hv = sorted({v for p_, k in zip(me.polygons, part_f) if k == PARTS.index("Hood") for v in p_.vertices})
+_hv0 = _hv[0]
+lin_f = np.zeros(len(me.polygons), np.int32)
+for p_, k in zip(me.polygons, part_f):
+    if k == PARTS.index("Hood") and max((v - _hv0) // xox_hood.NT for v in p_.vertices) <= xox_hood.LINING_ROWS - 1:
+        lin_f[p_.index] = 1
+    elif k == PARTS.index("Hood") and min((v - _hv0) // xox_hood.NT for v in p_.vertices) >= xox_hood.HEM_ROW and \
+            max(abs(-xox_hood.THETA + ((v - _hv0) % xox_hood.NT) * 2 * xox_hood.THETA / (xox_hood.NT - 1))
+                for v in p_.vertices) <= 62.0:                # the U only (over the shoulders the strip is patchy)
+        lin_f[p_.index] = 2                                   # the drape's hem strip: seam colour (shaded pink)
+# the U's seam line: the hem tucks under the lifted edge (unseen from behind), so the line is painted on the lower
+# SEAM_FRAC of the last drape row instead, on the U (|theta| <= 62)
+SEAM_FRAC = 0.35
+NTh = xox_hood.NT
+vrow = np.full(len(me.vertices), -1.0, np.float32)
+for v in _hv:
+    vrow[v] = (v - _hv0) // NTh
+seam_m = np.zeros(len(me.polygons), bool)
+for p_, k in zip(me.polygons, part_f):
+    if k == PARTS.index("Hood"):
+        rs = [(v - _hv0) // NTh for v in p_.vertices]
+        th_ = [abs(-xox_hood.THETA + ((v - _hv0) % NTh) * 2 * xox_hood.THETA / (NTh - 1)) for v in p_.vertices]
+        if min(rs) == xox_hood.HEM_ROW - 1 and max(th_) <= 62.0:
+            seam_m[p_.index] = True
+if seam_m.any():
+    rv = raster_v(vrow, seam_m)
+    sm = rv >= (xox_hood.HEM_ROW - SEAM_FRAC)
+    rgb[sm] = np.array(fixed["Hood"]["median"], np.float32) * 0.62
+    rep["hood_seam_texels"] = int(sm.sum())
+if lin_f.any():
+    lr = raster(lin_f)
+    rgb[lr == 1] = LINING_SRGB
+    rgb[lr == 2] = np.array(fixed["Hood"]["median"], np.float32) * 0.62
+    rep["hood_lining_texels"] = int((lr == 1).sum())
+    rep["hood_hem_texels"] = int((lr == 2).sum())
 # dark streaks: Meshy painted creases into the hoodie (shoulders, collar, sleeves) and the cel lighting draws its own
 # shadows over them. Above the pocket line (T-pose z > STREAK_Z), hoodie texels much darker than their surroundings
 # (value < STREAK_K x the local mean of the hoodie's non-dark texels, box radius STREAK_R px) take that local colour.
@@ -496,7 +576,16 @@ rep["pants_midline_clamped_after_smoothing"] = int(cross.sum())
 # hood: rebuilt on the finished bind-pose hoodie (same grid and vertex order as the T copy that reserved its UVs)
 hoodie_f = [f for k, f in enumerate(OF) if fpart[k] == PARTS.index("Hoodie")]
 hbvh = BVHTree.FromPolygons([Vector(v) for v in OA], hoodie_f)
-HPa, hhits, hmiss = xox_hood.grid(hbvh)
+
+
+def _wbvh(o):
+    return BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [list(p_.vertices) for p_ in o.data.polygons])
+
+
+# kept outside the neck skin, the choker and the hair as well (the rim stands up around the neck)
+bodyb = BVHTree.FromPolygons([Vector(v) for v in BA], BF)
+avoid = [bodyb] + [_wbvh(o) for o in bpy.data.objects if o.type == "MESH" and o.name.endswith(("_Choker", "_Hair"))]
+HPa, hhits, hmiss = xox_hood.grid(hbvh, OA, hoodie_f, avoid, push=[bodyb])
 hood_idx = np.where(part_v == PARTS.index("Hood"))[0]
 assert len(hood_idx) == len(HPa), "hood grid size changed"
 OA[hood_idx] = HPa
@@ -563,12 +652,58 @@ if WSMOOTH:
         t = sum(m.values()) or 1.0
         W[j] = {g: w_ / t for g, w_ in m.items()}
     rep["weight_smooth"] = {"rounds": WSMOOTH, "edge_cm": WS_EDGE, "smoothed_verts": int((a_ > 0).sum())}
+# the hood's rim stands right against the neck: carried by the collar alone, a hard head turn tore the neck skin
+# through it (cross punch, roundhouse). The inner face and lip blend toward the weights of the nearest neck / head
+# skin vertex (NECK_W at the top of the inner face, half that at its foot, fading over the lip; none from the outer
+# face down): the rim rides the neck partway, as a real hood's opening does.
+NECK_W = float(os.environ.get("XOX_HOOD_NECK", 0.55))
+if NECK_W > 0:
+    from mathutils.kdtree import KDTree
+    ncand = [i for i in range(nV) if sum(w_ for g, w_ in BW[i] if g.startswith(("neck", "head"))) > 0.3]
+    kdn = KDTree(len(ncand))
+    for k_, i in enumerate(ncand):
+        kdn.insert(Vector(BA[i]), k_)
+    kdn.balance()
+    NIh, NLh, NTh_ = xox_hood.NI, xox_hood.NL, xox_hood.NT
+    nblend = 0
+    for q, j in enumerate(hood_idx):
+        row = q // NTh_
+        if row < NIh:
+            a = NECK_W * (0.5 + 0.5 * row / (NIh - 1))
+        elif row < NIh + NLh:
+            a = NECK_W * (1.0 - (row - NIh + 1) / (NLh + 1))
+        else:
+            continue
+        _, k_, _ = kdn.find(Vector(OA[j]))
+        nw = dict(BW[ncand[k_]])
+        m = {g: (1 - a) * W[j].get(g, 0.0) + a * nw.get(g, 0.0) for g in set(W[j]) | set(nw)}
+        m = {g: w_ for g, w_ in m.items() if w_ >= 0.01}
+        t = sum(m.values())
+        W[j] = {g: w_ / t for g, w_ in m.items()}
+        nblend += 1
+    rep["hood_neck_blend"] = {"max": NECK_W, "verts": nblend, "neck_candidates": len(ncand)}
+# the hood from the outer half of the lip down lies on the hoodie: it takes the final weights of the hoodie vertex
+# under it, so it moves exactly with the hoodie (smoothed over the hood, its side bands lagged the shrugging
+# shoulders and the skin under the hoodie came up through them). The drape's physics chain is applied after this.
+from mathutils.kdtree import KDTree as _KDT
+_hdv = np.where(part_v == PARTS.index("Hoodie"))[0]
+_kdh = _KDT(len(_hdv))
+for k_, i in enumerate(_hdv):
+    _kdh.insert(Vector(OA[i]), k_)
+_kdh.balance()
+_ncopy = 0
+for q, j in enumerate(hood_idx):
+    if q // xox_hood.NT >= xox_hood.LINING_ROWS:
+        _, k_, _ = _kdh.find(Vector(OA[j]))
+        W[j] = dict(W[_hdv[k_]])
+        _ncopy += 1
+rep["hood_weights_from_hoodie"] = _ncopy
 # hood physics bones (design D9/D11, 6.6 S6): a chain hood_01..hood_N down the hood's centre line, from HOOD_ROOT_ROW
 # of the grid to the tip, parented to the body bone that carries the hood's top. Hood vertices below the chain root
 # move to the chain (weight peaks mid-bone, blends across joints), faded in over the first half bone; the rim and
 # the sides by the neck (above the root) keep the body weights. UE swings the chain (AnimDynamics, ABP_C001_Outfit).
 HOOD_BONES = int(os.environ.get("XOX_HOOD_BONES", 3))
-HOOD_ROOT_ROW = int(os.environ.get("XOX_HOOD_ROOT_ROW", 3))
+HOOD_ROOT_ROW = int(os.environ.get("XOX_HOOD_ROOT_ROW", xox_hood.ROOT_ROW))     # the bulge behind the neck
 if HOOD_BONES:
     NT_, NS_ = xox_hood.NT, xox_hood.NS
     G_ = OA[hood_idx].reshape(NS_, NT_, 3)

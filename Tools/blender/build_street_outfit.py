@@ -466,7 +466,7 @@ hbvh = BVHTree.FromObject(hoodie, bpy.context.evaluated_depsgraph_get())
 hidx = np.zeros(len(hoodie.data.vertices), np.int32)
 hoodie.data.attributes["body_index"].data.foreach_get("value", hidx)
 HVc = np.array([tuple(v.co) for v in hoodie.data.vertices])
-HP_, hhits, miss = xox_hood.grid(hbvh)
+HP_, hhits, miss = xox_hood.grid(hbvh, HVc, [list(p_.vertices) for p_ in hoodie.data.polygons])
 hbi = [int(hidx[int(np.argmin(((HVc - q) ** 2).sum(1)))]) for q in hhits]
 hfaces = xox_hood.faces()
 hme = bpy.data.meshes.new(f"{NAME}_Hood")
@@ -487,7 +487,7 @@ hood = bpy.data.objects.new(f"{NAME}_Hood", hme)
 sc.collection.objects.link(hood)
 objs["Hood"] = hood
 rep["Hood"] = {"triangles": 2 * len(hfaces), "vertices": len(HP_), "rays_missed": miss,
-               "theta_deg": xox_hood.THETA, "top_cm": xox_hood.TOP, "tip_cm": xox_hood.TIP, "rim_offset_cm": xox_hood.RIM}
+               "theta_deg": xox_hood.THETA, "drape_bottom_cm": xox_hood.DRAPE_BOT, "roll_cm": xox_hood.ROLL}
 print("[XOX] Hood", rep["Hood"], flush=True)
 
 # ---------- shoes: a closed, smoothed foot proxy pushed out onto the Meshy sneaker (the body foot's toes crumple when
