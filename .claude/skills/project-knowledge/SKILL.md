@@ -127,6 +127,9 @@ variant (covered faces deleted, same skeleton/weights/morphs, swapped with the o
   call ApplyOutfit. Python can't rerun construction scripts on a spawned actor: `a.call_method("ApplyOutfit")`.
   `render_clips.py`: `XOX_STREET=1` (with XOX_ACTOR_BP) wears the street outfit; the BP's body is read with
   `get_editor_property("mesh")` (get_component_by_class may return the Outfit now).
+- S4 review (local): `Tools/ue/out/anim_previews/C001_Street_{,Front_}{Fighter_ROM,LeadJab}/`, sheets
+  `anim_previews/C001_Street_keyposes.png` (guard, arms up, arms forward, squat, kick, jab; side over front) and
+  `C001_Street_closeup.png`. In UE the pants read charcoal (darker than the Blender renders); BaseTint can lift them.
 - Still to do: S5 clipping check through the ROM and
   combat clips (garment vs body penetration per frame), S6 physics bones for hood/hem (design D9/D11) only if the ROM
   needs them.
@@ -435,6 +438,8 @@ Renders (a separate editor instance; `render_clips.py` loads RigGym and quits th
 - Corrective Smooth correctives tuned on broken geometry hurt once the geometry is clean (ArmUp, ArmFwd, KneeBend).
 - Check textured renders at bind before any paint fix (a "gusset" paint was wrong and reverted).
 - Shell: a `COLOR=1` variable exists in this environment; scratch scripts must not read `COLOR` unset.
+- **Launch UE renders from PowerShell, not Git Bash**: Git Bash rewrites `/Game/...` env values (XOX_MESH, XOX_ACTOR_BP)
+  into `C:/Program Files/Git/Game/...`; the load fails and the clips render an empty stage (2026-12-14).
 
 ### Known follow-ups
 
