@@ -54,7 +54,25 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14: 6.6 street outfit done, hood rebuilt as a bunched roll + physics)
+## Handoff (2026-12-15, RigGym octagon skin)
+
+Applied procedural cel materials to the existing floor and fence mesh slots in `/Game/Arena/Dev`.
+The graphics assume the original axis alignment and scale. Geometry and collision are unchanged.
+Lock both SM_Octagon meshes and M_XOX_Canvas / M_XOX_Cage before running `Tools/ue/skin_octagon.py`.
+Run `Tools/ue/capture_octagon.py` in RigGym, then `Tools/encode_captures.py` on the three local
+`Tools/ue/out/anim_previews/arena/XOX_*.png` files. Visual review pending. Character checklist unchanged.
+
+### Codex onboarding
+
+Reviewed the handoff against OpenSpec and the saved validation report. No development or sign-offs this session.
+The path in AGENTS.md is missing locally. The local Codex copy under `.agents/skills/project-knowledge/`
+stops on December 12. Use the December 14 notes below and `tasks.md` for current progress.
+The December 13 fight mesh report passed 11/11 automated checks before the hood changes. Task 9.1 remains open.
+
+Codex verified Blender 5.3.1 background Python (`bpy`) at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`.
+Use this path when the sandbox blocks the LocalAppData installation.
+
+### December 14 — street outfit complete, rebuilt hood ready for review
 
 **Progress:** 32 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
