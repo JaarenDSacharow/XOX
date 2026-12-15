@@ -54,7 +54,18 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-15, Forum arena layout)
+## Handoff (2026-12-15, Ashland Night)
+
+Street arena preview in `/Game/Maps/Dev/AshlandNight`. Fictional block with a procedural cel material
+(`Tools/ue/ashland.ush`, fixed at world origin). UE traces confirmed road Z=0, curbs at Y ±630 cm,
+parked car boxes at ±412 cm and clear centre. Street ends remain open. No match logic or GPU profile.
+Lock AshlandNight.umap and Arena/Dev SM_XOX_Ashland.fbx, SM_XOX_Ashland.uasset and M_XOX_Ashland.uasset
+before rebuilding. Run Tools/blender/build_ashland.py in Blender (Windows Impact font), then
+Tools/ue/build_ashland.py in UE with levels saved, then Tools/ue/capture_ashland.py and encode_captures.py
+on XOX_Ashland, XOX_Motel, XOX_Block and XOX_Street PNGs in Tools/ue/out/anim_previews/arena/.
+Local Ashland.blend there reopened successfully (22 objects, 167,543 triangles). Character tasks unchanged.
+
+### Forum arena layout
 
 Open `/Game/Maps/Dev/ForumPreview` for the venue. RigGym is unchanged. The new surround is visual only
 (no collision, spectators or live video). The board uses a still of Rin. Blender verified 32 objects,
