@@ -54,7 +54,19 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-15, Ashland Night)
+## Handoff (2026-12-15, Training Club)
+
+Tutorial venue in `/Game/Maps/Dev/TrainingClub`. Start_Red and Start_White are facing TargetPoints at
+X ±112 cm. Traces from each confirmed Z=0 canvas, fixed ring boundaries at X/Y ±300 cm and clear centre.
+The bags and clocks are set dressing. Tutorial logic, interactive ropes and profiling are still open.
+Lock TrainingClub.umap, SM_XOX_TrainingClub.fbx, SM_XOX_TrainingClub.uasset and M_XOX_TrainingClub.uasset
+before rebuilding. Run Tools/blender/build_training_club.py in Blender (Windows Impact font), then
+Tools/ue/build_training_club.py in UE with saved levels. Material code is Tools/ue/training_club.ush.
+Run Tools/ue/capture_training_club.py and encode_captures.py on local XOX_{Club,Gym,Training,Drills,Ropes,CornerPad}.png
+in Tools/ue/out/anim_previews/arena/. TrainingClub.blend there reopened with 14 objects, 68,586 triangles.
+Character checklist unchanged.
+
+### Ashland Night
 
 Street arena preview in `/Game/Maps/Dev/AshlandNight`. Fictional block with a procedural cel material
 (`Tools/ue/ashland.ush`, fixed at world origin). UE traces confirmed road Z=0, curbs at Y ±630 cm,
