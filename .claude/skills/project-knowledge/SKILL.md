@@ -54,7 +54,20 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-15, RigGym octagon skin)
+## Handoff (2026-12-15, Forum arena layout)
+
+Open `/Game/Maps/Dev/ForumPreview` for the venue. RigGym is unchanged. The new surround is visual only
+(no collision, spectators or live video). The board uses a still of Rin. Blender verified 32 objects,
+129,592 triangles and 2,192 seats. No min-spec benchmark yet. Character checklist unchanged.
+
+Rebuild with Blender background `Tools/blender/build_forum.py`, then UE `Tools/ue/build_forum.py`
+with all levels saved. Lock ArtSource/Arena/Dev/SM_XOX_Forum.fbx, the ForumPreview map and Arena/Dev
+SM_XOX_Forum, M_XOX_Forum, M_XOX_Board and T_XOX_Board before rebuilding. The existing board texture
+is reused. Initial source was the local closeup_Expr_Angry.png. Run capture_octagon.py in ForumPreview
+and encode_captures.py on XOX_Forum.png, XOX_Balcony.png and XOX_Floor.png. These and Forum.blend
+are local in `Tools/ue/out/anim_previews/arena/`. Blender's thumbnail cache warning did not affect the file.
+
+### RigGym octagon skin
 
 Applied procedural cel materials to the existing floor and fence mesh slots in `/Game/Arena/Dev`.
 The graphics assume the original axis alignment and scale. Geometry and collision are unchanged.

@@ -1,4 +1,4 @@
-"""Run in the open RigGym editor, then run Tools/encode_captures.py on the PNGs."""
+"""Run in RigGym or ForumPreview, then run Tools/encode_captures.py on the PNGs."""
 import os
 import unreal as u
 
@@ -8,7 +8,10 @@ world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
 actors = u.get_editor_subsystem(u.EditorActorSubsystem)
 arena = [a for a in actors.get_all_level_actors()
          if a.get_actor_label() in ("Octagon_Floor", "Octagon_Fence")]
-assert len(arena) == 2, "Open RigGym first"
+forum = world.get_name() == "ForumPreview"
+if forum:
+    arena.extend(a for a in actors.get_all_level_actors() if a.get_actor_label() == "XOX_Forum")
+assert len(arena) == (3 if forum else 2), "Open RigGym or ForumPreview first"
 
 
 def capture(name, eye, target, fov):
@@ -40,6 +43,11 @@ def capture(name, eye, target, fov):
         actors.destroy_actor(cam)
 
 
-capture("XOX_Overview", u.Vector(0, -1460, 1210), u.Vector(0, 0, -39), 51)
-capture("XOX_Ringside", u.Vector(95, -419, 305), u.Vector(0, 55, 35), 81)
-capture("XOX_Corner", u.Vector(625, -1450, 968), u.Vector(0, 0, -22), 51)
+if forum:
+    capture("XOX_Forum", u.Vector(0, -1810, 990), u.Vector(0, 0, 230), 82)
+    capture("XOX_Balcony", u.Vector(795, -1570, 750), u.Vector(0, 0, 240), 85)
+    capture("XOX_Floor", u.Vector(135, -935, 165), u.Vector(0, 0, 180), 88)
+else:
+    capture("XOX_Overview", u.Vector(0, -1460, 1210), u.Vector(0, 0, -39), 51)
+    capture("XOX_Ringside", u.Vector(95, -419, 305), u.Vector(0, 55, 35), 81)
+    capture("XOX_Corner", u.Vector(625, -1450, 968), u.Vector(0, 0, -22), 51)
