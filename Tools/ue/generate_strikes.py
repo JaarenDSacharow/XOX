@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from strike_moves import moves
+from generate_defense import defense
 
 folder = Path(__file__).parent
 paths = json.loads((folder/'strike_paths.json').read_text())
@@ -49,6 +50,8 @@ def paired(name, body):
     emit(name,expand('Red','White')+'\n'+expand('White','Red'))
 
 
+defense(paired)
+
 emit('cue',"""(event `RequestCall`
  (if (>= (`self.FightTick`) (`self.CallReady`))
    (set `self.CallReady` (+ (`self.FightTick`) 600))
@@ -60,6 +63,7 @@ emit('cue',"""(event `RequestCall`
 
 paired('start',f"""
 (event `@Guard`
+ (!@ClearDefense)
  (set !@Move 0)
  (set !@Age 0)
  (set !@Chain 0)
@@ -103,7 +107,7 @@ links = either(f'(and (== $@Move {i}) (== Press {j}))' for i,m in moves.items() 
 paired('queue',f"""
 (event `@Press`
  (params (Press :type Integer) (Body :type Boolean))
- (bind linked (and $@Scored {links}))
+ (bind linked (and (> $@Chain 0) (and $@Scored {links})))
  (bind remaining (- $@Length $@Age))
  (bind valid (or (== $@Move 0) (and linked (<= remaining 12))))
  (if (and valid (and (== $@Pending 0) (and (> Press 0) (<= Press 5))))
@@ -112,6 +116,7 @@ paired('queue',f"""
    (set !@Expires (+ $FightTick 6))))
 (event `@BeginTick`
  (set !@Contact 0)
+ (!@DefenseTick)
  (if (and (> $@Pending 0) (> $FightTick $@Expires))
    (set !@Pending 0))
  (if (and (> $@Pending 0) (or (== $@Move 0) (<= (- $@Length $@Age) 6)))
@@ -119,7 +124,7 @@ paired('queue',f"""
  (if (> $@Move 0)
    (set !@Age (+ $@Age 1))
    (else
-     (set !@IdleTicks (+ $@IdleTicks 1))
+     (set !@IdleTicks (select bool $@DefenseBusy :true 0 :false (+ $@IdleTicks 1)))
      (if (and (> $@IdleTicks 60) (== (`KismetMathLibrary.Percent_IntInt` $@IdleTicks 5) 0))
        (set !@Stamina (`KismetMathLibrary.Min` 100 (+ $@Stamina 1)))))))
 """)
@@ -161,12 +166,26 @@ paired('finish',"""
    (set !@LastMove $@Move)
    (set !@Region $@Contact)
    (set !@Damage (+ $@Damage $@Power))
-   (set !@Chain (+ $@Chain 1))
-   (`KismetSystemLibrary.PrintString` :`InString` (`KismetStringLibrary.Concat_StrStr` "@   /   Hit   +" (`KismetStringLibrary.Conv_IntToString` $@Power)) :`Duration` 0.55 :`Key` "@Hit")))
+   (set !@NetDamage (+ $@NetDamage $@Dealt))
+   (set !@Chain (select bool $@Blocked :true 0 :false (+ $@Chain 1)))
+   (if $@Counter (set !@Counters (+ $@Counters 1)))
+   (bind outcome (select bool $@Blocked :true "~   /   BLOCK   +" :false (select bool $@Counter :true "@   /   COUNTER   +" :false "@   /   Hit   +")))
+   (`KismetSystemLibrary.PrintString` :`InString` (`KismetStringLibrary.Concat_StrStr` outcome (`KismetStringLibrary.Conv_DoubleToString` $@Dealt)) :`Duration` 0.55 :`Key` "@Hit")))
 (event `@Recover`
+ (if (>= $@SlipAge 24) (!@ClearDefense))
  (if (and (> $@Move 0) (>= $@Age $@Length)) (!@Guard)))
 (event `@Reset`
  (!@Guard)
+ (set !@GuardIntent 0)
+ (set !@Stunned false)
+ (set !@Paired false)
+ (set !@Blocked false)
+ (set !@Counter false)
+ (set !@BreakUntil 0)
+ (set !@Counters 0)
+ (set !@Blocks 0)
+ (set !@NetDamage 0.0)
+ (set !@Dealt 0.0)
  (set !@Stamina 100)
  (set !@Commits 0)
  (set !@IdleTicks 0)

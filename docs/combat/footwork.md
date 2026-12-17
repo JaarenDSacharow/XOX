@@ -12,6 +12,10 @@ You control Rin on the red mark, initially on screen left. White is a stationary
 | Lead hook | Left Shift + J | LB + West |
 | Lead kick / rear roundhouse | K / L | South / East |
 | Aim hands at body or kicks at legs | Left Ctrl | LT |
+| Hold high guard / low guard | Space / Left Ctrl + Space | RT / LT + RT |
+| Slip left or right | Tap Q with A or D | Tap RB with lateral stick |
+| Cycle White between neutral, high guard and low guard | T | — |
+| Request jab, cross, hook, lead kick or rear kick from White | 1 through 5 | — |
 | Toggle voice / subtitles | V / B | — |
 | Reset positions, facing, camera and reaction cooldown | R | View / Back |
 | Preview a major hit | P | — |

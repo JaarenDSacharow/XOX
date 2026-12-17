@@ -19,15 +19,18 @@ if globals().get('stage','prepare') == 'prepare':
         task.automated = task.save = True
         u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
         assert lib.does_asset_exist(voice)
-    types = {'StrikeAtlas':u.AnimSequence,'GuardLoop':u.AnimSequence,'CallClip':u.SoundBase,
+    types = {'StrikeAtlas':u.AnimSequence,'CoverAtlas':u.AnimSequence,'GuardLoop':u.AnimSequence,'CallClip':u.SoundBase,
              'TickCredit':'double','FightTick':'int','CallReady':'int','CallCount':'int',
              'MuteCalls':'bool','HideCaption':'bool','BestTime':'double','BestRegion':'int'}
-    types.update({'Held'+k:'bool' for k in 'JIKLMOPVB'})
+    types.update({'Held'+k:'bool' for k in 'JIKLMOPVBQT'})
+    types.update({'HeldPractice':'bool','PracticeGuard':'int'})
     for side in sides:
         types.update({side+r+'Box':u.PrimitiveComponent for r in regions})
-        for k in 'Move Age Windup Active Length Cost Power Reach Pending Expires Chain Region Hits Damage Stamina IdleTicks Contact LastTick LastMove Commits'.split():
+        for k in 'Move Age Windup Active Length Cost Power Reach Pending Expires Chain Region Hits Damage Stamina IdleTicks Contact LastTick LastMove Commits GuardIntent Cover CoverAge BreakUntil SlipDir SlipRequest SlipAge Blocks Counters'.split():
             types[side+k]='int'
-        for k in 'Low PendingLow Scored'.split():
+        for k in 'NetDamage Dealt'.split():
+            types[side+k]='double'
+        for k in 'Low PendingLow Scored Blocked Counter DefenseBusy Stunned Paired'.split():
             types[side+k]='bool'
     existing = set(map(str,bp.list_member_variable_names(asset)))
     for name,kind in types.items():
@@ -40,6 +43,7 @@ if globals().get('stage','prepare') == 'prepare':
 else:
     bp.compile_blueprint(asset)
     dr, = u.GameplayStatics.get_all_actors_with_tag(world,'FootworkDriver')
+    dr.set_editor_property('CoverAtlas',lib.load_asset('/Game/Combat/A_DrillDefense'))
     dr.set_editor_property('StrikeAtlas',lib.load_asset('/Game/Combat/A_DrillStrikes'))
     dr.set_editor_property('CallClip',lib.load_asset(voice))
     dr.set_editor_property('GuardLoop',lib.load_asset('/Game/Characters/_Shared/Anims/Mocap/A_Mocap_FightingIdle'))

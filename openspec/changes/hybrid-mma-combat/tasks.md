@@ -17,8 +17,8 @@
 
 ## 4. Defense
 
-- [ ] 4.1 Implement guards and guard break. Verify head and body coverage at early and late boundaries against the move table.
-- [ ] 4.2 Implement slips and counter tags. Verify a straight miss, hook contact and last recovery tick punish.
+- [x] 4.1 Implement guards and guard break. Verify head and body coverage at early and late boundaries against the move table.
+- [x] 4.2 Implement slips and counter tags. Verify a straight miss, hook contact and last recovery tick punish.
 
 ## 5. Fighter simulation
 

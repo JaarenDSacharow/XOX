@@ -54,19 +54,27 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-17, hybrid MMA combat Phase 3)
+## Handoff (2026-12-17, hybrid MMA combat Phase 4)
 
 The director chose simulation-led MMA with accessible inputs, occasional committed finisher voice cues
 and paired anime reaction portraits on major hits. See `openspec/changes/hybrid-mma-combat/` for the
-eight capabilities, initial tuning proposals and standalone task list. Phases 1 through 3 done, 6/17 tasks.
-Next is 4.1 guards and guard break. The character pipeline remains separate at 32/41, artist work pending.
+eight capabilities, initial tuning proposals and standalone task list. Phases 1 through 4 done, 8/17 tasks.
+Next is 5.1 stamina and four damage regions. The character pipeline remains separate at 32/41.
+
+Read docs/combat/striking.md for defense and rebuild order. Use fresh Contact and Dealt after Resolve
+for trauma. Damage remains a raw tally. Guard uses shared stamina. Slip uses a mesh lean with live
+hurt components and needs foot planting polish. Space/Ctrl+Space guard, Q+A/D slip, T cycles White
+guard and 1–5 request attacks. verify_defense.py and all prior combat suites passed after map reload.
+Local shots are Tools/ue/out/anim_previews/Phase4Guard.png and Phase4Slip.png.
+
+### Phase 3 striking
 
 Read `docs/combat/striking.md` before editing BP_Footwork. Both sides share generated strike logic.
-Red uses J/I/Shift+J/K/L, Ctrl for low. White attacks only in tests. Voice is temporary offline TTS.
+Red uses J/I/Shift+J/K/L, Ctrl for low. Voice is temporary offline TTS.
 Hook uses an adapted jab. The contact paths depend on Rin's skeleton and the drill atlas.
 BeginPlay must bind both sets of hurt components after construction. Static map references were
 lost on reload. Tests passed after switching maps and returning. See local Phase3Impact.png in
-Tools/ue/out/anim_previews. Add guard resolution before scoring and clean chain credit in FightStep.
+Tools/ue/out/anim_previews. Guard resolution now runs before scoring and clean chain credit in FightStep.
 
 ### Phase 2 camera
 
