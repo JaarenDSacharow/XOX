@@ -54,7 +54,21 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-15, Training Club)
+## Handoff (2026-12-17, hybrid MMA combat Phase 1)
+
+The director chose simulation-led MMA with accessible inputs, occasional committed finisher voice cues
+and paired anime reaction portraits on major hits. See `openspec/changes/hybrid-mma-combat/` for the
+eight capabilities, initial tuning proposals and standalone task list. Phase 1 done, 2/17 tasks.
+Next is 2.1 dynamic combat camera. The character pipeline remains separate at 32/41, artist work pending.
+
+Play `/Game/Maps/Dev/FootworkDrill` with one player. Red starts on screen left, W/S advance or retreat,
+A/D circle, R resets. Pad left stick and View also work via Unreal input injection. Physical pad untested.
+Read `docs/combat/footwork.md` for tests, rebuild, raw left stick config and locks. See the local
+`Tools/ue/out/anim_previews/Footwork.png` for the PIE start shot. Both fighters use the idle loop.
+Expect foot sliding and fixed-camera blind spots. No attack logic yet. Never remove the 1.5 mm floor
+clearance without retesting horizontal sweeps. Saved assets passed a cold-load test after reboot.
+
+### Training Club
 
 Tutorial venue in `/Game/Maps/Dev/TrainingClub`. Start_Red and Start_White are facing TargetPoints at
 X ±112 cm. Traces from each confirmed Z=0 canvas, fixed ring boundaries at X/Y ±300 cm and clear centre.
