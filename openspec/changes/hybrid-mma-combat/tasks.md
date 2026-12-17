@@ -7,8 +7,8 @@
 
 ## 2. Combat camera
 
-- [ ] 2.1 Implement tracked standing and ground framing and obstruction recovery. Record safe-frame measurements across corner and crossover tests.
-- [ ] 2.2 Build paired reaction presentation and reduced-motion handling. Compare replay state with overlays enabled and disabled using synthetic hit events.
+- [x] 2.1 Implement tracked standing and ground framing and obstruction recovery. Record safe-frame measurements across corner and crossover tests.
+- [x] 2.2 Build paired reaction presentation and reduced-motion handling. Compare replay state with overlays enabled and disabled using synthetic hit events.
 
 ## 3. Striking
 

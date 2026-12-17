@@ -34,4 +34,6 @@
     (bind a (`Actor.K2_GetActorLocation` :`self` red))
     (bind b (`Actor.K2_GetActorLocation` :`self` white))
     (`Actor.K2_SetActorRotation` :`self` red :`NewRotation` (`KismetMathLibrary.FindLookAtRotation` a b) :`bTeleportPhysics` false)
-    (`Actor.K2_SetActorRotation` :`self` white :`NewRotation` (`KismetMathLibrary.FindLookAtRotation` b a) :`bTeleportPhysics` false)))
+    (`Actor.K2_SetActorRotation` :`self` white :`NewRotation` (`KismetMathLibrary.FindLookAtRotation` b a) :`bTeleportPhysics` false)
+    (`self.FramePair` Seconds Restart))
+  (`self.UpdatePortrait` Restart))

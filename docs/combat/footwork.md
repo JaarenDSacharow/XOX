@@ -8,9 +8,16 @@ You control Rin on the red mark, initially on screen left. White is a stationary
 | --- | --- | --- |
 | Advance / retreat | W / S | Left stick up / down |
 | Circle to the fighter's left / right | A / D | Left stick left / right |
-| Reset both positions and facing | R | View / Back |
+| Reset positions, facing, camera and reaction cooldown | R | View / Back |
+| Preview a major hit | P | — |
+| Toggle reduced motion | M | — |
+| Toggle portraits | O | — |
 
-Directions follow your opponent even after you change sides. Release input to stop. Holding reset overrides movement. Both use the same outfit. The fixed camera can lose sight of Red near the camera or directly behind White. Reset to recover the starting shot. Directional foot animations and attacks are outside this drill.
+Directions follow your opponent even after you change sides. Release input to stop. Holding reset overrides movement. Both use the same outfit. Directional foot animations and attacks are outside this drill.
+
+The camera follows both fighters at 16:9. It retracts against obstructions and fades nearby gym geometry in this map. Set GroundView on the driver to test the lower framing intended for grappling.
+
+Tap P while circling to preview the 280 ms reaction. Press R to skip the 15 second cooldown between previews. Both reduced motion and disabling portraits clear the panels and suppress new ones. The portraits use cached angry and surprised expressions from Rin. Future hit resolution should call NotifyImpact(Major, Damaging, Trade, Transition, LeftAttacks) on contact. A new damaging contact cancels active panels. Only clean major damage outside transitions can trigger a pair.
 
 ## Verification
 
@@ -19,6 +26,8 @@ In Play in Editor after both guards appear, run the following in the Unreal Pyth
 ```python
 import runpy
 runpy.run_path("C:/DEV/XOX/Tools/ue/verify_footwork.py")["results"]
+runpy.run_path("C:/DEV/XOX/Tools/ue/verify_camera.py")["results"]
+runpy.run_path("C:/DEV/XOX/Tools/ue/verify_reactions.py")["results"]
 ```
 
 On December 17, 2026 the Blueprint produced the following measurements at supplied time steps. These are simulation checks, not GPU frame-rate measurements.
@@ -30,6 +39,12 @@ On December 17, 2026 the Blueprint produced the following measurements at suppli
 | One second of orbit at 60 updates/s | 225.793 cm on both sides, facing error below 0.1° |
 | Full diagonal | 220 cm/s |
 | Reset, released input, cleared partner reference | Passed |
+| 60 standing bounds tests, minimum horizontal / vertical margins | 12.09% / 16.43% |
+| 60 ground bounds tests, minimum horizontal / vertical margins | 12.50% / 27.13% |
+| Obstruction recovery at 60 updates/s | 250 ms |
+| 120 replay ticks with full, reduced and disabled presentation | Matching fighter and camera transforms |
+
+Ground tests use proxy bounds. Replay uses synthetic hit and outcome data. Repeat with live combat and grappling as those systems become available.
 
 To check device routing, enter the commands below individually in the PIE console, with a few frames between them. Each pressed key needs the matching release. The test used Unreal input injection. A physical pad has not been tested.
 
@@ -52,17 +67,19 @@ W advanced and both resets returned Red to X +112. Opposed W/S canceled. A 0.17 
 
 The level-placed BP_Footwork polls player zero and calls StepFootwork. The possessed Red Character sweeps a capsule. Both movement components are inactive for this drill. The 82.5 cm half-height needs 0.15 cm floor clearance for reliable sweeps. Travel uses a maximum of 50 ms per update. The project disables independent left-axis dead zones in DefaultInput.ini so the graph applies one radial threshold of 0.18. Other consumers of these axes must account for raw drift. Right stick settings are unchanged.
 
-Only rebuild after locking `Game/Content/Combat/BP_Footwork.uasset` and `Game/Content/Maps/Dev/FootworkDrill.umap`. Save any open level and stop PIE. In UE run the following preparation step.
+Lock `Game/Content/Maps/Dev/FootworkDrill.umap` and the five assets under `Game/Content/Combat/` named BP_Footwork, M_TrainingSight, M_Reaction, T_RinFocus and T_RinImpact. Stop PIE, save your work and open FootworkDrill. The camera builder reuses saved portrait textures. Fresh imports require closeup_Expr_Angry.png and closeup_Expr_Surprised.png in Tools/ue/out/captures.
 
 ```python
 import runpy
 runpy.run_path("C:/DEV/XOX/Tools/ue/build_footwork.py", init_globals={"stage":"prepare"})
+runpy.run_path("C:/DEV/XOX/Tools/ue/build_combat_camera.py", init_globals={"stage":"prepare"})
 ```
 
-Use Unreal MCP BlueprintToolsets.BlueprintDslToolset.Write on `/Game/Combat/BP_Footwork` with `Tools/ue/footwork.dsl`. For a new graph write the StepFootwork event first to declare its pins, then the complete file. Run the placement step below to compile, save and bind the three level references. It replaces actors tagged Footwork. Existing drill maps retain their copy of the gym.
+Use Unreal MCP BlueprintToolsets.BlueprintDslToolset.Write on `/Game/Combat/BP_Footwork` with the files in Tools/ue in order. Write camera.dsl, reactions.dsl and finally footwork.dsl. For a new graph declare StepFootwork before writing the full footwork file. The first placement replaces actors tagged Footwork. Always finish with camera placement to restore the portrait attachment and bindings.
 
 ```python
 runpy.run_path("C:/DEV/XOX/Tools/ue/build_footwork.py", init_globals={"stage":"place"})
+runpy.run_path("C:/DEV/XOX/Tools/ue/build_combat_camera.py", init_globals={"stage":"place"})
 ```
 
 Verify the asset timestamps, replay the checks and release locks after committing.

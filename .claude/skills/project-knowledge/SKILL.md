@@ -54,18 +54,27 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-17, hybrid MMA combat Phase 1)
+## Handoff (2026-12-17, hybrid MMA combat Phase 2)
 
 The director chose simulation-led MMA with accessible inputs, occasional committed finisher voice cues
 and paired anime reaction portraits on major hits. See `openspec/changes/hybrid-mma-combat/` for the
-eight capabilities, initial tuning proposals and standalone task list. Phase 1 done, 2/17 tasks.
-Next is 2.1 dynamic combat camera. The character pipeline remains separate at 32/41, artist work pending.
+eight capabilities, initial tuning proposals and standalone task list. Phases 1 and 2 done, 4/17 tasks.
+Next is 3.1 striking. The character pipeline remains separate at 32/41, artist work pending.
+
+FootworkDrill now tracks the pair. P previews a synthetic major hit, M toggles reduced motion,
+O toggles portraits and R resets the cooldown. Wire resolved contacts into NotifyImpact in Phase 3.
+Keep the portrait plane collision disabled or it will obstruct the camera sweep. Tests passed in
+PIE after map reload, including 120 framing fixtures and a 120-tick comparison across three modes.
+GroundView uses test bounds until grappling exists. Local captures in Tools/ue/out/anim_previews
+are ImpactPreview.png and CameraRopes.png. See docs/combat/footwork.md for rebuild order.
+
+### Phase 1 controller
 
 Play `/Game/Maps/Dev/FootworkDrill` with one player. Red starts on screen left, W/S advance or retreat,
 A/D circle, R resets. Pad left stick and View also work via Unreal input injection. Physical pad untested.
 Read `docs/combat/footwork.md` for tests, rebuild, raw left stick config and locks. See the local
 `Tools/ue/out/anim_previews/Footwork.png` for the PIE start shot. Both fighters use the idle loop.
-Expect foot sliding and fixed-camera blind spots. No attack logic yet. Never remove the 1.5 mm floor
+Expect foot sliding. No attack logic yet. Never remove the 1.5 mm floor
 clearance without retesting horizontal sweeps. Saved assets passed a cold-load test after reboot.
 
 ### Training Club
