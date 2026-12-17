@@ -1,6 +1,9 @@
 (event `self.ReceiveBeginPlay`
     (bind pc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))
-    (`PlayerController.SetViewTargetWithBlend` :`self` pc :`NewViewTarget` (`self.DrillCamera`)))
+    (`PlayerController.SetViewTargetWithBlend` :`self` pc :`NewViewTarget` (`self.DrillCamera`))
+    (`self.RedBindZones`)
+    (`self.WhiteBindZones`)
+    (`self.RestartFight`))
 (event `self.ReceiveTick`
     (params (DeltaSeconds))
     (bind pc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))
@@ -10,8 +13,14 @@
       (bind active (>= (+ (* sx sx) (* sy sy)) 0.0324))
       (bind go (+ (- (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "W")) :true 1.0 :false 0.0) (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "S")) :true 1.0 :false 0.0)) (select bool active :true sy :false 0.0)))
       (bind side (+ (- (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "D")) :true 1.0 :false 0.0) (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "A")) :true 1.0 :false 0.0)) (select bool active :true sx :false 0.0)))
-      (`self.StepFootwork` go side DeltaSeconds (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "R")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_Special_Left"))))))
-(event `StepFootwork`
+      (bind choice (select bool (and (not (`self.HeldJ`)) (or (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "J")) (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Left")))) :true (select bool (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "LeftShift")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_LeftShoulder"))) :true 3 :false 1) :false (select bool (and (not (`self.HeldI`)) (or (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "I")) (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Top")))) :true 2 :false (select bool (and (not (`self.HeldK`)) (or (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "K")) (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Bottom")))) :true 4 :false (select bool (and (not (`self.HeldL`)) (or (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "L")) (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Right")))) :true 5 :false 0)))))
+      (if (> choice 0) (`self.RedPress` choice (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "LeftControl")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_LeftTrigger")))))
+      (set `self.HeldJ` (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "J")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Left"))))
+      (set `self.HeldI` (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "I")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Top"))))
+      (set `self.HeldK` (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "K")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Bottom"))))
+      (set `self.HeldL` (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "L")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Right"))))
+      (`self.FightFrame` go side DeltaSeconds (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "R")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_Special_Left"))))))
+(event `MovePair`
   (params (Advance :type "Float (double-precision)") (Circle :type "Float (double-precision)") (Seconds :type "Float (double-precision)") (Restart :type Boolean))
   (bind red (`self.RedFighter`))
   (bind white (`self.WhiteFighter`))
@@ -35,5 +44,8 @@
     (bind b (`Actor.K2_GetActorLocation` :`self` white))
     (`Actor.K2_SetActorRotation` :`self` red :`NewRotation` (`KismetMathLibrary.FindLookAtRotation` a b) :`bTeleportPhysics` false)
     (`Actor.K2_SetActorRotation` :`self` white :`NewRotation` (`KismetMathLibrary.FindLookAtRotation` b a) :`bTeleportPhysics` false)
-    (`self.FramePair` Seconds Restart))
+    (`self.FramePair` Seconds Restart)))
+(event `StepFootwork`
+  (params (Advance :type "Float (double-precision)") (Circle :type "Float (double-precision)") (Seconds :type "Float (double-precision)") (Restart :type Boolean))
+  (`self.MovePair` Advance Circle Seconds Restart)
   (`self.UpdatePortrait` Restart))

@@ -12,8 +12,8 @@
 
 ## 3. Striking
 
-- [ ] 3.1 Implement the move table, queue and timed sweeps. Verify jab, cross, hook, kick, range miss, one-hit overlap and trade fixtures.
-- [ ] 3.2 Route clean chains into optional finisher barks. Test an interrupted finisher and no-input expiry with a placeholder clip and subtitle.
+- [x] 3.1 Implement the move table, queue and timed sweeps. Verify jab, cross, hook, kick, range miss, one-hit overlap and trade fixtures.
+- [x] 3.2 Route clean chains into optional finisher barks. Test an interrupted finisher and no-input expiry with a placeholder clip and subtitle.
 
 ## 4. Defense
 

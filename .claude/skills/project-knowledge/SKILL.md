@@ -54,15 +54,24 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-17, hybrid MMA combat Phase 2)
+## Handoff (2026-12-17, hybrid MMA combat Phase 3)
 
 The director chose simulation-led MMA with accessible inputs, occasional committed finisher voice cues
 and paired anime reaction portraits on major hits. See `openspec/changes/hybrid-mma-combat/` for the
-eight capabilities, initial tuning proposals and standalone task list. Phases 1 and 2 done, 4/17 tasks.
-Next is 3.1 striking. The character pipeline remains separate at 32/41, artist work pending.
+eight capabilities, initial tuning proposals and standalone task list. Phases 1 through 3 done, 6/17 tasks.
+Next is 4.1 guards and guard break. The character pipeline remains separate at 32/41, artist work pending.
+
+Read `docs/combat/striking.md` before editing BP_Footwork. Both sides share generated strike logic.
+Red uses J/I/Shift+J/K/L, Ctrl for low. White attacks only in tests. Voice is temporary offline TTS.
+Hook uses an adapted jab. The contact paths depend on Rin's skeleton and the drill atlas.
+BeginPlay must bind both sets of hurt components after construction. Static map references were
+lost on reload. Tests passed after switching maps and returning. See local Phase3Impact.png in
+Tools/ue/out/anim_previews. Add guard resolution before scoring and clean chain credit in FightStep.
+
+### Phase 2 camera
 
 FootworkDrill now tracks the pair. P previews a synthetic major hit, M toggles reduced motion,
-O toggles portraits and R resets the cooldown. Wire resolved contacts into NotifyImpact in Phase 3.
+O toggles portraits and R resets the cooldown. Resolved strikes now call NotifyImpact.
 Keep the portrait plane collision disabled or it will obstruct the camera sweep. Tests passed in
 PIE after map reload, including 120 framing fixtures and a 120-tick comparison across three modes.
 GroundView uses test bounds until grappling exists. Local captures in Tools/ue/out/anim_previews

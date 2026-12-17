@@ -2,22 +2,27 @@
 
 Open `/Game/Maps/Dev/FootworkDrill` in UE 5.9, choose **Play** with one player and click the viewport. Use Play rather than Simulate for control. The original TrainingClub and default startup map are unchanged.
 
-You control Rin on the red mark, initially on screen left. White is a stationary copy who turns to face you. Both hold the existing fighting idle. Try closing distance, circling around the partner, then backing into a rope.
+You control Rin on the red mark, initially on screen left. White is a stationary copy who turns to face you. Close distance before attacking. See [striking practice](striking.md) for combination timing and verification.
 
 | Action | Keyboard | Controller |
 | --- | --- | --- |
 | Advance / retreat | W / S | Left stick up / down |
 | Circle to the fighter's left / right | A / D | Left stick left / right |
+| Jab / cross | J / I | West / North |
+| Lead hook | Left Shift + J | LB + West |
+| Lead kick / rear roundhouse | K / L | South / East |
+| Aim hands at body or kicks at legs | Left Ctrl | LT |
+| Toggle voice / subtitles | V / B | — |
 | Reset positions, facing, camera and reaction cooldown | R | View / Back |
 | Preview a major hit | P | — |
 | Toggle reduced motion | M | — |
 | Toggle portraits | O | — |
 
-Directions follow your opponent even after you change sides. Release input to stop. Holding reset overrides movement. Both use the same outfit. Directional foot animations and attacks are outside this drill.
+Directions follow your opponent even after you change sides. Release input to stop. Holding reset overrides movement. Both use the same outfit. Footwork still uses a sliding guard loop and pauses during committed strikes.
 
 The camera follows both fighters at 16:9. It retracts against obstructions and fades nearby gym geometry in this map. Set GroundView on the driver to test the lower framing intended for grappling.
 
-Tap P while circling to preview the 280 ms reaction. Press R to skip the 15 second cooldown between previews. Both reduced motion and disabling portraits clear the panels and suppress new ones. The portraits use cached angry and surprised expressions from Rin. Future hit resolution should call NotifyImpact(Major, Damaging, Trade, Transition, LeftAttacks) on contact. A new damaging contact cancels active panels. Only clean major damage outside transitions can trigger a pair.
+Tap P while circling to preview the 280 ms reaction. Press R to skip the 15 second cooldown between previews. Both reduced motion and disabling portraits clear the panels and suppress new ones. The portraits use cached angry and surprised expressions from Rin. The strike resolver calls NotifyImpact on contact. A new damaging contact cancels active panels. Only clean major damage outside transitions can trigger a pair.
 
 ## Verification
 
@@ -64,6 +69,8 @@ Input.-key R
 W advanced and both resets returned Red to X +112. Opposed W/S canceled. A 0.17 stick input left Red stationary and 0.5 registered as 0.5 after a cold load. D and negative left-stick X circled in opposite directions.
 
 ## Implementation and rebuild
+
+The steps below cover the original movement and camera layers. Include the [Phase 3 preparation and event order](striking.md#rebuild) for the current graph before writing footwork.dsl or replacing actors.
 
 The level-placed BP_Footwork polls player zero and calls StepFootwork. The possessed Red Character sweeps a capsule. Both movement components are inactive for this drill. The 82.5 cm half-height needs 0.15 cm floor clearance for reliable sweeps. Travel uses a maximum of 50 ms per update. The project disables independent left-axis dead zones in DefaultInput.ini so the graph applies one radial threshold of 0.18. Other consumers of these axes must account for raw drift. Right stick settings are unchanged.
 
