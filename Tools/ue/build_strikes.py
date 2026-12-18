@@ -37,7 +37,15 @@ if globals().get('stage','prepare') == 'prepare':
             types[side+k]='double'
         for k in 'Low PendingLow Scored Blocked Counter DefenseBusy Stunned Paired Major Fallen'.split():
             types[side+k]='bool'
+    types.update({key:'int' for key in (
+        'PartnerMode RecordCount ReplayIndex CapturedStrike HeldMode ReactionTicks BotSeed '
+        'BotState LastDecision SeenTick Decisions BotRoll BotAttack BotGuard BotSlip BotGrab').split()})
+    types.update({key:'double' for key in ('WhiteForward','WhiteCircle')})
     existing = set(map(str,bp.list_member_variable_names(asset)))
+    for key in ('RecordedAxes','RecordedEdges','VisibleFight','VisibleSelf'):
+        if key not in existing:
+            vector = bp.get_struct_type(u.Vector.static_struct())
+            assert bp.add_member_variable(asset,key,bp.get_array_type(vector)),key
     for name,kind in types.items():
         if name not in existing:
             pin = bp.get_basic_type_by_name(kind) if isinstance(kind,str) else bp.get_object_reference_type(kind)

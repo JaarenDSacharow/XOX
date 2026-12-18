@@ -19,6 +19,9 @@ You control Rin on the red mark, initially on screen left. White turns to face y
 | Break clinch or stand up | S + G | Back + RT + West |
 | Short strike on ground | J | West |
 | White grab / takedown / exit / short strike | H / U / Y / N | — |
+| Cycle White AI through Beginner, Standard and Advanced | F | — |
+| Start recording Red / finish and loop as White | C | — |
+| Replay from reset / return to neutral | X / Z | — |
 | Cycle White between neutral, high guard and low guard | T | — |
 | Request jab, cross, hook, lead kick or rear kick from White | 1 through 5 | — |
 | Toggle voice / subtitles | V / B | — |
@@ -27,7 +30,7 @@ You control Rin on the red mark, initially on screen left. White turns to face y
 | Toggle reduced motion | M | — |
 | Toggle portraits | O | — |
 
-Directions follow your opponent even after you change sides. Release input to stop. Holding reset overrides movement. Both use the same outfit. Footwork still uses a sliding guard loop and pauses during committed strikes.
+Try **F** for a sparring partner or **C** to [record a drill](opponents.md). Directions follow your opponent even after you change sides. Release input to stop. Holding reset overrides movement. Both use the same outfit. Footwork still uses a sliding guard loop and pauses during committed strikes.
 
 The camera follows both fighters at 16:9. It retracts against obstructions and fades nearby gym geometry in this map. Set GroundView on the driver to test the lower framing intended for grappling.
 

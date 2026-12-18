@@ -110,6 +110,7 @@ links = either(f'(and (== $@Move {i}) (== Press {j}))' for i,m in moves.items() 
 paired('queue',f"""
 (event `@Press`
  (params (Press :type Integer) (Body :type Boolean))
+ (if IS_RED (set !CapturedStrike (select bool Body :true (- 0 Press) :false Press)))
  (bind linked (and (> $@Chain 0) (and $@Scored {links})))
  (bind remaining (- $@Length $@Age))
  (bind valid (or (== $@Move 0) (and linked (<= remaining 12))))

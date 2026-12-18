@@ -32,8 +32,8 @@
 
 ## 7. Opponent AI
 
-- [ ] 7.1 Build practice modes and command recording. Compare two reset loops and invalid command rejection.
-- [ ] 7.2 Implement seeded delayed decisions. Verify reaction floors at each difficulty, no future input access and legal escape under pressure.
+- [x] 7.1 Build practice modes and command recording. Compare two reset loops and invalid command rejection.
+- [x] 7.2 Implement seeded delayed decisions. Verify reaction floors at each difficulty, no future input access and legal escape under pressure.
 
 ## 8. Match framework
 

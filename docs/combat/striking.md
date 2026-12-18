@@ -24,7 +24,7 @@ Clean hits of at least 18 to the head interrupt attacks and trigger a 24-tick ne
 
 At about 95 cm, hold Space and tap 2 to have White throw a cross. If it reaches your head, a timely block reduces 13 to 1.3. Hold Left Ctrl with Space and tap 2 to practice a body block. Left Ctrl also lowers the target of White's requested attack. Try Q + D together with 2 to slip the cross, then try the same against 3. A hook can catch a leaning fighter.
 
-Tap T to cycle White through high guard, low guard and neutral. A number key clears White's guard mode and requests one attack. R resets fighters and retains the selected practice mode. Neither side attacks automatically.
+Tap T to cycle White through high guard, low guard and neutral. A number key clears White's guard mode and requests one attack. R resets fighters and retains the selected practice mode. See [practice recordings and AI](opponents.md) for automatic attacks.
 
 Guard protects the actual contact region after two full ticks. Changing levels restarts the delay. Release drops cover immediately. Each block spends half the incoming base damage rounded up from shared stamina. Torso hits also drain the remaining damage after reduction. The last block still reduces damage. A break disables cover for the next 30 ticks and raising guard requires positive stamina. From zero, the first 0.2 normally returns on idle tick 61. Guard and slip take priority over simultaneous attacks. A committed attack prevents starting either defense.
 

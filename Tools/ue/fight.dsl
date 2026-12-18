@@ -6,6 +6,7 @@
   (`self.WhiteFresh`)
   (`self.RedReset`)
   (`self.WhiteReset`)
+  (`self.ForgetPartner`)
   (set `self.TickCredit` 0.0)
   (set `self.FightTick` 0)
   (set `self.CallReady` 0)
@@ -14,6 +15,7 @@
 (event `FightStep`
   (params (ForwardAxis :type "Float (double-precision)") (SideAxis :type "Float (double-precision)"))
   (if (== (`self.Outcome`) 0)
+  (`self.PartnerTick` ForwardAxis SideAxis)
   (`self.PairStep` (`self.PairPhase`))
   (if (not (`self.PairHandled`))
   (`self.RedBeginTick`)

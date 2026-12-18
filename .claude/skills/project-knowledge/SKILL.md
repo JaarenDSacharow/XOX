@@ -54,15 +54,21 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-17, hybrid MMA combat Phase 6)
+## Handoff (2026-12-17, hybrid MMA combat Phase 7)
 
 The director chose simulation-led MMA with accessible inputs, occasional committed finisher voice cues
 and paired anime reaction portraits on major hits. See `openspec/changes/hybrid-mma-combat/` for the
-eight capabilities, initial tuning proposals and standalone task list. Phases 1 through 6 done, 12/17 tasks.
-Next is 7.1 practice modes and command recording. The character pipeline remains separate at 32/41.
+eight capabilities, initial tuning proposals and standalone task list. Phases 1 through 7 done, 14/17 tasks.
+Next is 8.1 match framework and story return. The character pipeline remains separate at 32/41.
 
-See docs/combat/grappling.md for controls, paired inputs and rebuild. Capture PairCommand and
-GuardIntent alongside strikes for replay. ReleasePair is the cleanup hook for the future clock.
+See docs/combat/opponents.md for Phase 7 controls, replay and rebuild. F cycles the AI levels,
+C records and loops, X rewinds, Z returns to neutral. RestartFight calls ForgetPartner to reset plans,
+seed and playback. Advance PartnerTick only on live combat ticks when adding the match clock.
+The saved FootworkDrill passed verify_partner.py and the prior seven synchronous suites after reload.
+Both 48-tick replay traces matched exactly. Reaction floors were 24/16/10 ticks, with a six-tick
+decision interval. Partner shortcuts were tested via PIE console key events. Difficulty tuning awaits play feedback.
+
+See docs/combat/grappling.md for controls, paired inputs and rebuild. ReleasePair is the cleanup hook for the future clock.
 Outcome 6/7 means Red/White submission win. Both roles passed hand checks on scaled Rin meshes
 with maximum error under 0.1 cm. The hold uses baked IK and the transitions are prototype poses.
 The saved map passed verify_grapple.py, verify_grapple_poses.py and the prior synchronous suites.

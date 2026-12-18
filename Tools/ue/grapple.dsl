@@ -42,6 +42,7 @@
    (`self.PairCommand` 1 (select bool (> Axis 0.18) :true 2 :false (select bool (< Axis -0.18) :true 3 :false 1)))
    (else (if (and Punch (and (not grab) (== (`self.PairPhase`) 4))) (`self.PairCommand` 1 4))))
  (set `self.HeldGrab` grab)
+ (if (< (`self.PartnerMode`) 2)
  (bind practice (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "H")) :true 1 :false (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "U")) :true 2 :false (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Y")) :true 3 :false (select bool (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "N")) :true 4 :false 0)))))
  (if (and (> practice 0) (== (`self.PreviousPractice`) 0)) (`self.PairCommand` 2 practice))
- (set `self.PreviousPractice` practice))
+ (set `self.PreviousPractice` practice)))
