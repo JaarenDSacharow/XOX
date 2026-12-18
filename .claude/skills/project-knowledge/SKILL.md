@@ -54,12 +54,23 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-17, hybrid MMA combat Phase 4)
+## Handoff (2026-12-17, hybrid MMA combat Phase 5)
 
 The director chose simulation-led MMA with accessible inputs, occasional committed finisher voice cues
 and paired anime reaction portraits on major hits. See `openspec/changes/hybrid-mma-combat/` for the
-eight capabilities, initial tuning proposals and standalone task list. Phases 1 through 4 done, 8/17 tasks.
-Next is 5.1 stamina and four damage regions. The character pipeline remains separate at 32/41.
+eight capabilities, initial tuning proposals and standalone task list. Phases 1 through 5 done, 10/17 tasks.
+Next is 6.1 clinch entry, alignment and break. The character pipeline remains separate at 32/41.
+
+Read docs/combat/striking.md for rebuild order. Stamina now uses doubles. ResolveOutcome checks
+both sides after trauma, freezes on KO/TKO/draw and assigns one result. R restores the drill.
+Integrate paired actions before ordinary strikes and clear the pair on stun, stoppage or reset.
+verify_simulation.py replays 100 ticks. verify_drill_physics.py checks 22 joints during an actual
+fall. Both passed after reload along with the previous suites. The editor's 3 fps background throttle
+distorts physics. The checker temporarily lifts it. Tighter KO limits apply only to the drill instances.
+Keep the shared art physics review pending. Local captures under Tools/ue/out/anim_previews are
+Phase5Before.png, Phase5After.png, Phase5KO.png and Phase5Draw.png.
+
+### Phase 4 defense
 
 Read docs/combat/striking.md for defense and rebuild order. Use fresh Contact and Dealt after Resolve
 for trauma. Damage remains a raw tally. Guard uses shared stamina. Slip uses a mesh lean with live

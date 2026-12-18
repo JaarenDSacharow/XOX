@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from strike_moves import moves
 from generate_defense import defense
+from generate_simulation import simulation
 
 folder = Path(__file__).parent
 paths = json.loads((folder/'strike_paths.json').read_text())
@@ -51,6 +52,7 @@ def paired(name, body):
 
 
 defense(paired)
+simulation(paired)
 
 emit('cue',"""(event `RequestCall`
  (if (>= (`self.FightTick`) (`self.CallReady`))
@@ -75,7 +77,7 @@ paired('start',f"""
  (params (Choice :type Integer) (Body :type Boolean))
  (set !@Pending 0)
  (bind price {table('cost')})
- (if (and (> price 0) (and (>= $@Stamina price) (`KismetSystemLibrary.IsValid` $StrikeAtlas)))
+ (if (and (> price 0) (and (>= $@Stamina (`KismetMathLibrary.Conv_IntToDouble` price)) (`KismetSystemLibrary.IsValid` $StrikeAtlas)))
    (set !@Move Choice)
    (set !@Commits (+ $@Commits 1))
    (set !@Low Body)
@@ -85,7 +87,8 @@ paired('start',f"""
    (set !@Active {table('active')})
    (set !@Length {table('length')})
    (set !@Cost price)
-   (set !@Stamina (- $@Stamina price))
+   (set !@Strength (select bool (< $@Stamina 25.0) :true 0.8 :false 1.0))
+   (set !@Stamina (- $@Stamina (`KismetMathLibrary.Conv_IntToDouble` price)))
    (set !@Power {table('damage')})
    (set !@Reach {table('reach')})
    (set !@Scored false)
@@ -110,7 +113,7 @@ paired('queue',f"""
  (bind linked (and (> $@Chain 0) (and $@Scored {links})))
  (bind remaining (- $@Length $@Age))
  (bind valid (or (== $@Move 0) (and linked (<= remaining 12))))
- (if (and valid (and (== $@Pending 0) (and (> Press 0) (<= Press 5))))
+ (if (and (and valid (== $Outcome 0)) (and (== $@Pending 0) (and (> Press 0) (<= Press 5))))
    (set !@Pending Press)
    (set !@PendingLow Body)
    (set !@Expires (+ $FightTick 6))))
@@ -125,8 +128,8 @@ paired('queue',f"""
    (set !@Age (+ $@Age 1))
    (else
      (set !@IdleTicks (select bool $@DefenseBusy :true 0 :false (+ $@IdleTicks 1)))
-     (if (and (> $@IdleTicks 60) (== (`KismetMathLibrary.Percent_IntInt` $@IdleTicks 5) 0))
-       (set !@Stamina (`KismetMathLibrary.Min` 100 (+ $@Stamina 1)))))))
+     (if (> $@IdleTicks 60)
+       (set !@Stamina (`KismetMathLibrary.FMin` 100.0 (+ $@Stamina 0.2)))))))
 """)
 
 # The pose at startup is the initial sweep endpoint. Subsequent endpoints
@@ -186,7 +189,7 @@ paired('finish',"""
  (set !@Blocks 0)
  (set !@NetDamage 0.0)
  (set !@Dealt 0.0)
- (set !@Stamina 100)
+ (set !@Stamina 100.0)
  (set !@Commits 0)
  (set !@IdleTicks 0)
  (set !@Contact 0)

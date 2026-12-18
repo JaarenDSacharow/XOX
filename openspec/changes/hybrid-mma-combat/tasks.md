@@ -22,8 +22,8 @@
 
 ## 5. Fighter simulation
 
-- [ ] 5.1 Connect stamina, four damage regions and motion scaling. Verify costs and threshold cases with a recorded exchange.
-- [ ] 5.2 Drive physical reactions, damage materials and terminal outcomes. Test 17 vs 18 damage, double KO, one major event and ragdoll limits.
+- [x] 5.1 Connect stamina, four damage regions and motion scaling. Verify costs and threshold cases with a recorded exchange.
+- [x] 5.2 Drive physical reactions, damage materials and terminal outcomes. Test 17 vs 18 damage, double KO, one major event and ragdoll limits.
 
 ## 6. Grappling
 

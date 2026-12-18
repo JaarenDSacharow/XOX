@@ -23,20 +23,22 @@ if globals().get('stage','prepare') == 'prepare':
              'TickCredit':'double','FightTick':'int','CallReady':'int','CallCount':'int',
              'MuteCalls':'bool','HideCaption':'bool','BestTime':'double','BestRegion':'int'}
     types.update({'Held'+k:'bool' for k in 'JIKLMOPVBQT'})
-    types.update({'HeldPractice':'bool','PracticeGuard':'int'})
+    types.update({'HeldPractice':'bool','PracticeGuard':'int','Outcome':'int','Stops':'int'})
     for side in sides:
         types.update({side+r+'Box':u.PrimitiveComponent for r in regions})
-        for k in 'Move Age Windup Active Length Cost Power Reach Pending Expires Chain Region Hits Damage Stamina IdleTicks Contact LastTick LastMove Commits GuardIntent Cover CoverAge BreakUntil SlipDir SlipRequest SlipAge Blocks Counters'.split():
+        for k in 'Move Age Windup Active Length Cost Power Reach Pending Expires Chain Region Hits Damage StunLeft MajorCount IdleTicks Contact LastTick LastMove Commits GuardIntent Cover CoverAge BreakUntil SlipDir SlipRequest SlipAge Blocks Counters'.split():
             types[side+k]='int'
-        for k in 'NetDamage Dealt'.split():
+        for k in 'NetDamage Dealt Stamina Strength HeadHP BodyHP LeftHP RightHP'.split():
             types[side+k]='double'
-        for k in 'Low PendingLow Scored Blocked Counter DefenseBusy Stunned Paired'.split():
+        for k in 'Low PendingLow Scored Blocked Counter DefenseBusy Stunned Paired Major Fallen'.split():
             types[side+k]='bool'
     existing = set(map(str,bp.list_member_variable_names(asset)))
     for name,kind in types.items():
         if name not in existing:
             pin = bp.get_basic_type_by_name(kind) if isinstance(kind,str) else bp.get_object_reference_type(kind)
             assert bp.add_member_variable(asset,name,pin),name
+        elif name.endswith('Stamina'):
+            bp.change_member_variable_type(asset,name,bp.get_basic_type_by_name('double'))
         if not isinstance(kind,str):
             bp.set_blueprint_variable_instance_editable(asset,name,True)
     bp.compile_blueprint(asset)

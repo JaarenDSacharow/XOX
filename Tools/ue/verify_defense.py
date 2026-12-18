@@ -56,7 +56,9 @@ def coverage(i,m,low):
         step(lead+1)
         assert f('RedRegion')==region and f('RedBlocked')==blocks,(i,low,lead,region,f('RedRegion'))
         assert abs(f('RedNetDamage')-m.damage*(.1 if blocks else 1.))<1e-6
-        assert f('WhiteStamina')==100-((m.damage+1)//2 if blocks else 0)
+        cost = (m.damage+1)//2 if blocks else 0
+        drain = f('RedDealt') if region in (2,3) else 0.
+        assert abs(f('WhiteStamina')-(100-cost-drain))<1e-5
         assert f('RedChain')==int(not blocks)
         if blocks:
             assert not f('PortraitUntil')
