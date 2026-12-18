@@ -2,7 +2,7 @@
 
 Open `/Game/Maps/Dev/FootworkDrill` in UE 5.9, choose **Play** with one player and click the viewport. Use Play rather than Simulate for control. The original TrainingClub and default startup map are unchanged.
 
-You control Rin on the red mark, initially on screen left. White is a stationary copy who turns to face you. Close distance before attacking. See [striking practice](striking.md) for combination timing and verification.
+You control Rin on the red mark, initially on screen left. White turns to face you and waits for practice commands. Close distance before attacking. See [striking practice](striking.md) for combinations and [grappling practice](grappling.md) for the clinch and ground controls.
 
 | Action | Keyboard | Controller |
 | --- | --- | --- |
@@ -14,6 +14,11 @@ You control Rin on the red mark, initially on screen left. White is a stationary
 | Aim hands at body or kicks at legs | Left Ctrl | LT |
 | Hold high guard / low guard | Space / Left Ctrl + Space | RT / LT + RT |
 | Slip left or right | Tap Q with A or D | Tap RB with lateral stick |
+| Grab, deny entry, submit from top or sweep from bottom | G | RT + West |
+| Takedown from clinch | W + G | Forward + RT + West |
+| Break clinch or stand up | S + G | Back + RT + West |
+| Short strike on ground | J | West |
+| White grab / takedown / exit / short strike | H / U / Y / N | — |
 | Cycle White between neutral, high guard and low guard | T | — |
 | Request jab, cross, hook, lead kick or rear kick from White | 1 through 5 | — |
 | Toggle voice / subtitles | V / B | — |

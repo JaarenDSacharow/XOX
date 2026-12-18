@@ -2,6 +2,7 @@
   (bind redDown (or (<= (`self.RedHeadHP`) 0.0) (<= (`self.RedBodyHP`) 0.0)))
   (bind whiteDown (or (<= (`self.WhiteHeadHP`) 0.0) (<= (`self.WhiteBodyHP`) 0.0)))
   (if (== (`self.Outcome`) 0)
+    (if (and (> (`self.PairPhase`) 0) (or (or redDown whiteDown) (or (`self.RedMajor`) (`self.WhiteMajor`)))) (`self.ReleasePair`))
     (if (or redDown whiteDown)
       (set `self.Outcome` (select bool (and redDown whiteDown) :true 3 :false (select bool redDown :true (select bool (<= (`self.RedHeadHP`) 0.0) :true 2 :false 5) :false (select bool (<= (`self.WhiteHeadHP`) 0.0) :true 1 :false 4))))
       (set `self.Stops` (+ (`self.Stops`) 1))

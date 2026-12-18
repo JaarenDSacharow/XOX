@@ -35,7 +35,7 @@ def defense(paired):
 
     paired('defense',"""
 (event `@DefenseTick`
- (bind forced (or $@Stunned $@Paired))
+ (bind forced (or (> $@Lag 0) (or $@Stunned $@Paired)))
  (if (or forced (> $@Move 0))
    (!@ClearDefense)
    (set !@DefenseBusy forced)

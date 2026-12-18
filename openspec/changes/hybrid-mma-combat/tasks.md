@@ -27,8 +27,8 @@
 
 ## 6. Grappling
 
-- [ ] 6.1 Implement clinch entry, alignment and break. Verify both height orders, denial and wall cancellation.
-- [ ] 6.2 Add defended takedowns, guard, strikes, sweep, stand-up and submissions. Verify escape, terminal result and cleanup on interruption.
+- [x] 6.1 Implement clinch entry, alignment and break. Verify both height orders, denial and wall cancellation.
+- [x] 6.2 Add defended takedowns, guard, strikes, sweep, stand-up and submissions. Verify escape, terminal result and cleanup on interruption.
 
 ## 7. Opponent AI
 

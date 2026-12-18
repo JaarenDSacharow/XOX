@@ -1,4 +1,5 @@
 (event `RestartFight`
+  (`self.ReleasePair`)
   (set `self.Outcome` 0)
   (set `self.Stops` 0)
   (`self.RedFresh`)
@@ -13,6 +14,8 @@
 (event `FightStep`
   (params (ForwardAxis :type "Float (double-precision)") (SideAxis :type "Float (double-precision)"))
   (if (== (`self.Outcome`) 0)
+  (`self.PairStep` (`self.PairPhase`))
+  (if (not (`self.PairHandled`))
   (`self.RedBeginTick`)
   (`self.WhiteBeginTick`)
   (bind free (and (== (`self.RedMove`) 0) (not (`self.RedDefenseBusy`))))
@@ -30,6 +33,8 @@
   (`self.ResolveOutcome`)
   (`self.RedRecover`)
   (`self.WhiteRecover`)
+  (if (> (`self.RedLag`) 0) (set `self.RedLag` (- (`self.RedLag`) 1)))
+  (if (> (`self.WhiteLag`) 0) (set `self.WhiteLag` (- (`self.WhiteLag`) 1))))
   (set `self.FightTick` (+ (`self.FightTick`) 1))))
 (event `FightFrame`
   (params (GoAxis :type "Float (double-precision)") (StrafeAxis :type "Float (double-precision)") (Elapsed :type "Float (double-precision)") (ResetNow :type Boolean))

@@ -4,7 +4,7 @@
   (bind now (`GameplayStatics.GetTimeSeconds`))
   (if (or Transition (or Trade Damaging))
     (bind allowed (and Major (and Damaging (and (not Trade) (not Transition)))))
-    (bind enabled (and (== (`self.Outcome`) 0) (not (or (`self.ReducedMotion`) (`self.DisablePortraits`)))))
+    (bind enabled (and (and (== (`self.PairPhase`) 0) (== (`self.Outcome`) 0)) (not (or (`self.ReducedMotion`) (`self.DisablePortraits`)))))
     (if (and (and allowed enabled) (>= now (`self.NextPortrait`)))
       (set `self.PortraitSide` (select bool LeftAttacks :true 1.0 :false -1.0))
       (set `self.PortraitUntil` (+ now 0.28))
