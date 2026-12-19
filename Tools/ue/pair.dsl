@@ -4,7 +4,7 @@
  (`Actor.K2_SetActorLocationAndRotation` :`self` (`self.WhiteFighter`) :`NewLocation` B :`NewRotation` (`KismetMathLibrary.FindLookAtRotation` B A) :`bSweep` false :`bTeleport` true))
 (event `PairCommand`
  (params (Side :type Integer) (Action :type Integer))
- (if (== (`self.Outcome`) 0)
+ (if (and (not (`self.Suspended`)) (and (== (`self.Outcome`) 0) (or (== (`self.MatchPhase`) 0) (== (`self.MatchPhase`) 2))))
    (if (and (== Side 1) (== (`self.RedAction`) 0)) (set `self.RedAction` Action))
    (if (and (== Side 2) (== (`self.WhiteAction`) 0)) (set `self.WhiteAction` Action))))
 (event `PairState`

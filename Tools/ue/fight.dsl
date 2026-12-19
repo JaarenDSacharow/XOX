@@ -1,4 +1,5 @@
 (event `RestartFight`
+  (`self.OpenBout` true)
   (`self.ReleasePair`)
   (set `self.Outcome` 0)
   (set `self.Stops` 0)
@@ -14,7 +15,8 @@
   (`self.StepFootwork` 0.0 0.0 0.0 true))
 (event `FightStep`
   (params (ForwardAxis :type "Float (double-precision)") (SideAxis :type "Float (double-precision)"))
-  (if (== (`self.Outcome`) 0)
+  (if (and (not (`self.Suspended`)) (and (== (`self.Outcome`) 0) (or (== (`self.MatchPhase`) 0) (== (`self.MatchPhase`) 2))))
+  (if (== (`self.MatchPhase`) 0) (`self.TrackInput` ForwardAxis SideAxis))
   (`self.PartnerTick` ForwardAxis SideAxis)
   (`self.PairStep` (`self.PairPhase`))
   (if (not (`self.PairHandled`))
@@ -37,14 +39,16 @@
   (`self.WhiteRecover`)
   (if (> (`self.RedLag`) 0) (set `self.RedLag` (- (`self.RedLag`) 1)))
   (if (> (`self.WhiteLag`) 0) (set `self.WhiteLag` (- (`self.WhiteLag`) 1))))
+  (`self.EndLiveTick`)
   (set `self.FightTick` (+ (`self.FightTick`) 1))))
 (event `FightFrame`
   (params (GoAxis :type "Float (double-precision)") (StrafeAxis :type "Float (double-precision)") (Elapsed :type "Float (double-precision)") (ResetNow :type Boolean))
-  (if (or ResetNow (not (and (`KismetSystemLibrary.IsValid` (`self.RedFighter`)) (`KismetSystemLibrary.IsValid` (`self.WhiteFighter`)))))
+  (if (or (and ResetNow (== (`self.MatchPhase`) 0)) (not (and (`KismetSystemLibrary.IsValid` (`self.RedFighter`)) (`KismetSystemLibrary.IsValid` (`self.WhiteFighter`)))))
     (`self.RestartFight`)
     (else
+      (if (and (not (`self.Suspended`)) (< (`self.MatchPhase`) 4))
       (set `self.TickCredit` (+ (`self.TickCredit`) (* 60.0 Elapsed)))
       (while (>= (`self.TickCredit`) 0.9999999)
         (set `self.TickCredit` (- (`self.TickCredit`) 1.0))
-        (`self.FightStep` GoAxis StrafeAxis))
+        (if (or (== (`self.MatchPhase`) 1) (== (`self.MatchPhase`) 3)) (`self.WaitTick`) (else (`self.FightStep` GoAxis StrafeAxis)))))
       (`self.UpdatePortrait` false))))

@@ -56,12 +56,7 @@ simulation(paired)
 
 emit('cue',"""(event `RequestCall`
  (if (>= (`self.FightTick`) (`self.CallReady`))
-   (set `self.CallReady` (+ (`self.FightTick`) 600))
-   (set `self.CallCount` (+ (`self.CallCount`) 1))
-   (if (and (not (`self.MuteCalls`)) (`KismetSystemLibrary.IsValid` (`self.CallClip`)))
-     (`GameplayStatics.PlaySound2D` :`Sound` (`self.CallClip`) :`VolumeMultiplier` 0.7 :`PitchMultiplier` 1.12))
-   (if (not (`self.HideCaption`))
-     (`KismetSystemLibrary.PrintString` :`InString` "RIN   /   Ikuzo!" :`Duration` 0.85 :`Key` "Call"))))""")
+   (set `self.PendingCall` true)))""")
 
 paired('start',f"""
 (event `@Guard`
@@ -110,6 +105,7 @@ links = either(f'(and (== $@Move {i}) (== Press {j}))' for i,m in moves.items() 
 paired('queue',f"""
 (event `@Press`
  (params (Press :type Integer) (Body :type Boolean))
+ (if (and (not $Suspended) (and (== $Outcome 0) (or (== $MatchPhase 0) (== $MatchPhase 2))))
  (if IS_RED (set !CapturedStrike (select bool Body :true (- 0 Press) :false Press)))
  (bind linked (and (> $@Chain 0) (and $@Scored {links})))
  (bind remaining (- $@Length $@Age))
@@ -117,7 +113,7 @@ paired('queue',f"""
  (if (and (and valid (== $Outcome 0)) (and (== $@Pending 0) (and (> Press 0) (<= Press 5))))
    (set !@Pending Press)
    (set !@PendingLow Body)
-   (set !@Expires (+ $FightTick 6))))
+   (set !@Expires (+ $FightTick 6)))))
 (event `@BeginTick`
  (set !@Contact 0)
  (!@DefenseTick)

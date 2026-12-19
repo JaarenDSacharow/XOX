@@ -6,6 +6,9 @@ You control Rin on the red mark, initially on screen left. White turns to face y
 
 | Action | Keyboard | Controller |
 | --- | --- | --- |
+| [Start a match, continue after a result or replay](matches.md) | Enter | — |
+| Pause / resume | Tab | — |
+| Leave the bout and reset to neutral training | Backspace | — |
 | Advance / retreat | W / S | Left stick up / down |
 | Circle to the fighter's left / right | A / D | Left stick left / right |
 | Jab / cross | J / I | West / North |
@@ -25,8 +28,8 @@ You control Rin on the red mark, initially on screen left. White turns to face y
 | Cycle White between neutral, high guard and low guard | T | — |
 | Request jab, cross, hook, lead kick or rear kick from White | 1 through 5 | — |
 | Toggle voice / subtitles | V / B | — |
-| Reset positions, facing, camera and reaction cooldown | R | View / Back |
-| Preview a major hit | P | — |
+| Reset positions, facing, camera and reaction cooldown in training | R | View / Back |
+| Preview a major hit in training | P | — |
 | Toggle reduced motion | M | — |
 | Toggle portraits | O | — |
 

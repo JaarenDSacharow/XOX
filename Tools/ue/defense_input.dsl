@@ -7,7 +7,7 @@
  (bind direction (select bool (> Lateral 0.18) :true 1 :false (select bool (< Lateral -0.18) :true -1 :false 0)))
  (`self.RedDefend` (select bool hold :true (select bool low :true 2 :false 1) :false 0) (select bool slip :true direction :false 0))
  (set `self.HeldQ` (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Q")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_RightShoulder"))))
- (if (and (not (`self.HeldT`)) (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "T")))
+ (if (and (== (`self.MatchPhase`) 0) (and (not (`self.HeldT`)) (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "T"))))
    (if (>= (`self.PartnerMode`) 2) (`self.SelectPartner` 0))
    (set `self.PracticeGuard` (`KismetMathLibrary.Percent_IntInt` (+ (`self.PracticeGuard`) 1) 3))
    (`KismetSystemLibrary.PrintString` :`InString` (select int (`self.PracticeGuard`) :0 "White   /   Neutral" :1 "White   /   High guard" :2 "White   /   Low guard") :`Duration` 1.3 :`Key` "Practice"))

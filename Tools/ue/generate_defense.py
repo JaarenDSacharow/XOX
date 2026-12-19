@@ -29,8 +29,9 @@ def defense(paired):
  (set !@DefenseBusy false))
 (event `@Defend`
  (params (Level :type Integer) (Dodge :type Integer))
+ (if (and (not $Suspended) (and (== $Outcome 0) (or (== $MatchPhase 0) (== $MatchPhase 2))))
  (set !@GuardIntent Level)
- (if (!= Dodge 0) (set !@SlipRequest Dodge)))
+ (if (!= Dodge 0) (set !@SlipRequest Dodge))))
 """)
 
     paired('defense',"""

@@ -37,6 +37,7 @@
 
 ## 8. Match framework
 
-- [ ] 8.1 Integrate ready, live, break, pause, reset, scoring and story return. Test timeout ties, final-tick KO, and single delivery per bout.
-- [ ] 8.2 Build HUD, training data and accessible cue settings. Verify 1080p readability, cooldowns, missing assets and replay parity.
+- [x] 8.1 Integrate ready, live, break, pause, reset, scoring and story return. Test timeout ties, final-tick KO, and single delivery per bout.
+- [x] 8.2 Build HUD, training data and accessible cue settings. Verify 1080p readability, cooldowns, missing assets and replay parity.
 - [ ] 8.3 Run complete standing, grappling and decision bouts. Record Low 1080p performance on minimum hardware, verify 60 fps target and document any miss before sign-off.
+  *All bout paths passed. See docs/combat/matches.md for the RTX 4060 baseline. Minimum hardware capture outstanding.*
