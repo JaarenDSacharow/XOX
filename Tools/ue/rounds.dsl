@@ -67,6 +67,12 @@
      (if (== (`self.Lead`) 2) (set `self.WhiteControl` (+ (`self.WhiteControl`) 1))))
    (if (and (== (`self.FightTick`) 25) (`KismetSystemLibrary.ParseParam` (`KismetSystemLibrary.GetCommandLine`) "XOXCapture"))
      (`KismetSystemLibrary.ExecuteConsoleCommand` :`Command` "shot"))
+   (if (and (or (== (`self.FightTick`) 59) (or (== (`self.FightTick`) 599) (> (`self.Outcome`) 0))) (`KismetSystemLibrary.ParseParam` (`KismetSystemLibrary.GetCommandLine`) "XOXProfile"))
+     (if (and (== (`self.FightTick`) 59) (== (`self.Outcome`) 0))
+       (`KismetSystemLibrary.ExecuteConsoleCommand` :`Command` "csvprofile START")
+       (else
+         (`KismetSystemLibrary.PrintString` :`InString` (`KismetStringLibrary.Concat_StrStr` "XOX_PROFILE_END=" (`KismetStringLibrary.Conv_IntToString` (+ (`self.FightTick`) 1))) :`bPrintToScreen` false)
+         (`KismetSystemLibrary.ExecuteConsoleCommand` :`Command` "csvprofile STOP"))))
    (set `self.ClockLeft` (- (`self.ClockLeft`) 1))
    (if (or (<= (`self.ClockLeft`) 0) (> (`self.Outcome`) 0)) (`self.FinishRound`)))
  (if (> (`self.Outcome`) 0) (`self.Silence`) (else (`self.FlushCall`))))

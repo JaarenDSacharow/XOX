@@ -39,6 +39,15 @@ Follow the Phase 7 build in [opponents.md](opponents.md). Run build_match.py aft
 
 ## Performance
 
-Run `python Tools/run_bout_profile.py --capture` for warm-up and a separate HUD screenshot, then `python Tools/run_bout_profile.py` for the timed sample. The standalone game starts directly in live Standard AI combat with Red idle. CSV profiling uses Low scalability, 1920×1080, 100% screen percentage, vsync off and uncapped rendering. Discard the first 300 frames. Local output goes to Tools/ue/out/bout_profile.json. The screenshot is in anim_previews/Phase8Bout.png.
+Run `python Tools/run_bout_profile.py --capture` for warm-up and a separate HUD screenshot, then `python Tools/run_bout_profile.py` for the timed sample. Set XOX_UE_EDITOR to the UnrealEditor.exe path if installed elsewhere. The standalone game starts directly in live Standard AI combat with Red idle. CSV profiling uses Low scalability, 1920×1080, 100% screen percentage, vsync off and uncapped rendering. With -XOXProfile the driver starts capture after tick 60 and stops at the finish or tick 600, whichever comes first. This excludes startup and the result screen even at lower frame rates.
 
-On December 19, 2026 the RTX 4060 8 GB sample averaged 567 fps over 1,500 measured frames. Median frame time was 1.70 ms, p95 was 2.53 ms, median GPU time was 1.03 ms and zero frames exceeded 16.67 ms. This short opening exchange measures the development machine only. Minimum-spec GTX 1050 Ti / 2 GB verification remains open.
+The timed report in Tools/ue/out/bout_profile.json lists the CSV path and GPU. Keep that CSV and the matching Tools/ue/out/bout_profile.log together before running another pass. To check an existing capture use `python Tools/run_bout_profile.py --analyze "<csv path>" "<log path>"` with the original CSV filename. Record the installed VRAM alongside the report. The analyzer checks the requested settings, recorded resolution, stop event and duration against the live clock.
+
+December 19, 2026 on RTX 4060 8 GB, driver 610.88 and i7-14700F, both passes covered 540 live ticks.
+
+| Pass | Frames | Median | p95 | Worst | Frames over 16.67 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Warm-up with screenshot | 5,674 | 1.54 ms | 2.09 ms | 23.45 ms | 1 (first frame) |
+| Timed | 5,783 | 1.51 ms | 2.04 ms | 5.92 ms | 0 |
+
+The timed sample averaged 642.5 fps with median GPU time of 1.03 ms. These measurements cover the opening exchange on the development machine. Minimum-spec GTX 1050 Ti / 2 GB verification remains open.

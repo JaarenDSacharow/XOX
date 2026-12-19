@@ -65,8 +65,11 @@ See docs/combat/matches.md for Phase 8 controls, SaveGame fields, build and perf
 FootworkDrill starts in training. Enter starts, continues and replays, Tab pauses, Backspace returns to training.
 BP_DrillMode selects BP_DrillHUD. Continue saves BP_BoutResult in XOX_LastBout once per bout.
 There is no VN scene yet. All nine synchronous suites passed after reload, including verify_match.py.
-Tools/run_bout_profile.py measured 1.70 ms median and 2.53 ms p95 on RTX 4060, with no missed
-16.67 ms frames. Local 1080p image in Tools/ue/out/anim_previews/Phase8Bout.png.
+Task 8.3 follow-up: Tools/run_bout_profile.py now captures live ticks 61–600 or until a finish.
+The RTX 4060 timed pass measured 1.51 ms median and 2.04 ms p95 with zero missed frames.
+The warm-up missed the first frame (23.45 ms). verify_match.py passed again after reload.
+Only an RTX 4060 is available locally. No minimum-spec capture found. See docs/combat/matches.md
+for --analyze with a transferred CSV and matching log. Local HUD image in Tools/ue/out/anim_previews/Phase8Bout.png.
 
 See docs/combat/opponents.md for Phase 7 controls, replay and rebuild. F cycles the AI levels,
 C records and loops, X rewinds, Z returns to neutral. RestartFight calls ForgetPartner to reset plans,
