@@ -1,0 +1,103 @@
+/* Molly's tutorial engine (canonical copy: school-info-app/local/gamedev-tutorial/tutorial.css).
+   A tool may set --mt-accent, --mt-bg, --mt-ink, --mt-font on :root to match its look. */
+.mt-spot {
+  position: fixed;
+  z-index: 9998;
+  border: 3px solid var(--mt-accent, #ff6a4d);
+  border-radius: 8px;
+  box-shadow: 0 0 0 100vmax rgba(8, 8, 14, 0.55);
+  pointer-events: none;
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.mt-spot[hidden] { display: none; }
+.mt-panel {
+  position: fixed;
+  z-index: 9999;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: min(380px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  box-sizing: border-box;
+  background: var(--mt-bg, #16141f);
+  color: var(--mt-ink, #f1ece0);
+  font: 15px/1.5 var(--mt-font, system-ui, sans-serif);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.3s ease;
+  overflow: hidden;
+}
+.mt-panel.mt-open { transform: none; }
+.mt-panel.mt-left { right: auto; left: 16px; }
+/* Steps fit their text; the question stop takes the full height for the chat. */
+.mt-panel:not(.mt-chatting) { bottom: auto; max-height: calc(100vh - 32px); }
+.mt-panel:not(.mt-chatting) .mt-nav { margin-top: 8px; }
+.mt-head { display: grid; grid-template-columns: 1fr auto auto; align-items: start; gap: 4px 8px; }
+.mt-eyebrow { grid-column: 1 / -1; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.mt-panel.mt-panel .mt-title { all: revert; margin: 0; font: 600 20px/1.25 var(--mt-font, system-ui, sans-serif); color: inherit; letter-spacing: normal; text-transform: none; }
+.mt-panel.mt-panel .mt-text { all: revert; margin: 0; font: inherit; color: inherit; white-space: pre-line; }
+/* Doubled class: a tool's own "aside button" or "button:hover" rules must never win here. */
+.mt-panel.mt-panel button {
+  all: revert;
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.mt-panel.mt-panel button:hover:enabled { background: rgba(255, 255, 255, 0.1); }
+.mt-panel.mt-panel button:disabled { opacity: 0.4; cursor: default; }
+.mt-panel.mt-panel .mt-primary { background: var(--mt-accent, #ff6a4d); border-color: var(--mt-accent, #ff6a4d); color: #111; }
+.mt-panel.mt-panel .mt-primary:hover:enabled { filter: brightness(1.08); background: var(--mt-accent, #ff6a4d); }
+.mt-panel.mt-panel .mt-close { border: none; font-size: 22px; line-height: 1; padding: 0 6px; }
+.mt-panel.mt-panel .mt-mute { font-size: 12px; padding: 4px 8px; }
+.mt-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: auto; }
+.mt-chat { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+.mt-offline { margin: 0; padding: 6px 10px; border-radius: 6px; background: rgba(255, 196, 0, 0.15); font-size: 13px; }
+.mt-offline[hidden] { display: none; }
+.mt-messages { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.mt-msg { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); white-space: pre-line; }
+.mt-msg b { font-size: 12px; opacity: 0.75; }
+.mt-member { align-self: flex-end; background: rgba(255, 255, 255, 0.12); }
+.mt-wait { opacity: 0.7; font-style: italic; }
+.mt-ask { display: flex; gap: 8px; align-items: flex-end; }
+.mt-panel.mt-panel .mt-ask textarea {
+  all: revert;
+  display: block;
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  resize: vertical;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .mt-panel, .mt-panel:not(.mt-chatting) { top: auto; bottom: 8px; max-height: 55vh; }
+  .mt-panel.mt-chatting { height: 55vh; }
+  .mt-panel { left: 8px; right: 8px; bottom: 8px; width: auto; transform: translateY(calc(100% + 24px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-panel, .mt-spot { transition: none; }
+}

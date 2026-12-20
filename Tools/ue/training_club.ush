@@ -1,0 +1,53 @@
+// Fixed club lights, stepped diffuse and metallic highlights.
+float3 p=WorldPos;
+float3 n=normalize(Normal);
+float3 v=normalize(View);
+float3 albedo=Paint.rgb;
+float2 a=abs(p.xy);
+float2 seed=floor(float2(p.x+p.z,p.y+p.z)*1.45);
+float3 hash=frac(seed.xyx*float3(.1031,.103,.0973));
+hash+=dot(hash,hash.yzx+33.33);
+float grit=frac((hash.x+hash.y)*hash.z);
+float2 delta=float2(abs(a.x-345),abs(a.y-200));
+delta.x=min(delta.x,min(a.x,abs(a.x-716)));
+delta.y=min(delta.y,abs(a.y-660));
+float pool=saturate(1-length(delta)/246);
+float key=dot(n,normalize(float3(.44,-.58,.78)));
+float shade=key>.52?1.04:(key>-.2?.81:.54);
+float3 col=albedo*shade*(.82+.46*pool);
+float edge=1-abs(dot(n,v));
+float3 warm=float3(1,.91,.78);
+if (p.z>315 && min(albedo.r,albedo.g)>.88) return albedo*3;
+if (p.z>236 && p.z<302 && abs(a.y-400)<34) {
+    float grad=abs(dot(n,v));
+    col=albedo*(.46+grad*.45+step(.87,grad)*.3);
+    if (abs(grad-.74)<.07) col+=.24*warm;
+}
+if (p.z>320) col=albedo*(.46+pool*.64);
+if (abs(p.z)<.08 && max(a.x,a.y)<346) {
+    float d=max(a.x,a.y);
+    float2 wave=float2(sin(p.x*.052+p.y*.013),sin(p.y*.08));
+    float3 r=reflect(-v,float3(wave*.008,1));
+    float2 spot=abs(p.xy+r.xy*235/max(.2,r.z));
+    float dx=min(min(spot.x,abs(spot.x-345)),abs(spot.x-716));
+    float dy=min(abs(spot.y-200),abs(spot.y-660));
+    float gloss=saturate(1-length(float2(dx,dy)*float2(.81,1.5))/136);
+    col=albedo*(.85+pool*.6)+warm*(.03*pool+.165*gloss*gloss);
+    col+=.017*float3(.5,.35,.4)*step(0,sin(p.y*.058));
+    if (abs(d-300)<8 || d>325) col*=.64;
+    if (min(a.x,a.y)>272) col*=.65;
+    if (frac((p.y+46)/92)<.012) col*=.56;
+} else if (p.z< -45.6) {
+    col*=.64+.52*pool;
+    if (min(frac(p.x/84),frac(p.y/84))<.012) col*=.45;
+    col*=.58+.42*saturate((max(a.x,a.y)-345)/100);
+} else if (p.z<5 && max(a.x,a.y)<346 && p.z>0) {
+    col=albedo*(.8+.18*pool);
+} else {
+    col+=albedo*edge*edge*.18;
+    col*=.76+.24*saturate((p.z+48)/50);
+    if (a.y>777 && p.z<255) col*=.88+.36*pool;
+    if (p.z>112 && p.z<156 && a.y>771 && albedo.r>.89 && albedo.g<.1) col=albedo*2;
+    if (a.x>836 && p.z<262 && albedo.r>.68) col=albedo*1.7;
+}
+return col*float3(1,.978,.951)*(.962+.076*grit);

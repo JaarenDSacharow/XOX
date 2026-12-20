@@ -1,0 +1,14 @@
+{
+  "hosting": {
+    "site": "xox-chapter-studio-8f27",
+    "public": "dist",
+    "headers": [{"source":"**","headers":[
+      {"key":"Cache-Control","value":"no-store"},
+      {"key":"X-Content-Type-Options","value":"nosniff"},
+      {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},
+      {"key":"Content-Security-Policy","value":"default-src 'self'; img-src 'self' data:; script-src 'self' https://apis.google.com; style-src 'self'; frame-src https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"}
+    ]}]
+  },
+  "firestore": {"rules":"firestore.rules","indexes":"firestore.indexes.json"},
+  "emulators": {"firestore":{"host":"127.0.0.1","port":8187},"ui":{"enabled":false}}
+}

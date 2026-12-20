@@ -1,0 +1,87 @@
+rules_version = '2';
+// Single XOX workspace. Trusted operators manage members/{lowercase verified Google email}
+// with enabled (bool) and role (artist or director). Browser clients cannot edit membership.
+// chapters/{uuid} holds the current head, title, updated time and author.
+// revisions/{request UUID} under a chapter stores an immutable draft with parent ID,
+// title, body, change note, server time and verified author email.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function authenticated() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email is string;
+    }
+    function email() { return request.auth.token.email.lower(); }
+    function member() {
+      let m = get(/databases/$(db)/documents/members/$(email())).data;
+      return m.enabled == true && m.role in ['artist', 'director'];
+    }
+    function invited() { return authenticated() && member(); }
+    function id(s) {
+      return s is string && s.size() == 36 && s.matches('[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}');
+    }
+    function common(d) {
+      return d.title is string && d.title.size() <= 120
+        && d.author is string && d.author.size() <= 320 && d.author == email()
+        && d.updated == request.time;
+    }
+    match /members/{address} {
+      allow get: if authenticated() && email() == address;
+    }
+    // Molly's tutorial help (school-info-app openspec change molly-gamedev-tutorials).
+    // A member asks in molly_help and reads only their own conversations. Only Molly's bridge
+    // (Admin SDK, on the owner's PC) writes answers, claims and the heartbeat; clients never
+    // update or delete. tutorial_audio holds the pre-rendered narration, members read only.
+    function validQuestion(d) {
+      return d.keys().hasOnly(['role','tool','conversation_id','uid','text','block','step','status','created_at','expireAt'])
+        && d.keys().hasAll(['role','tool','conversation_id','uid','text','block','step','status','created_at','expireAt'])
+        && d.role == 'member' && d.tool == 'xox' && d.status == 'pending'
+        && d.conversation_id is string && d.conversation_id.matches('h-[a-z0-9]{6,40}')
+        && d.uid == request.auth.uid
+        && d.text is string && d.text.size() >= 1 && d.text.size() <= 1000
+        && d.block is string && d.block.size() <= 48 && d.step is string && d.step.size() <= 48
+        && d.created_at == request.time
+        && d.expireAt is timestamp && d.expireAt > request.time
+        && d.expireAt < request.time + duration.value(31, 'd');
+    }
+    match /molly_help/{message} {
+      allow read: if invited() && resource.data.uid == request.auth.uid;
+      allow create: if invited() && validQuestion(request.resource.data);
+    }
+    match /molly_help_status/{status} {
+      allow get: if invited();
+    }
+    match /tutorial_audio/{clip} {
+      allow get: if invited();
+    }
+    match /chapters/{chapter} {
+      function newRevision(d, parent) {
+        let path = /databases/$(db)/documents/chapters/$(chapter)/revisions/$(d.head);
+        let r = getAfter(path).data;
+        return !exists(path) && r.parent == parent && r.title == d.title
+          && r.updated == d.updated && r.author == d.author;
+      }
+      function validHead(d, parent) {
+        return id(chapter) && d.keys().hasOnly(['head','title','updated','author'])
+          && common(d) && id(d.head) && newRevision(d, parent);
+      }
+      allow read: if invited();
+      allow create: if invited() && validHead(request.resource.data, '');
+      allow update: if invited() && validHead(request.resource.data, resource.data.head);
+      match /revisions/{revision} {
+        function validRevision(d) {
+          let path = /databases/$(db)/documents/chapters/$(chapter);
+          return id(chapter) && id(revision)
+            && d.keys().hasOnly(['title','body','note','updated','author','parent'])
+            && common(d) && d.body is string && d.body.size() <= 100000
+            && d.note is string && d.note.size() <= 240
+            && (d.parent == '' || id(d.parent))
+            && getAfter(path).data.head == revision
+            && getAfter(path).data.updated == request.time;
+        }
+        allow read: if invited();
+        allow create: if invited() && validRevision(request.resource.data);
+      }
+    }
+  }
+}

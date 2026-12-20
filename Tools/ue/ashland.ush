@@ -1,0 +1,65 @@
+// Ashland Night. Centimetres from the origin, screen-space print pattern.
+float3 p = float3(-WorldPos.x, WorldPos.y, WorldPos.z);
+float2 a = abs(p.xy);
+float3 c = Paint.rgb;
+float hot = max(c.r,max(c.g,c.b));
+float2 px = Screen.xy*float2(2560,1440);
+float2 cell = frac(float2(px.x+px.y,px.x-px.y)/16)-.5;
+float dotRadius = length(cell);
+float2 uv = float2(p.x,p.y+p.z);
+float2 seed = floor(uv/float2(7,2));
+float3 hash = frac(seed.xyx*float3(.1031,.1030,.0973));
+hash += dot(hash,hash.yzx+33.33);
+float n = frac((hash.x+hash.y)*hash.z);
+float3 amber = float3(1,.34,.056);
+float3 scarlet = float3(1,.023,.033);
+float3 haze = float3(.06,.013,.034);
+if (max(a.x,a.y)>7900 || p.z>5900) {
+    c=lerp(haze,float3(.005,.002,.018),saturate(p.z/4600));
+} else if (abs(p.z)<.2 && a.y<631) {
+    // Broad pools of sodium light break into short streaks in the pavement.
+    float waves = sin(p.y*.037+sin(p.x*.039))*sin(p.x*.076+p.y*.26);
+    float puddle = sin(p.x*.021+sin(p.y*.13))+sin(p.y*.037+sin(p.x*.009))+waves*.4;
+    float wet = smoothstep(.1,.28,puddle+.34*n);
+    float grit = n*.46+.68;
+    float x = p.x+waves*13+(n-.5)*23;
+    float radius = length(float2(p.x*.76,p.y+26))+puddle*17+n*26;
+    float pool = radius<222?.76:(radius<352?.35:(radius<490?.126:.008));
+    float stripeDist = abs(a.y-12);
+    float marking = (stripeDist<4 && n>.18) || (abs(a.y-405)<5 && n>.17) ? 1:0;
+    if (abs(a.x-730)<134 && frac((p.y+10)/102)<.48 && a.y<575 && n>.12) marking=1;
+    float3 asphalt=float3(.014,.009,.019)+pool*float3(1,.46,.085);
+    c=lerp(asphalt, float3(.58,.32,.075)*(.26+pool),marking);
+    float strip = abs(frac(p.y*.049+n*.09)-.5);
+    float shine = (.12+.81*wet)*(.47+n*.6+waves*.24);
+    float cones = saturate(1-abs(abs(x)-425)/161);
+    float shop = saturate(1-abs(x-864)/255);
+    float motel = saturate(1-abs(x+1048)/108);
+    c+=shine*(amber*(cones*cones*.59+shop*.61)+float3(.91,.015,.075)*motel);
+    c+=scarlet*shine*(.16+.55*saturate(p.y/513))*saturate(1-abs(x-90)/255);
+    c+=float3(1,.77,.17)*shine*pool*1.45;
+    c+=float3(.028,.022,.052)*wet;
+    if (strip<.035 && wet>.5) c+=float3(.18,.058,.026);
+    c*=grit;
+} else {
+    float tint = saturate(1-abs(a.x-425)/421)*saturate(1-abs(p.z-142)/502);
+    float falloff = saturate(1-abs(p.z-266)/400);
+    float shop = saturate(1-abs(p.x-880)/540)*falloff;
+    float repair = saturate(1-abs(p.x-80)/510)*falloff;
+    float motel = saturate(1-abs(p.x+1074)/292)*saturate(1-abs(p.z-584)/475);
+    if (hot>.7) {
+        c *= 2.3;
+    } else {
+        c *= (.61+.42*n);
+        c += (.004+hot*.21)*(tint*amber+shop*amber+repair*scarlet+motel*float3(1,.01,.16))*3;
+        if (p.z>349 && abs(a.y-945)<5) {
+            float row = floor(p.z/9);
+            if (frac(p.z/9)<.1 || frac(p.x/24+row*.5)<.047) c*=.54;
+        }
+        if (a.y>1700) c=lerp(c,haze,.19);
+    }
+}
+float luminance=dot(c,float3(.3,.6,.1));
+float dots=1-smoothstep(.15,.27,dotRadius);
+float strength=saturate(luminance*21)*saturate(1.25-luminance);
+return c*(1-.52*dots*strength);

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "tool": "xox",
+  "safeClicks": ["#libraryToggle"],
+  "blocks": [
+    {
+      "id": "desk",
+      "title": "Your desk",
+      "steps": [
+        { "id": "desk-title", "target": "#title", "text": "Hi, I'm Molly. Let's walk through Chapter Studio together. Up here is your project's title. It's what your teammates see in the shared library, so give it a name they'll recognise." },
+        { "id": "desk-status", "target": "#status", "text": "This label tells you where your work stands. Unsynced means your edits live only in this tab. Saved means the shared library has them." },
+        { "id": "desk-outline", "target": "#outline", "text": "On the left is the story outline: your chapter, its scenes, and the buttons to add more. Pick a scene here to write it." }
+      ]
+    },
+    {
+      "id": "scene",
+      "title": "Writing a scene",
+      "steps": [
+        { "id": "scene-title", "target": "#script [aria-label=\"Scene title\"]", "text": "Every scene has a title. Keep it short and descriptive, like Locker room, before the bell. It's how you'll find the scene in the outline and on the branch map." },
+        { "id": "scene-speaker", "target": "#script [aria-label=\"Speaker\"]", "text": "Pick who's talking, then their expression right beside it. Type the line underneath, and you'll see it on the stage straight away." },
+        { "id": "scene-line", "target": "#script button", "label": "+ Dialogue line", "text": "Each line of dialogue is its own row. Use plus Dialogue line to add the next one. Leave Placeholder ticked on any line that isn't final yet." },
+        { "id": "scene-stage", "target": "#preview", "text": "The live stage shows the line you're working on, with the speaker and the background, roughly the way a player will see it." }
+      ]
+    },
+    {
+      "id": "exits",
+      "title": "Endings, choices and fights",
+      "steps": [
+        { "id": "exits-exit", "target": "#script [aria-label=\"Exit\"]", "text": "Every scene ends somewhere, and Exit decides how: carry on to another scene, give the player a choice, or go into a fight." },
+        { "id": "exits-fight", "target": "#script [aria-label=\"Exit\"]", "text": "Choose Fight and you get a destination for Win, Loss and Draw. Plus Create scene beside each one makes that scene for you. A loss should always lead somewhere playable, like a film review with the coach." },
+        { "id": "exits-showif", "target": "#script button", "label": "+ Show if", "text": "Plus Show if limits when a line or a choice appears, for example only after the player has lost a fight. Use it to make the story remember what happened." }
+      ]
+    },
+    {
+      "id": "story",
+      "title": "Seeing the whole story",
+      "steps": [
+        { "id": "story-map", "target": "#outline button", "label": "Branch map", "text": "Branch map draws every scene and every route between them. Select a scene to write it, or an arrow to change where it goes." },
+        { "id": "story-check", "target": "button", "label": "Check story", "text": "Check story looks for problems, like a choice that goes nowhere or a fight with no way on after a loss. Select a problem to jump straight to it." }
+      ]
+    },
+    {
+      "id": "saving",
+      "title": "Saving and sharing",
+      "steps": [
+        { "id": "saving-note", "target": "#note", "text": "Before you save, jot a short revision note about what changed. It makes the history much easier to read later." },
+        { "id": "saving-save", "target": "#save", "text": "Save draft shares your work with the team. Unfinished branches are fine. Wait until the label says Saved before you close the tab." },
+        { "id": "saving-backup", "target": "#backup", "text": "Backup downloads a private copy to your computer. Use it if you're offline or a save didn't go through, so nothing gets lost." },
+        { "id": "saving-copy", "target": "#copy", "text": "If someone else saved first, you'll see a conflict. Save copy keeps your version as a separate draft, so both of you keep your work." },
+        { "id": "saving-import", "target": "#import", "text": "Import opens a backup as a separate copy. Nothing is shared until you choose Save draft." }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "The library and history",
+      "steps": [
+        { "id": "library-open", "target": "#libraryToggle", "text": "Library opens the shelf of shared drafts, the whole team's work in one place." },
+        { "id": "library-new", "target": "#new", "open": { "click": "#libraryToggle" }, "text": "Start a fresh project with New project. It starts with an opening scene, ready to write." },
+        { "id": "library-records", "target": "#records", "open": { "click": "#libraryToggle" }, "text": "Every saved project is listed here with who saved it last and when. Select one to open it." },
+        { "id": "library-history", "target": "#versions", "open": { "details": ".history details:last-of-type" }, "text": "Revision history keeps every saved version. Select one to compare it with what you have now, and restore it as a new revision if you need to." },
+        { "id": "library-guide", "target": "#guide", "text": "And if you forget a step, How to write a chapter has a short worked example. That's the tour!" }
+      ]
+    }
+  ]
+}

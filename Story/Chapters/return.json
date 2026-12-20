@@ -1,0 +1,37 @@
+{
+  "id":"return",
+  "title":"Back at the gym",
+  "entry":"gym",
+  "scenes":[
+    {
+      "id":"gym",
+      "title":"Morning practice",
+      "background":"gym",
+      "beats":[
+        {"id":"arrival","placeholder":true},
+        {"id":"on_card","when":[{"encounter":"first_spar","is":"win"}],"speaker":"coach","placeholder":true},
+        {"id":"new_plan","when":[{"encounter":"first_spar","is":"loss"}],"speaker":"rin","placeholder":true},
+        {"id":"undecided","when":[{"encounter":"first_spar","is":"draw"}],"speaker":"coach","placeholder":true}
+      ],
+      "exit":{
+        "type":"choice",
+        "options":[
+          {"id":"talk","label":"Keep the promise","when":[{"fact":"promised","is":true}],"target":"meeting"},
+          {"id":"train","label":"Start warming up","target":"warmup"}
+        ]
+      }
+    },
+    {
+      "id":"meeting",
+      "title":"A promise kept",
+      "beats":[{"id":"welcome","speaker":"coach","placeholder":true}],
+      "exit":{"type":"next","target":"warmup"}
+    },
+    {
+      "id":"warmup",
+      "title":"Wrap hands",
+      "beats":[{"id":"wrap","text":"[End of rehearsal]","placeholder":true}],
+      "exit":{"type":"end"}
+    }
+  ]
+}

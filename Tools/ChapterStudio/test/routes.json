@@ -1,0 +1,194 @@
+[
+  {
+    "name": "duplicate scene",
+    "field": "/chapters/0/scenes/1/id",
+    "value": "promise",
+    "code": "duplicate",
+    "path": "/chapters/0/scenes/1/id",
+    "severity": "error"
+  },
+  {
+    "name": "duplicate chapter",
+    "field": "/chapters/1/id",
+    "value": "before",
+    "code": "duplicate",
+    "path": "/chapters/1/id",
+    "severity": "error"
+  },
+  {
+    "name": "duplicate beat",
+    "field": "/chapters/0/scenes/3/beats/1/id",
+    "value": "question",
+    "code": "duplicate",
+    "path": "/chapters/0/scenes/3/beats/1/id",
+    "severity": "error"
+  },
+  {
+    "name": "duplicate option",
+    "field": "/chapters/0/scenes/3/exit/options/1/id",
+    "value": "yes",
+    "code": "duplicate",
+    "path": "/chapters/0/scenes/3/exit/options/1/id",
+    "severity": "error"
+  },
+  {
+    "name": "unknown entry",
+    "field": "/chapters/1/entry",
+    "value": "gone",
+    "code": "entry",
+    "path": "/chapters/1/entry",
+    "severity": "error"
+  },
+  {
+    "name": "no start",
+    "field": "/manifest/start",
+    "value": "gone",
+    "code": "start",
+    "path": "/manifest/start",
+    "severity": "error"
+  },
+  {
+    "name": "bad local link",
+    "field": "/chapters/0/scenes/0/exit/options/0/target",
+    "value": "gone",
+    "code": "target",
+    "path": "/chapters/0/scenes/0/exit/options/0/target",
+    "severity": "error"
+  },
+  {
+    "name": "bad chapter",
+    "field": "/chapters/0/scenes/2/exit/target/chapter",
+    "value": "gone",
+    "code": "target",
+    "path": "/chapters/0/scenes/2/exit/target/chapter",
+    "severity": "error"
+  },
+  {
+    "name": "bad chapter scene",
+    "field": "/chapters/0/scenes/2/exit/target/scene",
+    "value": "gone",
+    "code": "target",
+    "path": "/chapters/0/scenes/2/exit/target/scene",
+    "severity": "error"
+  },
+  {
+    "name": "freeform test",
+    "field": "/chapters/1/scenes/0/exit/options/0/when",
+    "value": "promised()",
+    "code": "invalid-list",
+    "path": "/chapters/1/scenes/0/exit/options/0/when",
+    "severity": "error"
+  },
+  {
+    "name": "unknown fact",
+    "field": "/chapters/1/scenes/0/exit/options/0/when/0/fact",
+    "value": "unknown",
+    "code": "fact",
+    "path": "/chapters/1/scenes/0/exit/options/0/when/0/fact",
+    "severity": "error"
+  },
+  {
+    "name": "unknown assignment",
+    "field": "/chapters/0/scenes/0/exit/options/0/set",
+    "value": {
+      "typo": true
+    },
+    "code": "fact",
+    "path": "/chapters/0/scenes/0/exit/options/0/set/typo",
+    "severity": "error"
+  },
+  {
+    "name": "unknown encounter",
+    "field": "/chapters/1/scenes/0/beats/2/when/0/encounter",
+    "value": "unknown",
+    "code": "encounter",
+    "path": "/chapters/1/scenes/0/beats/2/when/0/encounter",
+    "severity": "error"
+  },
+  {
+    "name": "empty choice",
+    "field": "/chapters/0/scenes/0/exit/options",
+    "value": [],
+    "code": "fallback",
+    "path": "/chapters/0/scenes/0/exit/options",
+    "severity": "error"
+  },
+  {
+    "name": "only conditional",
+    "field": "/chapters/1/scenes/0/exit/options/1/when",
+    "value": [
+      {
+        "fact": "asked",
+        "is": true
+      }
+    ],
+    "code": "fallback",
+    "path": "/chapters/1/scenes/0/exit/options",
+    "severity": "error"
+  },
+  {
+    "name": "unmarked blank",
+    "field": "/chapters/0/scenes/0/beats/0",
+    "value": {
+      "id": "question",
+      "text": "   "
+    },
+    "code": "empty-line",
+    "path": "/chapters/0/scenes/0/beats/0/text",
+    "severity": "error"
+  },
+  {
+    "name": "closed cycle",
+    "field": "/chapters/1/scenes/2/exit",
+    "value": {
+      "type": "next",
+      "target": "meeting"
+    },
+    "code": "closed-route",
+    "path": "/chapters/1/scenes/2/exit",
+    "severity": "error"
+  },
+  {
+    "name": "closed self loop",
+    "field": "/chapters/1/scenes/1/exit",
+    "value": {
+      "type": "next",
+      "target": "meeting"
+    },
+    "code": "closed-route",
+    "path": "/chapters/1/scenes/1/exit",
+    "severity": "error"
+  },
+  {
+    "name": "unreachable",
+    "field": "/chapters/1/scenes/0/exit/options/0/target",
+    "value": "warmup",
+    "code": "unreachable",
+    "path": "/chapters/1/scenes/1/id",
+    "severity": "warning"
+  },
+  {
+    "name": "missing art",
+    "field": "/chapters/0/scenes/0/beats/0/portrait",
+    "value": "new",
+    "code": "portrait",
+    "path": "/chapters/0/scenes/0/beats/0/portrait",
+    "severity": "warning"
+  },
+  {
+    "name": "marked line",
+    "field": "/chapters/0/scenes/0/beats/0/placeholder",
+    "value": true,
+    "code": "placeholder",
+    "path": "/chapters/0/scenes/0/beats/0/placeholder",
+    "severity": "warning"
+  },
+  {
+    "name": "invalid preset",
+    "field": "/chapters/0/scenes/1/exit/preset",
+    "value": "unknown",
+    "code": "preset",
+    "path": "/chapters/0/scenes/1/exit/preset",
+    "severity": "error"
+  }
+]

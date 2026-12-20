@@ -14,6 +14,7 @@ Thumbs.db
 
 # Tool run logs (reports *.json are kept)
 Tools/ue/out/*.log
+Tools/ue/out/bout_profile.json
 
 # Groom-binding validator fixture: recreated by Tools/ue/setup_validation_fixtures.py
 # (GitHub LFS rejects the empty binding object on verify)

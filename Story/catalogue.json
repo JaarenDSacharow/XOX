@@ -1,0 +1,13 @@
+{
+  "format": "xox-playable/v1",
+  "manifest": {
+    "start": "before",
+    "speakers": ["rin", "coach"],
+    "expressions": ["neutral", "focused", "hurt"],
+    "portraits": [],
+    "backgrounds": [],
+    "facts": ["promised", "asked", "invited"],
+    "presets": ["training_club"]
+  },
+  "files": ["before", "return"]
+}

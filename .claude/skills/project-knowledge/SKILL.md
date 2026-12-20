@@ -54,7 +54,160 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (updated 2026-12-14: 6.6 street outfit done, hood rebuilt as a bunched roll + physics)
+## Handoff (2026-12-19, visual novel framework Phase 3)
+
+The director paused texture work and requested branching chapters with playable defeat paths and
+placeholder art and dialogue. The artist is remote and will write the script. Chapter Studio must be
+hosted from the first release. See openspec/changes/visual-novel-framework/ for the validated proposal,
+four capability specs, design and tasks. Tasks 1.1–1.3, 2.1–2.3 and 3.1–3.3 done, 9/20. XOX staging is live at
+https://xox-chapter-studio-8f27.web.app/ on a separate free Firebase project, Standard DB nam5.
+Director only by request. The director will add the artist later. Do not provision additional members.
+See Tools/ChapterStudio/README.md for invitations, backup, recovery and deploy. Build, emulator
+and two headless browser contexts passed. Live smoke checks stop at the Google redirect.
+Director confirmed sign-in. 1.4 awaits the two-machine artist check. Keep Fog's project and data untouched.
+
+Phase 2 adds the browser-compatible story modules in Tools/ChapterStudio/story and a noncanonical
+two-chapter example under Story. See Story/README.md. In Tools/ChapterStudio run npm run build,
+npm test (42 passed) and npm run check:story (0 errors, 18 expected placeholder warnings).
+Phase 3 deployed the writer workspace and in-app guide under the live stage. Structured projects
+use compact v1 backups in the existing revision body (100,000 characters). Legacy drafts remain
+editable with a scene-based copy option. Import makes a separate draft. Keep private data out of dist.
+45 tests passed. npm run verify exercised Chrome with demo Firestore including editing, map links,
+diagnostics, offline backup and recovery in a fresh context. node test/live.mjs matched all three
+hosted files to dist and checked signed-out access and redirect. No live signed-in edits were made.
+Next is Phase 4 rehearsal, review and release. The live stage currently previews one line at a time.
+
+### Hybrid MMA combat Phase 8
+
+The director chose simulation-led MMA with accessible inputs, occasional committed finisher voice cues
+and paired anime reaction portraits on major hits. See `openspec/changes/hybrid-mma-combat/` for the
+eight capabilities, initial tuning proposals and standalone task list. 16/17 tasks done.
+8.3 still needs a Low 1080p run on the minimum GPU. The character pipeline remains separate at 32/41.
+
+See docs/combat/matches.md for Phase 8 controls, SaveGame fields, build and performance notes.
+FootworkDrill starts in training. Enter starts, continues and replays, Tab pauses, Backspace returns to training.
+BP_DrillMode selects BP_DrillHUD. Continue saves BP_BoutResult in XOX_LastBout once per bout.
+There is no VN scene yet. All nine synchronous suites passed after reload, including verify_match.py.
+Task 8.3 follow-up: Tools/run_bout_profile.py now captures live ticks 61–600 or until a finish.
+The RTX 4060 timed pass measured 1.51 ms median and 2.04 ms p95 with zero missed frames.
+The warm-up missed the first frame (23.45 ms). verify_match.py passed again after reload.
+Only an RTX 4060 is available locally. No minimum-spec capture found. See docs/combat/matches.md
+for --analyze with a transferred CSV and matching log. Local HUD image in Tools/ue/out/anim_previews/Phase8Bout.png.
+
+See docs/combat/opponents.md for Phase 7 controls, replay and rebuild. F cycles the AI levels,
+C records and loops, X rewinds, Z returns to neutral. RestartFight calls ForgetPartner to reset plans,
+seed and playback. PartnerTick advances only during live combat.
+The saved FootworkDrill passed verify_partner.py and the prior seven synchronous suites after reload.
+Both 48-tick replay traces matched exactly. Reaction floors were 24/16/10 ticks, with a six-tick
+decision interval. Partner shortcuts were tested via PIE console key events. Difficulty tuning awaits play feedback.
+
+See docs/combat/grappling.md for controls, paired inputs and rebuild. ReleasePair is the cleanup hook for the future clock.
+Outcome 6/7 means Red/White submission win. Both roles passed hand checks on scaled Rin meshes
+with maximum error under 0.1 cm. The hold uses baked IK and the transitions are prototype poses.
+The saved map passed verify_grapple.py, verify_grapple_poses.py and the prior synchronous suites.
+Local captures in Tools/ue/out/anim_previews are Phase6Clinch.png and Phase6Guard.png.
+
+### Phase 5 fighter simulation
+
+Read docs/combat/striking.md for rebuild order. Stamina now uses doubles. ResolveOutcome checks
+both sides after trauma, freezes on KO/TKO/draw and assigns one result. R restores the drill.
+Integrate paired actions before ordinary strikes and clear the pair on stun, stoppage or reset.
+verify_simulation.py replays 100 ticks. verify_drill_physics.py checks 22 joints during an actual
+fall. Both passed after reload along with the previous suites. The editor's 3 fps background throttle
+distorts physics. The checker temporarily lifts it. Tighter KO limits apply only to the drill instances.
+Keep the shared art physics review pending. Local captures under Tools/ue/out/anim_previews are
+Phase5Before.png, Phase5After.png, Phase5KO.png and Phase5Draw.png.
+
+### Phase 4 defense
+
+Read docs/combat/striking.md for defense and rebuild order. Use fresh Contact and Dealt after Resolve
+for trauma. Damage remains a raw tally. Guard uses shared stamina. Slip uses a mesh lean with live
+hurt components and needs foot planting polish. Space/Ctrl+Space guard, Q+A/D slip, T cycles White
+guard and 1–5 request attacks. verify_defense.py and all prior combat suites passed after map reload.
+Local shots are Tools/ue/out/anim_previews/Phase4Guard.png and Phase4Slip.png.
+
+### Phase 3 striking
+
+Read `docs/combat/striking.md` before editing BP_Footwork. Both sides share generated strike logic.
+Red uses J/I/Shift+J/K/L, Ctrl for low. Voice is temporary offline TTS.
+Hook uses an adapted jab. The contact paths depend on Rin's skeleton and the drill atlas.
+BeginPlay must bind both sets of hurt components after construction. Static map references were
+lost on reload. Tests passed after switching maps and returning. See local Phase3Impact.png in
+Tools/ue/out/anim_previews. Guard resolution now runs before scoring and clean chain credit in FightStep.
+
+### Phase 2 camera
+
+FootworkDrill now tracks the pair. P previews a synthetic major hit, M toggles reduced motion,
+O toggles portraits and R resets the cooldown. Resolved strikes now call NotifyImpact.
+Keep the portrait plane collision disabled or it will obstruct the camera sweep. Tests passed in
+PIE after map reload, including 120 framing fixtures and a 120-tick comparison across three modes.
+GroundView uses test bounds until grappling exists. Local captures in Tools/ue/out/anim_previews
+are ImpactPreview.png and CameraRopes.png. See docs/combat/footwork.md for rebuild order.
+
+### Phase 1 controller
+
+Play `/Game/Maps/Dev/FootworkDrill` with one player. Red starts on screen left, W/S advance or retreat,
+A/D circle, R resets. Pad left stick and View also work via Unreal input injection. Physical pad untested.
+Read `docs/combat/footwork.md` for tests, rebuild, raw left stick config and locks. See the local
+`Tools/ue/out/anim_previews/Footwork.png` for the PIE start shot. Both fighters use the idle loop.
+Expect foot sliding. No attack logic yet. Never remove the 1.5 mm floor
+clearance without retesting horizontal sweeps. Saved assets passed a cold-load test after reboot.
+
+### Training Club
+
+Tutorial venue in `/Game/Maps/Dev/TrainingClub`. Start_Red and Start_White are facing TargetPoints at
+X ±112 cm. Traces from each confirmed Z=0 canvas, fixed ring boundaries at X/Y ±300 cm and clear centre.
+The bags and clocks are set dressing. Tutorial logic, interactive ropes and profiling are still open.
+Lock TrainingClub.umap, SM_XOX_TrainingClub.fbx, SM_XOX_TrainingClub.uasset and M_XOX_TrainingClub.uasset
+before rebuilding. Run Tools/blender/build_training_club.py in Blender (Windows Impact font), then
+Tools/ue/build_training_club.py in UE with saved levels. Material code is Tools/ue/training_club.ush.
+Run Tools/ue/capture_training_club.py and encode_captures.py on local XOX_{Club,Gym,Training,Drills,Ropes,CornerPad}.png
+in Tools/ue/out/anim_previews/arena/. TrainingClub.blend there reopened with 14 objects, 68,586 triangles.
+Character checklist unchanged.
+
+### Ashland Night
+
+Street arena preview in `/Game/Maps/Dev/AshlandNight`. Fictional block with a procedural cel material
+(`Tools/ue/ashland.ush`, fixed at world origin). UE traces confirmed road Z=0, curbs at Y ±630 cm,
+parked car boxes at ±412 cm and clear centre. Street ends remain open. No match logic or GPU profile.
+Lock AshlandNight.umap and Arena/Dev SM_XOX_Ashland.fbx, SM_XOX_Ashland.uasset and M_XOX_Ashland.uasset
+before rebuilding. Run Tools/blender/build_ashland.py in Blender (Windows Impact font), then
+Tools/ue/build_ashland.py in UE with levels saved, then Tools/ue/capture_ashland.py and encode_captures.py
+on XOX_Ashland, XOX_Motel, XOX_Block and XOX_Street PNGs in Tools/ue/out/anim_previews/arena/.
+Local Ashland.blend there reopened successfully (22 objects, 167,543 triangles). Character tasks unchanged.
+
+### Forum arena layout
+
+Open `/Game/Maps/Dev/ForumPreview` for the venue. RigGym is unchanged. The new surround is visual only
+(no collision, spectators or live video). The board uses a still of Rin. Blender verified 32 objects,
+129,592 triangles and 2,192 seats. No min-spec benchmark yet. Character checklist unchanged.
+
+Rebuild with Blender background `Tools/blender/build_forum.py`, then UE `Tools/ue/build_forum.py`
+with all levels saved. Lock ArtSource/Arena/Dev/SM_XOX_Forum.fbx, the ForumPreview map and Arena/Dev
+SM_XOX_Forum, M_XOX_Forum, M_XOX_Board and T_XOX_Board before rebuilding. The existing board texture
+is reused. Initial source was the local closeup_Expr_Angry.png. Run capture_octagon.py in ForumPreview
+and encode_captures.py on XOX_Forum.png, XOX_Balcony.png and XOX_Floor.png. These and Forum.blend
+are local in `Tools/ue/out/anim_previews/arena/`. Blender's thumbnail cache warning did not affect the file.
+
+### RigGym octagon skin
+
+Applied procedural cel materials to the existing floor and fence mesh slots in `/Game/Arena/Dev`.
+The graphics assume the original axis alignment and scale. Geometry and collision are unchanged.
+Lock both SM_Octagon meshes and M_XOX_Canvas / M_XOX_Cage before running `Tools/ue/skin_octagon.py`.
+Run `Tools/ue/capture_octagon.py` in RigGym, then `Tools/encode_captures.py` on the three local
+`Tools/ue/out/anim_previews/arena/XOX_*.png` files. Visual review pending. Character checklist unchanged.
+
+### Codex onboarding
+
+Reviewed the handoff against OpenSpec and the saved validation report. No development or sign-offs this session.
+The path in AGENTS.md is missing locally. The local Codex copy under `.agents/skills/project-knowledge/`
+stops on December 12. Use the December 14 notes below and `tasks.md` for current progress.
+The December 13 fight mesh report passed 11/11 automated checks before the hood changes. Task 9.1 remains open.
+
+Codex verified Blender 5.3.1 background Python (`bpy`) at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`.
+Use this path when the sandbox blocks the LocalAppData installation.
+
+### December 14 — street outfit complete, rebuilt hood ready for review
 
 **Progress:** 32 of 41 tasks done. Awaiting the director's review: 8.2 physics asset (knockout and hit reaction pass),
 7.2 ARKit shapes and 7.3 expressions + visemes + lip-sync (both technically complete, see below), the rebuilt hair
