@@ -15,6 +15,6 @@ const result=await build({entryPoints:['main.mjs'],bundle:true,metafile:true,
 for (const name of Object.keys(result.metafile.inputs)) {
   if(!name.startsWith('node_modules/') && !['main.mjs','workspace.mjs','library.mjs','target.mjs',
     'draft.mjs','editor.mjs','story/index.mjs','story/graph.mjs','story/format.mjs',
-    'molly/mount.mjs','molly/tutorial.js','tutorial.json'].includes(name))
+    'molly/mount.mjs','molly/tutorial.js','tutorial.json','events.mjs'].includes(name))
     throw Error('Unapproved input '+name);
 }

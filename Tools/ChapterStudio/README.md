@@ -4,7 +4,9 @@
 
 ## Write and recover
 
-Choose Library → New project, name the opening scene and type a line. Choose Fight under Exit and create a scene for each outcome, including a playable path after defeat. Use Branch map to inspect links and Check story to jump to issues. Older text drafts remain editable. Create scene-based copy preserves the original.
+Choose Library → New project, name the opening scene and type a line. Choose Fight under Exit and create a scene for each outcome, including a playable path after defeat. Use Branch map to inspect links and Check story to jump to issues.
+
++ Show if limits when a line or a choice appears. Its box searches every event in the project: facts (with where each is set), fight results (by scene, chapter or fight id) and player choices. Type a few words, such as `fight bell` or `ask coach`, and pick one. Next to it, choose Yes or No for a fact, or Win, Loss, Draw or Unset for a fight. Picking a choice means the player chose that option: Chapter Studio adds a fact, such as Picked “Ask coach” in Study footage, which that option remembers. Several Show if tests on one line must all be true. + New fact makes a fact of your own, which a choice or a fight route then sets with Remember. Older text drafts remain editable. Create scene-based copy preserves the original.
 
 Save draft accepts unfinished branches. Saved means Firestore acknowledged the revision. Edits stay in the tab until saved. The shared draft body is limited to 100,000 characters including project structure. Use Backup to download a private JSON copy before leaving an unsynced session.
 

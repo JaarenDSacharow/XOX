@@ -139,3 +139,14 @@ summary{font-weight:650;cursor:pointer}
 .scenes{max-height:220px;overflow:auto}
 .scene-title{grid-template-columns:minmax(0,1fr)}
 }
+
+/* "Show if" event picker (events.mjs) */
+.event-pick{position:relative;flex:1;min-width:220px}
+.event-pick input{margin:0;padding:9px 12px;font-size:14px}
+.event-list{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 4px);max-height:320px;overflow-y:auto;background:white;border:1px solid var(--line);border-radius:5px;box-shadow:0 8px 24px #19131b26;padding:4px}
+.event-list[hidden]{display:none}
+#desk .event-list button{display:block;width:100%;text-align:left;border:0;border-radius:4px;padding:8px 10px;font-weight:600}
+#desk .event-list button:hover,#desk .event-list button:focus{background:#efe9dd;outline:none}
+#desk .event-list button[aria-selected=true]{box-shadow:inset 3px 0 0 var(--red)}
+.event-list small{display:block;font-weight:400;opacity:.7;margin-top:2px;overflow-wrap:anywhere}
+.event-empty{padding:8px 10px;font-size:13px;opacity:.7}
