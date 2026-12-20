@@ -11,6 +11,7 @@ for (const file of files.slice(0,2)) await copyFile(file,'dist/'+file);
 const result=await build({entryPoints:['main.mjs'],bundle:true,metafile:true,
   minify:true,format:'esm',outfile:'dist/studio.js',legalComments:'inline'});
 for (const name of Object.keys(result.metafile.inputs)) {
-  if(!name.startsWith('node_modules/') && !['main.mjs','workspace.mjs','library.mjs','target.mjs'].includes(name))
+  if(!name.startsWith('node_modules/') && !['main.mjs','workspace.mjs','library.mjs','target.mjs',
+    'draft.mjs','editor.mjs','story/index.mjs','story/graph.mjs','story/format.mjs'].includes(name))
     throw Error('Unapproved input '+name);
 }

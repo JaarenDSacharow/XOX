@@ -1,10 +1,12 @@
 # XOX Chapter Studio · hosted drafts
 
-[Open Chapter Studio](https://xox-chapter-studio-8f27.web.app/) in Chrome or Edge. Sign in with the invited Google account. Phase 1 supports working text, revision notes and recoverable shared history. Structured scenes, fight branches and game exports come later.
+[Open Chapter Studio](https://xox-chapter-studio-8f27.web.app/) in Chrome or Edge. Sign in with the invited Google account. Open **How to write a chapter** below the live stage for a guided example. Full story playback and game export are future work.
 
 ## Write and recover
 
-Choose New chapter, enter any title or text and choose Save draft. Blank drafts are allowed. Saved means Firestore acknowledged the revision. Edits stay in the tab until saved. Use Backup to download a private JSON copy before leaving an unsynced session. For this release, recover a downloaded file by copying its title, body and note into a new chapter. Do not put private backups in the public build.
+Choose Library → New project, name the opening scene and type a line. Choose Fight under Exit and create a scene for each outcome, including a playable path after defeat. Use Branch map to inspect links and Check story to jump to issues. Older text drafts remain editable. Create scene-based copy preserves the original.
+
+Save draft accepts unfinished branches. Saved means Firestore acknowledged the revision. Edits stay in the tab until saved. The shared draft body is limited to 100,000 characters including project structure. Use Backup to download a private JSON copy before leaving an unsynced session. Import opens a separate copy. Choose Save draft to share it. Keep backups out of the public build.
 
 Choose a revision to see the older text alongside the current draft. Restore creates a new revision. A conflict means the shared head moved. Compare the latest text and use Save copy to keep both drafts, or back up your edits and open the latest version before merging. Retry the same save after an interrupted response to reuse the request ID.
 

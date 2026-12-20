@@ -50,15 +50,48 @@
 </main>
 <main id="desk" hidden></main>
 <template id="library">
-<aside><div class="eyebrow">Library</div><h2>Chapters</h2>
-<button class="primary" id="new">+ New chapter</button><nav id="records"></nav></aside>
+<div class="bar"><button id="libraryToggle" aria-expanded="false">Library ▾</button>
+<input id="title" placeholder="Untitled project" aria-label="Project title" maxlength="120">
+<span id="status" role="status">New draft</span>
+<button id="import">Import</button><input type="file" id="file" hidden accept=".json,application/json">
+<button id="backup">Backup</button><button id="copy">Save copy</button><button class="primary" id="save">Save draft</button></div>
+<aside id="shelf" hidden><div class="eyebrow">Shared drafts</div>
+<button id="closeShelf">← Back to editor</button>
+<button class="primary" id="new">+ New project</button><button id="plain">New text draft</button><nav id="records"></nav></aside>
+<aside id="outline"></aside>
 <section class="editor">
-<div class="bar"><div class="eyebrow" id="status" role="status">New draft</div><button id="backup">Backup</button><button id="copy">Save copy</button><button class="primary" id="save">Save draft</button></div>
-<label>Chapter title<input id="title" placeholder="Untitled chapter" maxlength="120"></label>
-<label>Working draft<textarea id="body" maxlength="100000" placeholder="Start with a scene, a line of dialogue or a note for later…"></textarea></label>
+<div id="script"></div>
+<div id="legacy"><h2>Text draft</h2>
+<label>Working draft<textarea id="body" maxlength="100000" placeholder="Write a scene or a note for later…"></textarea></label>
+<button id="convert">Create scene-based copy</button></div>
 <label>Revision note<input id="note" maxlength="240" placeholder="What changed?"></label>
 <section id="compare" hidden><h3 id="compareTitle"></h3><pre id="other"></pre><button id="restore">Restore as new revision</button><button id="reload">Open latest</button><button id="dismiss">Close</button></section>
 </section>
-<aside class="history"><div class="eyebrow">History</div><h2>Revisions</h2><div id="versions"></div></aside>
+<aside class="history"><div id="preview"></div><div id="checks"></div>
+<details id="guide"><summary>How to write a chapter</summary>
+<ol>
+<li>Choose Library → New project. Name the project, chapter and opening scene.</li>
+<li>Pick a speaker and expression. Type a line to see it on the stage. Leave Placeholder checked for unfinished lines.</li>
+<li>Choose Fight under Exit. Use + Create scene beside Win, Loss and Draw. Try sending a loss to a film review with the coach.</li>
+<li>Open the review scene. Choose Player choice and give each option a destination. Use + Show if to limit when a line or choice appears.</li>
+<li>Open Branch map. Select a scene to write it or an arrow to edit its route. Run Check story and select a problem to fix it.</li>
+<li>Choose Save draft and wait for Saved. If offline, choose Backup before closing. Import opens a separate copy that you can save later.</li>
+</ol></details>
+<details><summary>Revision history</summary><div id="versions"></div></details></aside>
+</template>
+<template id="stageArt">
+<svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#241e39" opacity=".45"/></pattern></defs>
+ <rect width="360" height="210" fill="#37314d"/>
+ <circle cx="108" cy="111" r="99" fill="#ff644f"/>
+ <rect width="360" height="210" fill="url(#screen)"/>
+ <path d="M0 117h32V90h34v35h19V70h40v63h18v-24h14V92h37v22h41V53h43v48h12V44h28v35h42v131H0z" fill="#181629"/>
+ <path d="M0 163L360 90M0 194l360-68" stroke="#ff8870" stroke-width="3"/>
+ <g class="figure">
+ <path d="M84 111Q29 99 58 48Q69 16 100 26Q150 8 158 65L148 107L137 90L130 107L123 130L170 145L196 210H5L35 147L83 130Z" fill="#14121e" stroke="#ffae86" stroke-width="2"/>
+ <path d="M62 80L78 60L81 72L103 45L127 60L140 90L130 110L111 123L87 107Z" fill="#504258"/>
+ <path d="M82 81l18 6m15 0l14-5M75 131l22 35 21-29" fill="none" stroke="#ed926e" stroke-width="3"/>
+ </g>
+</svg>
 </template>
 </body></html>

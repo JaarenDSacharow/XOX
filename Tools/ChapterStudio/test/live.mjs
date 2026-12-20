@@ -1,9 +1,14 @@
 import {chromium} from 'playwright-core';
 import {project,appId} from '../target.mjs';
 import assert from 'node:assert/strict';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,readFileSync} from 'node:fs';
 
 const url='https://'+project+'.web.app';
+for(const file of ['index.html','studio.css','studio.js']){
+  const response=await fetch(url+'/'+file,{cache:'no-store'});
+  assert.equal(response.status,200);
+  assert.ok(readFileSync('dist/'+file).equals(Buffer.from(await response.arrayBuffer())),file+' differs on staging');
+}
 const config=await (await fetch(url+'/__/firebase/init.json')).json();
 assert.equal(config.projectId,project);
 assert.equal(config.appId,appId);

@@ -54,12 +54,12 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-19, visual novel framework Phase 2)
+## Handoff (2026-12-19, visual novel framework Phase 3)
 
 The director paused texture work and requested branching chapters with playable defeat paths and
 placeholder art and dialogue. The artist is remote and will write the script. Chapter Studio must be
 hosted from the first release. See openspec/changes/visual-novel-framework/ for the validated proposal,
-four capability specs, design and tasks. Tasks 1.1–1.3 and 2.1–2.3 done, 6/20. XOX staging is live at
+four capability specs, design and tasks. Tasks 1.1–1.3, 2.1–2.3 and 3.1–3.3 done, 9/20. XOX staging is live at
 https://xox-chapter-studio-8f27.web.app/ on a separate free Firebase project, Standard DB nam5.
 Director only by request. The director will add the artist later. Do not provision additional members.
 See Tools/ChapterStudio/README.md for invitations, backup, recovery and deploy. Build, emulator
@@ -69,9 +69,13 @@ Director confirmed sign-in. 1.4 awaits the two-machine artist check. Keep Fog's 
 Phase 2 adds the browser-compatible story modules in Tools/ChapterStudio/story and a noncanonical
 two-chapter example under Story. See Story/README.md. In Tools/ChapterStudio run npm run build,
 npm test (42 passed) and npm run check:story (0 errors, 18 expected placeholder warnings).
-Phase 2 made no cloud changes. Next is Phase 3 artist workspace. Preserve existing free-text drafts
-and distinguish Phase 1 single-draft downloads from v1 project backups. Reuse the checker and its
-JSON Pointer paths for diagnostics. Keep story records and private notes out of public assets.
+Phase 3 deployed the writer workspace and in-app guide under the live stage. Structured projects
+use compact v1 backups in the existing revision body (100,000 characters). Legacy drafts remain
+editable with a scene-based copy option. Import makes a separate draft. Keep private data out of dist.
+45 tests passed. npm run verify exercised Chrome with demo Firestore including editing, map links,
+diagnostics, offline backup and recovery in a fresh context. node test/live.mjs matched all three
+hosted files to dist and checked signed-out access and redirect. No live signed-in edits were made.
+Next is Phase 4 rehearsal, review and release. The live stage currently previews one line at a time.
 
 ### Hybrid MMA combat Phase 8
 

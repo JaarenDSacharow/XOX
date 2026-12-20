@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core';
+import {writing} from './writing.mjs';
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -37,6 +38,8 @@ export async function browsers(revoke) {
       return p;
     }
     const a=await page('artist'),d=await page('director');
+    await a.click('#libraryToggle');await a.click('#plain');
+    await d.click('#libraryToggle');
     await a.fill('#title','Film room');await a.fill('#body','First beat');
     await a.click('#save');
     await d.getByText('Film room',{exact:false}).first().click();
@@ -51,6 +54,7 @@ export async function browsers(revoke) {
     await d.waitForFunction(()=>document.querySelectorAll('#records button').length===3);
     mkdirSync('screenshots',{recursive:true});
     await d.screenshot({path:'screenshots/library.png'});
+    await writing(page);
     await revoke();
     await d.fill('#body','Third beat');await d.click('#save');
     await a.locator('#desk').waitFor({state:'hidden'});

@@ -16,9 +16,9 @@
 
 ## 3. Artist workspace
 
-- [ ] 3.1 Build the scene list, dialogue rows, asset pickers and live placeholder stage. Verify a writer can add, reorder and revise scenes without entering IDs or code.
-- [ ] 3.2 Build choice, condition, effect and fight editors with linked branch map and inline scene creation. Verify incoming links, undo, duplicate, rename and delete checks.
-- [ ] 3.3 Add backup, import-as-copy, check and clickable diagnostics. Test lost connectivity and recovery in a fresh profile. Publish a short artist walkthrough verified against the staging site.
+- [x] 3.1 Build the scene list, dialogue rows, asset pickers and live placeholder stage. Verify a writer can add, reorder and revise scenes without entering IDs or code.
+- [x] 3.2 Build choice, condition, effect and fight editors with linked branch map and inline scene creation. Verify incoming links, undo, duplicate, rename and delete checks.
+- [x] 3.3 Add backup, import-as-copy, check and clickable diagnostics. Test lost connectivity and recovery in a fresh profile. Publish a short artist walkthrough verified against the staging site.
 
 ## 4. Preview, review and release
 
