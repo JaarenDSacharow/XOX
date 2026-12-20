@@ -23,7 +23,7 @@ export async function browsers(revoke,env) {
     const desk=document.querySelector('#desk');
     desk.hidden=false;
     const close=workspace(db,email,()=>{close();desk.replaceChildren();desk.hidden=true;});
-    mountTutorial(desk,db,name,true);
+    mountTutorial(desk,db,name);
   `}});
   const server=createServer((req,res)=>{
     if(req.url==='/studio.js') {res.setHeader('Content-Type','text/javascript');res.end(bundle.outputFiles[0].contents);}
