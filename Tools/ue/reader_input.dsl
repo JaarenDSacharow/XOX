@@ -1,0 +1,26 @@
+(event `ReaderKeys`
+ (params (Confirm :type Boolean) (Up :type Boolean) (Down :type Boolean))
+ (if (and (== (`self.Failure`) "") (not (`self.Held`)))
+   (if Confirm
+    (if (!= (`self.StepCode`) 0)
+      (`self.AdvanceStory`)
+      (`self.StorePage`))
+    (else
+      (if Up (`self.MoveFocus` -1))
+      (if Down (`self.MoveFocus` 1)))))
+ (set `self.Held` (or Confirm (or Up Down))))
+(event `PollReader`
+ (if (not (`self.Ready`)) (`self.OpenStory` "XOX_Story_v1"))
+ (bind pc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))
+ (if (`KismetSystemLibrary.IsValid` pc)
+  (if (and (and (== (`self.StepCode`) 0) (== (`self.Failure`) "")) (and (not (`self.Held`)) (or (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "R")) (`PlayerController.WasInputKeyJustPressed` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Top")))))
+   (set `self.RunID` (`KismetGuidLibrary.Conv_GuidToString` (`KismetGuidLibrary.NewGuid`)))
+   (set `self.Trail` "")
+   (set `self.Flags` "")
+   (set `self.Cursor` (`self.EntryRow`))
+   (set `self.Held` true)
+   (`self.ResolvePage`)
+   (`self.StorePage`))
+  (`self.ReaderKeys` (or (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Enter")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "SpaceBar"))) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_FaceButton_Bottom")))
+    (or (or (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Up")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "W"))) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_DPad_Up"))) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_LeftStick_Up")))
+    (or (or (or (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Down")) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "S"))) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_DPad_Down"))) (`PlayerController.IsInputKeyDown` :`self` pc :`Key` (struct :`KeyName` "Gamepad_LeftStick_Down"))))))

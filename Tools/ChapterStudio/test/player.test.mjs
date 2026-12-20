@@ -27,6 +27,9 @@ for(const open of [0,1])for(const [fight,response] of [[0,0],[1,0],[1,1],[2,0]])
     if(fight===1){read();p.advance(response);assert.equal(p.view().facts.asked,response===0);}
     read();p.advance();
     assert.equal(p.view().s.id,'gym');
+    const lines=[];
+    while(p.view().beat){lines.push(p.view().beat.id);p.advance();}
+    assert.deepEqual(lines,['arrival',['on_card','new_plan','undecided'][fight]]);
     assert.equal(read().actions.length,open?1:2);
     p.advance();if(!open){read();p.advance();}
     assert.equal(read().actions.length,0);

@@ -18,7 +18,7 @@ export function player(story,start,labels={}){
     else if(e.type==='fight') actions=['win','loss','draw'].map(result=>({
       label:result[0].toUpperCase()+result.slice(1),row:e[result],result}));
     else if(e.target) actions=[{label:e.type==='next'?'Next scene':'Next chapter',row:e}];
-    return {s,c,beat,index,actions,...state,trail:history.map(h=>h.label)};
+    return {...state,s,c,beat,index,actions,trail:history.map(h=>h.label)};
   }
   function record(label){
     history.push({state:structuredClone(state),label});

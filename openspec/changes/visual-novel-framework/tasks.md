@@ -30,9 +30,9 @@
 
 ## 5. Unreal reader
 
-- [ ] 5.1 Implement staged editor import with the shared fixtures. Compare Studio and importer diagnostics and verify an invalid bundle leaves the previous playable catalogue intact. Document import and rollback.
-- [ ] 5.2 Add a dedicated story map and reader with narration, portraits, expressions, dialogue, choices and fallbacks. Test wrapping at 1080p, missing assets, keyboard and gamepad focus and held confirm.
-- [ ] 5.3 Implement conditional routes and durable checkpoints. Test save and resume at choices and chapter boundaries, incompatible revisions and interrupted writes. Compare visible beats and facts to preview traces.
+- [x] 5.1 Implement staged editor import with the shared fixtures. Compare Studio and importer diagnostics and verify an invalid bundle leaves the previous playable catalogue intact. Document import and rollback.
+- [x] 5.2 Add a dedicated story map and reader with narration, portraits, expressions, dialogue, choices and fallbacks. Test wrapping at 1080p, missing assets, keyboard and gamepad focus and held confirm.
+- [x] 5.3 Implement conditional routes and durable checkpoints. Test save and resume at choices and chapter boundaries, incompatible revisions and interrupted writes. Compare visible beats and facts to preview traces.
 
 ## 6. Fight handoff
 
