@@ -74,6 +74,7 @@ export async function writing(page){
   const downloaded=w.waitForEvent('download');
   await click('Backup');
   const file=await downloaded;
+  assert.match(file.suggestedFilename(),new RegExp('^'+(await w.inputValue('#title')||'Untitled project').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' \\d{4}-\\d{2}-\\d{2}\\.draft\\.json$'));
   const fresh=await page('director');
   await fresh.setInputFiles('#file',await file.path());
   await fresh.getByText('Imported copy · save to share').waitFor();

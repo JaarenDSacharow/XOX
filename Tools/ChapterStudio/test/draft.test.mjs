@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {project,decode,encode,duplicate,incoming,allScenes,id} from '../draft.mjs';
+import {project,decode,encode,duplicate,incoming,allScenes,id,backupName} from '../draft.mjs';
 
 test('legacy prose stays text and can seed a separate scene',()=>{
   const text='First line.\nSecond line.';
@@ -34,4 +34,13 @@ test('duplicating a fight preserves external destinations and redirects a self l
   assert.equal(copy.exit.loss.target,copy.id);
   assert.equal(node.s.exit.loss.target,node.s.id);
   assert.equal(incoming(story,allScenes(story)[2]).length,2);
+});
+
+test('backups are named after the project title and the local date',()=>{
+  const day=new Date(2026,11,20);
+  assert.equal(backupName('Film room',day),'Film room 2026-12-20.draft.json');
+  assert.equal(backupName('  Round 2: "Rematch" / B?  ',day),'Round 2 Rematch B 2026-12-20.draft.json');
+  assert.equal(backupName('',day),'Untitled project 2026-12-20.draft.json');
+  assert.equal(backupName('Ends with dots...',day),'Ends with dots 2026-12-20.draft.json');
+  assert.ok(backupName('x'.repeat(300),day).length<=80+' 2026-12-20.draft.json'.length);
 });

@@ -6,7 +6,9 @@
 
 Choose Library → New project, name the opening scene and type a line. Choose Fight under Exit and create a scene for each outcome, including a playable path after defeat. Use Branch map to inspect links and Check story to jump to issues. Older text drafts remain editable. Create scene-based copy preserves the original.
 
-Save draft accepts unfinished branches. Saved means Firestore acknowledged the revision. Edits stay in the tab until saved. The shared draft body is limited to 100,000 characters including project structure. Use Backup to download a private JSON copy before leaving an unsynced session. Import opens a separate copy. Choose Save draft to share it. Keep backups out of the public build.
+Save draft accepts unfinished branches. Saved means Firestore acknowledged the revision. Edits stay in the tab until saved. The shared draft body is limited to 100,000 characters including project structure. Use Backup to download a private JSON copy before leaving an unsynced session.
+
+Chapter Studio keeps no copy on your computer by itself: until you save, your edits exist only in the open tab. Backup saves a file through your browser's normal download, so it lands in your Downloads folder (or wherever your browser saves downloads), named after the project title and today's date, for example `Film room 2026-12-20.draft.json`. Import opens a backup as a separate copy. Choose Save draft to share it. Keep backups out of the public build.
 
 Choose a revision to see the older text alongside the current draft. Restore creates a new revision. A conflict means the shared head moved. Compare the latest text and use Save copy to keep both drafts, or back up your edits and open the latest version before merging. Retry the same save after an interrupted response to reuse the request ID.
 

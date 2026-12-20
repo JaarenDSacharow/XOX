@@ -1,6 +1,6 @@
 import {library} from './library.mjs';
 import {editor} from './editor.mjs';
-import {decode,encode,project,readProject} from './draft.mjs';
+import {backupName,decode,encode,project,readProject} from './draft.mjs';
 
 export function workspace(db,email,denied){
   const api=library(db,email);
@@ -137,7 +137,7 @@ export function workspace(db,email,denied){
     if(writer)data.author.library={...data.author.library,title:$('title').value,note:$('note').value,id,parent};
     const file=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
     const link=document.createElement('a');
-    link.download=id+'.draft.json';
+    link.download=backupName($('title').value);
     link.href=URL.createObjectURL(file);
     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
   };
