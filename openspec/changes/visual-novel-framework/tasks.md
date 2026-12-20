@@ -10,9 +10,9 @@
 
 ## 2. Story records and checks
 
-- [ ] 2.1 Define versioned backup and playable formats with stable references, facts and asset keys. Document both with a two-chapter placeholder fixture and verify round-trip preservation and private-note exclusion.
-- [ ] 2.2 Implement graph diagnostics and add fixtures for duplicate IDs, missing targets, unsupported expressions, empty choices, closed cycles, unreachable scenes, cross-chapter breaks and placeholder warnings. Verify source field locations.
-- [ ] 2.3 Check every encounter's win, loss and draw links. Verify an immediate ending, a forced retry and a shared win/loss destination fail while three distinct aftermaths with a later merge pass.
+- [x] 2.1 Define versioned backup and playable formats with stable references, facts and asset keys. Document both with a two-chapter placeholder fixture and verify round-trip preservation and private-note exclusion.
+- [x] 2.2 Implement graph diagnostics and add fixtures for duplicate IDs, missing targets, unsupported expressions, empty choices, closed cycles, unreachable scenes, cross-chapter breaks and placeholder warnings. Verify source field locations.
+- [x] 2.3 Check every encounter's win, loss and draw links. Verify an immediate ending, a forced retry and a shared win/loss destination fail while three distinct aftermaths with a later merge pass.
 
 ## 3. Artist workspace
 

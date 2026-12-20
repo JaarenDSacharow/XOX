@@ -1,0 +1,137 @@
+[
+  {
+    "name": "no win route",
+    "field": "/chapters/0/scenes/1/exit/win",
+    "value": null,
+    "code": "required",
+    "path": "/chapters/0/scenes/1/exit/win",
+    "severity": "error"
+  },
+  {
+    "name": "no loss route",
+    "field": "/chapters/0/scenes/1/exit/loss",
+    "value": null,
+    "code": "required",
+    "path": "/chapters/0/scenes/1/exit/loss",
+    "severity": "error"
+  },
+  {
+    "name": "no draw route",
+    "field": "/chapters/0/scenes/1/exit/draw",
+    "value": null,
+    "code": "required",
+    "path": "/chapters/0/scenes/1/exit/draw",
+    "severity": "error"
+  },
+  {
+    "name": "same win and loss",
+    "field": "/chapters/0/scenes/1/exit/loss/target",
+    "value": "invitation",
+    "code": "same-aftermath",
+    "path": "/chapters/0/scenes/1/exit/loss/target",
+    "severity": "error"
+  },
+  {
+    "name": "empty loss",
+    "field": "/chapters/0/scenes/3/beats",
+    "value": [],
+    "code": "aftermath",
+    "path": "/chapters/0/scenes/1/exit/loss/target",
+    "severity": "error"
+  },
+  {
+    "name": "conditional loss beat",
+    "field": "/chapters/0/scenes/3/beats",
+    "value": [
+      {
+        "id": "only",
+        "placeholder": true,
+        "when": [
+          {
+            "fact": "asked",
+            "is": true
+          }
+        ]
+      }
+    ],
+    "code": "aftermath",
+    "path": "/chapters/0/scenes/1/exit/loss/target",
+    "severity": "error"
+  },
+  {
+    "name": "loss immediately ends",
+    "field": "/chapters/0/scenes/3/exit",
+    "value": {
+      "type": "end"
+    },
+    "code": "loss-dead-end",
+    "path": "/chapters/0/scenes/1/exit/loss/target",
+    "severity": "error"
+  },
+  {
+    "name": "forced retry",
+    "field": "/chapters/0/scenes/3/exit",
+    "value": {
+      "type": "next",
+      "target": "spar"
+    },
+    "code": "loss-dead-end",
+    "path": "/chapters/0/scenes/1/exit/loss/target",
+    "severity": "error"
+  },
+  {
+    "name": "indirect forced retry",
+    "field": "/chapters/0/scenes/4/exit",
+    "value": {
+      "type": "next",
+      "target": "spar"
+    },
+    "code": "loss-dead-end",
+    "path": "/chapters/0/scenes/1/exit/loss/target",
+    "severity": "error"
+  },
+  {
+    "name": "hidden escape",
+    "field": "/chapters/0/scenes/3/exit",
+    "value": {
+      "type": "choice",
+      "options": [
+        {
+          "id": "retry",
+          "label": "Fight again",
+          "target": "spar"
+        },
+        {
+          "id": "escape",
+          "label": "Continue",
+          "target": "review",
+          "when": [
+            {
+              "fact": "promised",
+              "is": true
+            }
+          ]
+        }
+      ]
+    },
+    "code": "loss-dead-end",
+    "path": "/chapters/0/scenes/1/exit/loss/target",
+    "severity": "error"
+  },
+  {
+    "name": "empty win scene",
+    "field": "/chapters/0/scenes/2/beats",
+    "value": [],
+    "code": "aftermath",
+    "path": "/chapters/0/scenes/1/exit/win/target",
+    "severity": "error"
+  },
+  {
+    "name": "missing draw scene",
+    "field": "/chapters/0/scenes/1/exit/draw/target",
+    "value": "missing",
+    "code": "target",
+    "path": "/chapters/0/scenes/1/exit/draw/target",
+    "severity": "error"
+  }
+]

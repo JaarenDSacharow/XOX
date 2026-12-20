@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "check:story": "node story/check.mjs",
     "test": "node --test test/*.test.mjs",
     "verify": "npx -y firebase-tools@latest emulators:exec --only firestore --project demo-xox-studio \"node test/emulator.mjs\""
   },

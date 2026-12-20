@@ -1,0 +1,71 @@
+{
+  "id": "before",
+  "title": "Before the bell",
+  "entry": "promise",
+  "scenes": [
+    {
+      "id": "promise",
+      "title": "At the door",
+      "background": "gym",
+      "beats": [
+        {"id":"question","speaker":"coach","expression":"neutral","portrait":"coach","side":"left","placeholder":true}
+      ],
+      "exit": {
+        "type": "choice",
+        "options": [
+          {"id":"yes","label":"Promise to return","set":{"promised":true},"target":"spar"},
+          {"id":"no","label":"Decline","set":{"promised":false},"target":"spar"}
+        ]
+      }
+    },
+    {
+      "id":"spar",
+      "title":"Sparring match",
+      "beats":[],
+      "exit":{
+        "type":"fight",
+        "id":"first_spar",
+        "preset":"training_club",
+        "win":{"target":"invitation","set":{"invited":true}},
+        "loss":{"target":"film"},
+        "draw":{"target":"split"}
+      }
+    },
+    {
+      "id":"invitation",
+      "title":"Invitation",
+      "beats":[{"id":"offer","speaker":"coach","placeholder":true}],
+      "exit":{"type":"transfer","target":{"chapter":"return","scene":"gym"}}
+    },
+    {
+      "id":"film",
+      "title":"Film room",
+      "beats":[
+        {"id":"replay","text":"[Rin studies the opening she missed.]","placeholder":true},
+        {"id":"reaction","speaker":"rin","portrait":"rin","expression":"hurt","side":"right","placeholder":true}
+      ],
+      "exit":{
+        "type":"choice",
+        "options":[
+          {"id":"ask","label":"Ask for help","set":{"asked":true},"target":"review"},
+          {"id":"solo","label":"Study the footage alone","set":{"asked":false},"target":"review"}
+        ]
+      }
+    },
+    {
+      "id":"review",
+      "title":"One more look",
+      "beats":[
+        {"id":"study","placeholder":true},
+        {"id":"advice","speaker":"coach","placeholder":true,"when":[{"fact":"asked","is":true}]}
+      ],
+      "exit":{"type":"transfer","target":{"chapter":"return","scene":"gym"}}
+    },
+    {
+      "id":"split",
+      "title":"Split opinions",
+      "beats":[{"id":"opinion_a","speaker":"rin","placeholder":true},{"id":"opinion_b","speaker":"coach","placeholder":true}],
+      "exit":{"type":"transfer","target":{"chapter":"return","scene":"gym"}}
+    }
+  ]
+}
