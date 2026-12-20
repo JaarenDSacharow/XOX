@@ -54,14 +54,18 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-19, visual novel framework proposal)
+## Handoff (2026-12-19, visual novel framework Phase 1)
 
 The director paused texture work and requested branching chapters with playable defeat paths and
 placeholder art and dialogue. The artist is remote and will write the script. Chapter Studio must be
 hosted from the first release. See openspec/changes/visual-novel-framework/ for the validated proposal,
-four capability specs, design and 20 planned tasks. Planning only. No deployment or implementation yet.
-The design proposes an isolated XOX project following Fog Over the Commons Case Studio's hosted
-workflow. On an implementation request begin with 1.1. Keep Fog's project and data untouched.
+four capability specs, design and tasks. Tasks 1.1–1.3 done, 3/20. XOX staging is live at
+https://xox-chapter-studio-8f27.web.app/ on a separate free Firebase project, Standard DB nam5.
+Director only by request. The director will add the artist later. Do not provision additional members.
+See Tools/ChapterStudio/README.md for invitations, backup, recovery and deploy. Build, emulator
+and two headless browser contexts passed. Live smoke checks stop at the Google redirect.
+1.4 awaits the real two-machine check with artist sign-in and revocation. Next independent work is
+2.1 chapter format and fixtures. Keep Fog's project and data untouched.
 
 ### Hybrid MMA combat Phase 8
 

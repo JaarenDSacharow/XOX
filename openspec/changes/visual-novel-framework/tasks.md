@@ -2,10 +2,11 @@
 
 ## 1. Hosted workspace
 
-- [ ] 1.1 Set up Tools/ChapterStudio and an isolated XOX hosting target with a sign-in shell. Document deployment and rollback. Verify the target guard rejects Fog and the public build contains no story records or private credentials.
-- [ ] 1.2 Add invited artist and director access with server-enforced membership and revocation. Test signed-out, nonmember, revoked, self-promotion and cross-project requests against the rules emulator.
-- [ ] 1.3 Build a shared library with incomplete drafts and immutable revisions. Test concurrent saves, lost acknowledgments, retry, comparison and restore without overwriting another editor's changes.
+- [x] 1.1 Set up Tools/ChapterStudio and an isolated XOX hosting target with a sign-in shell. Document deployment and rollback. Verify the target guard rejects Fog and the public build contains no story records or private credentials.
+- [x] 1.2 Add invited artist and director access with server-enforced membership and revocation. Test signed-out, nonmember, revoked, self-promotion and cross-project requests against the rules emulator.
+- [x] 1.3 Build a shared library with incomplete drafts and immutable revisions. Test concurrent saves, lost acknowledgments, retry, comparison and restore without overwriting another editor's changes.
 - [ ] 1.4 Deploy the staging workspace and demonstrate an artist saving a draft and the director opening it from a second browser on another machine. Verify revocation and document invitation and recovery steps.
+  *Deployed https://xox-chapter-studio-8f27.web.app/ with director access only, as requested. Two isolated Chrome contexts passed the shared draft and revocation checks against the emulator. The live two-machine check awaits artist access. See Tools/ChapterStudio/README.md.*
 
 ## 2. Story records and checks
 

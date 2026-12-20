@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XOX · Chapter Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2311111b'/%3E%3Cpath d='M7 5L25 27M25 5L7 27' stroke='%23ff493d' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/studio.css">
+<script type="module" src="/studio.js"></script>
+</head>
+<body>
+<header><strong class="logo">XOX</strong><span class="brand">Chapter Studio</span><span id="identity"></span><button hidden id="logout">Sign out</button></header>
+<main id="gate">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 680 780" preserveAspectRatio="xMidYMid slice">
+<defs>
+<pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#140e22"/></pattern>
+<pattern id="windows" width="18" height="27" patternUnits="userSpaceOnUse"><path fill="#383042" d="M0 0h6v10H0z"/></pattern>
+<path id="city" d="M0 295h34v-68h44v95h40v62h50v-94h31v-43h9v43h30v72h25v-38h43v74h31v-47h58V231h29v-29h14v29h33v116h37V188h59v150h42V218h71v562H0z"/>
+<g id="post"><path d="M0 0l55-8 1 392-54 28z" fill="#0c0c15"/><path d="M4 2l46-6-40 11v338z" fill="#ff483d"/><path d="M-19 31l61-7 6 191-60 8z" fill="#191827" stroke="#080810" stroke-width="6"/><path d="M-17 34l6 184 7-177 44-14z" fill="#f34a3a"/><text transform="translate(26 61) rotate(90)" font-size="53" font-family="Impact, sans-serif" font-weight="900" fill="#eee9d9">XOX</text></g>
+</defs>
+<path fill="#201b2c" d="M0 0h680v780H0z"/>
+<circle cx="304" cy="319" r="257" fill="#fc4035"/>
+<path fill="url(#dots)" d="M0 0h680v780H0z"/>
+<path d="M0 245L443 110 0 225zm0 39l291-98L0 258zm280 57l400-142v50zM440 147L680 45v28z" fill="#ff9a69" opacity=".64"/>
+<use href="#city" fill="#110f1b"/><use href="#city" fill="url(#windows)"/>
+<g transform="rotate(-9 340 450)">
+<path fill="#be2c32" d="M-120 510L518 444l240 95v233H-120z"/>
+<path fill="#ece3cd" d="M-90 558L510 450l290 123v104H-90z"/>
+<path fill="#1b1726" d="M-30 631l369-97-180 81 298-68-120 88 400-47v210H0z"/>
+<g stroke="#070814" stroke-width="15"><path d="M-90 341l607-61 271 100M-90 404l607-66 271 93M-90 466l607-70 271 95"/></g>
+<g stroke="#fc6150" stroke-width="3"><path d="M-90 336l607-61 271 100M-90 399l607-66 271 93M-90 461l607-70 271 95"/></g>
+<use href="#post" transform="translate(507 241) scale(.8)"/>
+<g stroke="#090912" stroke-width="33"><path d="M-100 467L99 360l721 86M-100 582L99 463l721 77M-100 687L99 566l721 67"/></g>
+<g stroke="#f8483f" stroke-width="6"><path d="M-100 454L99 347l721 86M-100 569L99 450l721 77M-100 674L99 553l721 67"/></g>
+<use href="#post" transform="translate(84 283) scale(1.6)"/>
+</g>
+<path d="M0 692L680 583v197H0z" fill="#0a0a12"/>
+<path d="M0 709l500-86L0 733zM290 780l390-138v35z" fill="#292333"/>
+</svg>
+<div>原稿 &nbsp; / &nbsp; XOX &nbsp; + &nbsp; STORY DEPT.</div>
+</div>
+<section class="entry">
+<div class="eyebrow">Private workspace</div>
+<h1>Chapter<br><em>Studio</em></h1>
+<p>Write chapters, share drafts and revisit earlier versions with your team.</p>
+<button class="primary" id="login" disabled><span>Sign in with Google</span><b>↗</b></button>
+<p id="notice" role="status">Connecting…</p>
+</section>
+</main>
+<main id="desk" hidden></main>
+<template id="library">
+<aside><div class="eyebrow">Library</div><h2>Chapters</h2>
+<button class="primary" id="new">+ New chapter</button><nav id="records"></nav></aside>
+<section class="editor">
+<div class="bar"><div class="eyebrow" id="status" role="status">New draft</div><button id="backup">Backup</button><button id="copy">Save copy</button><button class="primary" id="save">Save draft</button></div>
+<label>Chapter title<input id="title" placeholder="Untitled chapter" maxlength="120"></label>
+<label>Working draft<textarea id="body" maxlength="100000" placeholder="Start with a scene, a line of dialogue or a note for later…"></textarea></label>
+<label>Revision note<input id="note" maxlength="240" placeholder="What changed?"></label>
+<section id="compare" hidden><h3 id="compareTitle"></h3><pre id="other"></pre><button id="restore">Restore as new revision</button><button id="reload">Open latest</button><button id="dismiss">Close</button></section>
+</section>
+<aside class="history"><div class="eyebrow">History</div><h2>Revisions</h2><div id="versions"></div></aside>
+</template>
+</body></html>
