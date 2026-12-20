@@ -1,0 +1,22 @@
+(event `ReturnToReader`
+ (`GameplayStatics.OpenLevel` :`LevelName` "/Game/Story/StoryReader" :`bAbsolute` true :`Options` (select bool (== (`GameplayStatics.ParseOption` (`GameModeBase.OptionsString` :`self` (`GameplayStatics.GetGameMode`)) "XOXTest") "1") :true "XOXTest=1" :false "")))
+(event `BindStoryBout`
+ (params (Attempt :type String) (Slot :type String))
+ (set `self.Suspended` true)
+ (set `self.ResultSlot` "XOX_Bout_Invalid")
+ (bind ticket (cast `/Game/Story/BP_StorySave` (`GameplayStatics.LoadGameFromSlot` Slot 0)))
+ (if (and (== (`/Game/Story/BP_StorySave.PendingID` :`self` ticket) Attempt) (and (== (`/Game/Story/BP_StorySave.PlayerSide` :`self` ticket) "RED") (and (!= (`/Game/Story/BP_StorySave.Encounter` :`self` ticket) "") (!= (`/Game/Story/BP_StorySave.RunID` :`self` ticket) ""))))
+  (bind scoped (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "XOX_Bout_" (`/Game/Story/BP_StorySave.RunID` :`self` ticket)) "_") Attempt))
+  (if (not (`GameplayStatics.DoesSaveGameExist` scoped 0))
+   (`self.StartMatch`)
+   (set `self.BoutID` Attempt)
+   (set `self.ResultSlot` scoped)
+   (set `self.HeldContinue` true))))
+(event `EnterStoryBout`
+ (bind options (`GameModeBase.OptionsString` :`self` (`GameplayStatics.GetGameMode`)))
+ (bind attempt (`GameplayStatics.ParseOption` options "XOXStory"))
+ (if (!= attempt "")
+  (bind prefix (select bool (== (`GameplayStatics.ParseOption` options "XOXTest") "1") :true "XOX_ReadTest_Live" :false "XOX_Story_v1"))
+  (bind suffix (select bool (== (`GameplayStatics.ParseOption` options "XOXPage") "A") :true "_A" :false "_B"))
+  (`self.BindStoryBout` attempt (`KismetStringLibrary.Concat_StrStr` prefix suffix))
+  (if (`self.Suspended`) (`self.ReturnToReader`))))

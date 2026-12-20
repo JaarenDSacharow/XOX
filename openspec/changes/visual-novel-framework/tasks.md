@@ -36,6 +36,6 @@
 
 ## 6. Fight handoff
 
-- [ ] 6.1 Bind the story run, player side and generated bout ID before live combat. Test an interrupted launch, abandonment and fresh attempt. Verify standalone saves and practice remain independent.
-- [ ] 6.2 Commit the matching confirmed result with the destination and effects. Test all methods, both player perspectives, double stoppage, tied cards, duplicate callbacks, stale results and interrupted saves. Document recovery.
-- [ ] 6.3 Play through the two-chapter sample in Unreal with actual victory, defeat and draw results. Verify a loss opens the film room and continues without retry, reload retains the outcome and later dialogue matches browser preview. Rerun the existing match suite.
+- [x] 6.1 Bind the story run, player side and generated bout ID before live combat. Test an interrupted launch, abandonment and fresh attempt. Verify standalone saves and practice remain independent.
+- [x] 6.2 Commit the matching confirmed result with the destination and effects. Test all methods, both player perspectives, double stoppage, tied cards, duplicate callbacks, stale results and interrupted saves. Document recovery.
+- [x] 6.3 Play through the two-chapter sample in Unreal with actual victory, defeat and draw results. Verify a loss opens the film room and continues without retry, reload retains the outcome and later dialogue matches browser preview. Rerun the existing match suite.

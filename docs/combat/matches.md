@@ -21,7 +21,9 @@ Compare total regional integrity lost this round, then clean hits, then uncontes
 
 ## Story integration
 
-Continue writes BP_BoutResult to SaveGame slot `XOX_LastBout`, user 0. A successful write locks the result screen against duplicate delivery. A failed write can be retried. A replay gets a fresh GUID. The next confirmed result replaces the previous one. No visual novel scene exists yet. Its eventual reader should retain the last consumed BoutID in the story save to prevent duplicate rewards on reload.
+Standalone Continue writes BP_BoutResult to SaveGame slot `XOX_LastBout`, user 0. A successful write locks the result screen against duplicate delivery. A failed write can be retried. A replay gets a fresh GUID. The next confirmed result replaces the previous one.
+
+Launching from [StoryReader](../story-reader.md) starts a bound Red bout automatically. Backspace returns to the encounter. Enter or Start confirms the outcome into a separate run-and-bout slot and returns to the story. Rebuild the story save fields before writing bout_entry.dsl, story.dsl, match_input.dsl and footwork.dsl into BP_Footwork. The drill HUD also needs hud.dsl.
 
 | Field | Meaning |
 | --- | --- |

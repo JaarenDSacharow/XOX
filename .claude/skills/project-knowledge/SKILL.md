@@ -54,15 +54,28 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-20, Unreal reader Phase 5)
+## Handoff (2026-12-20, live story bouts Phase 6)
+
+All Phase 6 engineering tasks done. Play StoryReader. Enter confirms the encounter, travels to
+FootworkDrill and starts Red vs Standard. Enter or gamepad Start on the result card saves the
+scoped report and returns. Backspace abandons without awarding an outcome. Reopening the
+encounter creates a fresh attempt. StoryReader ignores input through the initial travel frames
+and requires release. Keep XOX_LastBout for standalone only. See docs/story-reader.md for
+save fields, recovery and tests. The Studio rehearsal continues to simulate fights.
+
+Verified in PIE with deterministic trauma through actual stoppage logic, confirmed map travel
+for RED KO, WHITE KO and double stoppage, and compared aftermath through the ending against
+Studio. Reloaded all four changed assets and repeated abandonment, fresh ID and loss.
+verify_handoff.py passed 20 cases including both perspectives and interrupted return saves.
+verify_story.py passed eight routes / 104 checkpoints. Standalone verify_match.py passed.
+White is a report fixture only. The live pilot uses Red and the training club setup.
 
 Open /Game/Story/StoryReader and Play. See docs/story-reader.md for controls, import, rollback,
 test and rebuild. The checked-in sample uses BP_Book_d7623e045972, a data-only child of
 BP_StoryHUD. BP_StoryMode picks the book. Editor import uses Tools/ue/import_story.py and
 story_stage.mjs with the shared validator. The map uses a Canvas HUD like the combat project.
-Save slots XOX_Story_v1_A/B are separate from XOX_LastBout. Fights still use simulated results.
-Next engineering task is Phase 6, binding confirmed combat results to the correct pending story run.
-Preserve independent combat and practice behavior. No combat assets were changed in Phase 5.
+Save slots XOX_Story_v1_A/B are separate from XOX_LastBout. The reader and driver share
+BP_StorySave. Keep bout_entry.dsl and story_bout.dsl in the graph rebuild sequence.
 
 Fixed Studio repeating a conditionally visible beat after skipping a hidden one. Redeployed XOX.
 61 tests, emulator and live smoke passed. verify_rejection preserved all Story asset bytes.
@@ -85,7 +98,7 @@ Anonymous reads were denied and Google redirect passed. No live drafts or member
 The director paused texture work and requested branching chapters with playable defeat paths and
 placeholder art and dialogue. The artist is remote and will write the script. Chapter Studio must be
 hosted from the first release. See openspec/changes/visual-novel-framework/ for the validated proposal,
-four capability specs, design and tasks. Tasks 1.1–1.3, 2.1–2.3, 3.1–3.3, 4.1–4.3 and 5.1–5.3 done, 15/20. XOX staging is live at
+four capability specs, design and tasks. 18/20 done. Only remote acceptance 1.4 and 4.4 remain. XOX staging is live at
 https://xox-chapter-studio-8f27.web.app/ on a separate free Firebase project, Standard DB nam5.
 Director only by request. The director will add the artist later. Do not provision additional members.
 See Tools/ChapterStudio/README.md for invitations, backup, recovery and deploy. Build, emulator

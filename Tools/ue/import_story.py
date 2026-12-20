@@ -32,12 +32,12 @@ def asset(name, parent, fields):
 
 
 def prepare():
-    asset('StorySave', u.SaveGame, {'string':'BookID RunID Flags Trail Position Seal', 'int':'Generation ResumeRow'})
+    asset('StorySave', u.SaveGame, {'string':'BookID RunID Flags Trail Position Seal PendingID PlayerSide Encounter Reports', 'int':'Generation ResumeRow'})
     asset('StoryMode', u.GameModeBase, {})
     asset('StoryHUD', u.HUD, {
-        'string':'BookID RunID Flags Trail Position SlotPrefix Failure Stamp',
+        'string':'BookID RunID Flags Trail Position SlotPrefix Failure Stamp PendingID PlayerSide Encounter Reports',
         'int':'EntryRow Cursor Generation FocusIndex StepCode ScanIndex BestGeneration ResumeRow LastRow',
-        'bool':'Held Ready Seeking',
+        'bool':'Held Ready Seeking Travelling',
         'double':'Unit MarginX MarginY',
         'texture[]':'RowFace RowLocation',
         'int[]':'RowOp RowJump RowAnchor Picks',
@@ -46,7 +46,7 @@ def prepare():
 
 async def graphs(call_tool):
     hud = folder + 'BP_StoryHUD'
-    for name in ['reader', 'checkpoint', 'reader_input', 'reader_hud']:
+    for name in ['reader', 'checkpoint', 'story_bout', 'reader_input', 'reader_hud']:
         result = await call_tool('BlueprintToolsets.BlueprintDslToolset.Write', assetPath=hud,
                                  dsl=(src / (name + '.dsl')).read_text(encoding='utf8'))
         assert result.get('dsl'), str(result)[:300]

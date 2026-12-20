@@ -4,7 +4,6 @@
  (set `self.Seeking` true)
  (while (`self.Seeking`)
    (set `self.StepCode` (`KismetArrayLibrary.Array_Get` (`self.RowOp`) (`self.Cursor`)))
-   (set `self.LastRow` (`self.Cursor`))
    (set `self.Seeking` (and (>= (`self.StepCode`) 3) (<= (`self.StepCode`) 7)))
    (if (== (`self.StepCode`) 3)
      (`KismetArrayLibrary.Array_Add` (`self.Picks`) (`self.Cursor`))

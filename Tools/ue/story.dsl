@@ -15,4 +15,5 @@
    (if saved
      (set `self.Deliveries` 1)
      (set `self.MatchPhase` 5)
+     (if (`KismetStringLibrary.StartsWith` (`self.ResultSlot`) "XOX_Bout_") (`self.ReturnToReader`))
      (else (`KismetSystemLibrary.PrintString` :`InString` "Result save failed. Press Enter to retry.")))))

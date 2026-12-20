@@ -50,9 +50,16 @@ for n, run in enumerate(runs):
         open_story(slot)
         verify(step)
         assert before == (f('Trail'), f('RunID'), f('Flags'), f('Generation'))
-        for _ in range(step['select']):
-            press(False)
-        press()
+        if f('Position') == 'before/spar':
+            # Runner-only parity check. The live travel suite verifies the binding separately.
+            for _ in range(step['select']):
+                hud.call_method('MoveFocus', (1,))
+            hud.call_method('AdvanceStory', ())
+            hud.call_method('StorePage', ())
+        else:
+            for _ in range(step['select']):
+                press(False)
+            press()
     assert f('StepCode') == 0
     for suffix in ['_A', '_B']:
         g.delete_game_in_slot(slot + suffix, 0)

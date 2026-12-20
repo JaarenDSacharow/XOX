@@ -1,6 +1,6 @@
 # XOX story reader
 
-Open **/Game/Story/StoryReader** and press Play. The map overrides its own game mode and leaves FootworkDrill independent. The committed book is the noncanonical two-chapter rehearsal under Story. Fights use an explicit Win, Loss or Draw selector until the Phase 6 bout connection.
+Open **/Game/Story/StoryReader** and press Play. The map overrides its own game mode and leaves standalone FootworkDrill independent. The committed book is the noncanonical two-chapter rehearsal under Story. Chapter Studio simulates the three results. Unreal launches the live bout.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -8,7 +8,15 @@ Open **/Game/Story/StoryReader** and press Play. The map overrides its own game 
 | Cycle options in authored order | Up / Down or W / S | D-pad or left stick up / down |
 | Start a new run at the ending | R | North face button |
 
-Release the controls between steps. The fraction shows the current option and the number available. To test defeat, confirm the opening choice, move down once at the simulated fight and confirm Loss. Both film room responses lead onward. Only a promise made at the door enables the conversation at the gym.
+Release the controls between steps. The fraction shows the current option and the number available. At **Story bout**, confirm to enter FootworkDrill as Red against Standard AI. The pilot uses the training club setup. See [match controls](combat/matches.md). After the stoppage or decision, press **Enter** or **Start** to confirm. Winning earns the invitation, defeat opens the film room and a draw goes to Split opinions. Both film room responses lead onward. Only a promise made at the door enables the conversation at the gym.
+
+## Leaving and recovering a bout
+
+Backspace leaves an unconfirmed story fight. Returning to the reader or restarting the game at StoryReader offers a new attempt with a fresh ID. A missing result never counts as defeat. After confirmation, allow the return to finish before advancing again. If the combat result fails to save, correct the storage issue and press Continue again. If the story save fails after confirmation, press Enter to retry or reopen the reader. Keep the matching result file until the return is saved.
+
+Each launch writes a verified pending checkpoint with the run, chapter and scene position, encounter, player side and reserved bout GUID. The combat driver reads the matching generation during BeginPlay and binds the reserved GUID after StartMatch initializes the bout. Story results are stored in `XOX_Bout_<run>_<bout>`. Continue saves BP_BoutResult before travelling. On resume the reader checks the expected ID and outcome, resolves draws first and applies effects from the player's perspective. The next checkpoint includes the consumed report, route and cleared pending fields in one write. Older reports are retained for recovery and ignored without a matching pending checkpoint. Standalone training, replay and XOX_LastBout use the existing path.
+
+Within a run the Reports field stores records in the order `|bout|chapter/scene|encounter|player|winner|method|round|ticks|red points|white points;`. The checkpoint's run ID and book version scope those records. Do not rename report files or combine unrelated save slots.
 
 ## Import a reviewed release
 
@@ -32,6 +40,14 @@ Portraits resolve to `/Game/Story/Portraits/T_<portrait or speaker>_<expression>
 ## Checkpoints
 
 The reader alternates XOX_Story_v1_A and XOX_Story_v1_B at user index 0. Each record stores the version, run ID, generation, page or interaction, choices, encounter outcomes and flags. A save is reread and compared before accepting more input. A damaged newest record can fall back to the previous intact generation. A different version or missing position stops playback with a recovery message. Keep both files, restore the matching catalogue or restore a backed-up pair while the game is closed. To start over on another version, archive the pair outside SaveGames first. Leave XOX_LastBout alone.
+
+## Fight handoff tests
+
+Use StoryReader PIE with the checked-in sample. Execute the scripts under Tools/ue in the editor Python console. The tests reserve XOX_ReadTest_ slots and generated run-specific report slots.
+
+- Run verify_handoff.py for Red and White report fixtures, stale attempts, duplicate notifications, missing reports and interrupted commits. Start with BP_BoutResult clean. This fixture temporarily populates its class defaults and restores them in a finally block. If Unreal marks the class dirty, reload it from disk after stopping PIE.
+- Execute verify_travel.py and call `launch()`. Once FootworkDrill opens, execute the script again for the new world and call `finish('loss')`. The helper applies deterministic damage, runs the real stoppage logic and injects Enter. After the reader has drawn eight frames, execute the script in the new world and call `aftermath('loss')`. It releases Enter and checks each beat, choice and fact through the ending against Studio. Repeat with `win` and `draw`. To test abandonment, press Backspace before confirmation, check the encounter remains pending and confirm a new attempt. Compare the old and new GUIDs.
+- Run verify_match.py separately in standalone FootworkDrill PIE to verify the original training, round, decision, result, replay and presentation paths.
 
 ## Verification and rebuild
 
