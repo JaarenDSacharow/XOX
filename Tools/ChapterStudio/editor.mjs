@@ -1,5 +1,6 @@
 import {id,scene,chapter,emptyBeat,allScenes,duplicate,incoming,locationOf,routes} from './draft.mjs';
 import {check} from './story/index.mjs';
+import {eventsOf,factForChoice,matchEvents} from './events.mjs';
 
 function el(tag,cls,...children){
   const element=document.createElement(tag);
@@ -229,26 +230,82 @@ export function editor($,initial,changed){
       field('Private scene notes',text(draft.author.notes?.[s.id],v=>(draft.author.notes??={})[s.id]=v,
         '',true,'For the writing team only')));
   }
+  // "Show if": a searchable picker of every fact, fight and choice (events.mjs). A choice is
+  // stored as a fact that option sets, so the chapter format never changes (owner, 2026-12-20).
+  function eventPicker(value,onPick,path){
+    const all=()=>eventsOf(draft.story,draft.author.labels??{});
+    const current=all().find(e=>e.value===value);
+    const wrap=el('div','event-pick');
+    const input=mark(el('input'),path);
+    input.type='search';
+    input.value=current?current.title:'Missing condition';
+    input.placeholder='Search facts, fights and choices…';
+    input.setAttribute('aria-label','Show if event');
+    input.setAttribute('role','combobox');
+    input.setAttribute('aria-autocomplete','list');
+    input.setAttribute('aria-expanded','false');
+    const list=el('div','event-list');
+    list.setAttribute('role','listbox');
+    list.hidden=true;
+    const options=()=>[...list.querySelectorAll('[role=option]')];
+    function show(query){
+      const found=matchEvents(all(),query).slice(0,40);
+      list.replaceChildren(...found.map(e=>{
+        const b=el('button','event-option',el('b','',e.title),el('small','',e.detail));
+        b.type='button';
+        b.setAttribute('role','option');
+        b.setAttribute('aria-selected',String(e.value===value));
+        b.onmousedown=ev=>ev.preventDefault();
+        b.onclick=()=>onPick(e.value);
+        return b;
+      }));
+      if(!found.length) list.append(el('div','event-empty','Nothing matches. Try another word, or make a new fact.'));
+      const more=button('+ New fact',()=>onPick('+'),'event-new');
+      more.setAttribute('role','option');
+      more.onmousedown=ev=>ev.preventDefault();
+      list.append(more);
+      list.hidden=false;
+      input.setAttribute('aria-expanded','true');
+    }
+    function hide(){
+      list.hidden=true;
+      input.setAttribute('aria-expanded','false');
+      input.value=current?current.title:'Missing condition';
+    }
+    input.onfocus=()=>{input.select();show('');};
+    input.oninput=()=>show(input.value);
+    input.onblur=()=>setTimeout(()=>{if(!wrap.contains(document.activeElement)) hide();},120);
+    wrap.onkeydown=e=>{
+      const opts=options(),at=opts.indexOf(document.activeElement);
+      if(e.key==='ArrowDown'){e.preventDefault();(opts[at+1]||opts[0])?.focus();}
+      else if(e.key==='ArrowUp'){e.preventDefault();at<=0?input.focus():opts[at-1].focus();}
+      else if(e.key==='Enter'&&document.activeElement===input){e.preventDefault();opts[0]?.click();}
+      else if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();hide();input.blur();}
+    };
+    wrap.addEventListener('focusout',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement)) hide();},120));
+    wrap.append(input,list);
+    return wrap;
+  }
   function conditions(row,p){
     const box=mark(el('div','logic'),p+'/when');
     for(const [i,t] of (row.when||[]).entries()){
       const path=p+'/when/'+i;
-      const items=[
-        ...manifest().facts.map(k=>['fact/'+k,label(k)]),
-        ...nodes().filter(n=>n.s.exit.type==='fight').map(n=>['encounter/'+n.s.exit.id,'Result · '+n.s.title]),
-        ['+','+ New fact']
-      ];
       const value=t.fact?'fact/'+t.fact:'encounter/'+t.encounter;
-      if(!items.some(([v])=>v===value)) items.unshift([value,'Missing condition']);
-      const pick=select(items,value,v=>{
+      const pick=eventPicker(value,v=>{
         if(v==='+') return createFact(k=>row.when[i]={fact:k,is:true});
-        const [kind,key]=v.split('/');
-        edit(()=>row.when[i]={[kind]:key,is:kind==='fact'?true:'win'});
+        const [kind,...rest]=v.split('/');
+        if(kind==='choice') return edit(()=>{
+          const k=factForChoice(draft.story,draft.author.labels??={},rest[0],rest[1],rest[2],id);
+          row.when[i]={fact:k,is:true};
+        });
+        edit(()=>row.when[i]={[kind]:rest.join('/'),is:kind==='fact'?true:'win'});
       },path+(t.fact?'/fact':'/encounter'));
       const states=t.fact?[['true','Yes'],['false','No']]:['win','loss','draw','unset'].map(k=>[k,pretty(k)]);
-      box.append(group('Show if',pick,select(states,String(t.is),v=>edit(()=>{
+      const is=select(states,String(t.is),v=>edit(()=>{
         t.is=t.fact?v==='true':v;
-      }),path+'/is'),button('Remove',()=>edit(()=>row.when.splice(i,1)))));
+      }),path+'/is');
+      is.setAttribute('aria-label',t.fact?'Is it so':'Fight result');
+      box.append(group('Show if',pick,is,button('Remove',()=>edit(()=>row.when.splice(i,1)))));
     }
     box.append(button('+ Show if',()=>{
       const first=manifest().facts[0];

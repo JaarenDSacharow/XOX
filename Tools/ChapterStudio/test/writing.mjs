@@ -51,6 +51,27 @@ export async function writing(page){
   await option.locator('.logic select').last().selectOption('+');
   await button('+ Show if',option).click();
   assert.match(await option.innerText(),/Asked for help/);
+  // Show if is a searchable picker of facts, fights and choices (events.mjs).
+  await button('+ Show if',option).click();
+  const pickers=option.getByLabel('Show if event');
+  await pickers.last().click();
+  await option.locator('.event-option').first().waitFor();
+  await option.scrollIntoViewIfNeeded();
+  await w.screenshot({path:'screenshots/show-if.png'});
+  await pickers.last().fill('fight bell');
+  const found=option.locator('.event-option').filter({hasText:'Fight · '});
+  await found.first().click();
+  assert.match(await pickers.last().inputValue(),/^Fight · /);
+  await option.getByLabel('Fight result').last().selectOption('loss');
+  assert.equal(await option.getByLabel('Fight result').last().inputValue(),'loss');
+  await button('+ Show if',option).click();
+  await pickers.last().fill('choice ask coach');
+  await option.locator('.event-option').filter({hasText:'Choice · “Ask coach”'}).first().click();
+  assert.match(await pickers.last().inputValue(),/^Fact · Picked “Ask coach” in /);
+  assert.match(await option.innerText(),/Picked “Ask coach” in /);
+  await pickers.last().fill('zzz no such event');
+  await option.getByText('Nothing matches.',{exact:false}).waitFor();
+  await w.keyboard.press('Escape');
   w.once('dialog',async d=>{assert.match(d.message(),/Before the bell.*Loss/);await d.accept();});
   await click('Delete');await click('Undo');
   assert.equal(await input('Scene title').inputValue(),'Study footage');

@@ -28,7 +28,7 @@
       "steps": [
         { "id": "exits-exit", "target": "#script [aria-label=\"Exit\"]", "text": "Every scene ends somewhere, and Exit decides how: carry on to another scene, give the player a choice, or go into a fight." },
         { "id": "exits-fight", "target": "#script [aria-label=\"Exit\"]", "text": "Choose Fight and you get a destination for Win, Loss and Draw. Plus Create scene beside each one makes that scene for you. A loss should always lead somewhere playable, like a film review with the coach." },
-        { "id": "exits-showif", "target": "#script button", "label": "+ Show if", "text": "Plus Show if limits when a line or a choice appears, for example only after the player has lost a fight. Use it to make the story remember what happened." }
+        { "id": "exits-showif", "target": "#script button", "label": "+ Show if", "text": "Plus Show if limits when a line or a choice appears. Search for any fact, fight result or player choice, for example only after the player lost a fight, or picked Ask coach. It's how the story remembers what happened." }
       ]
     },
     {
