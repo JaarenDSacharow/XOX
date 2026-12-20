@@ -7,7 +7,7 @@
       "id": "desk",
       "title": "Your desk",
       "steps": [
-        { "id": "desk-title", "target": "#title", "text": "Hey, I'm Molly, Dan's friendly neighborhood assistant. Let's walk through Chapter Studio together. Up here is your project's title. It's what your teammates see in the shared library, so give it a name they'll recognise." },
+        { "id": "desk-title", "target": "#title", "text": "Hey! I'm Molly! I'm Dan's friendly neighborhood assistant, and I'm here to help walk you through this tool to help you build the story elements for this game. Let's dive in! So, first, up here is your project's title. It's what your teammates see in the shared library, so give it a name they'll recognise." },
         { "id": "desk-status", "target": "#status", "text": "This label tells you where your work stands. Unsynced means your edits live only in this tab. Saved means the shared library has them." },
         { "id": "desk-outline", "target": "#outline", "text": "On the left is the story outline: your chapter, its scenes, and the buttons to add more. Pick a scene here to write it." }
       ]
