@@ -1,16 +1,18 @@
 import { chromium } from 'playwright-core';
 import {writing} from './writing.mjs';
+import {tutorial} from './tutorial.mjs';
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-export async function browsers(revoke) {
+export async function browsers(revoke,env) {
   assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8187');
   const bundle=await build({bundle:true,write:false,stdin:{resolveDir:process.cwd(),contents:`
     import {initializeApp} from 'firebase/app';
     import {getFirestore,connectFirestoreEmulator} from 'firebase/firestore';
     import {workspace} from './workspace.mjs';
+    import {mountTutorial} from './molly/mount.mjs';
     const name=location.search.slice(1);
     const db=getFirestore(initializeApp({projectId:'demo-xox-studio'}));
     const email=name+'@example.test';
@@ -21,10 +23,11 @@ export async function browsers(revoke) {
     const desk=document.querySelector('#desk');
     desk.hidden=false;
     const close=workspace(db,email,()=>{close();desk.replaceChildren();desk.hidden=true;});
+    mountTutorial(desk,db,name,true);
   `}});
   const server=createServer((req,res)=>{
     if(req.url==='/studio.js') {res.setHeader('Content-Type','text/javascript');res.end(bundle.outputFiles[0].contents);}
-    else if(req.url==='/studio.css'){res.setHeader('Content-Type','text/css');res.end(readFileSync('studio.css'));}
+    else if(req.url==='/studio.css'){res.setHeader('Content-Type','text/css');res.end(readFileSync('studio.css','utf8')+readFileSync('molly/tutorial.css','utf8'));}
     else res.end(readFileSync('index.html'));
   });
   await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -55,6 +58,7 @@ export async function browsers(revoke) {
     mkdirSync('screenshots',{recursive:true});
     await d.screenshot({path:'screenshots/library.png'});
     await writing(page);
+    await tutorial(page,env);
     await revoke();
     await d.fill('#body','Third beat');await d.click('#save');
     await a.locator('#desk').waitFor({state:'hidden'});

@@ -1,5 +1,5 @@
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
-import {doc,getDoc,getDocs,collection,setDoc,updateDoc,deleteDoc,writeBatch,serverTimestamp,setLogLevel} from 'firebase/firestore';
+import {doc,getDoc,getDocs,collection,setDoc,updateDoc,deleteDoc,writeBatch,serverTimestamp,setLogLevel,addDoc,query,where} from 'firebase/firestore';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {library} from '../library.mjs';
@@ -61,6 +61,44 @@ try {
   await assertFails(artist.save({...first,id:uuid(),head:uuid()}));
   await getDoc(doc(d,path));
   console.log('PASS permissions, revocation, attribution, limits, stale batch, concurrency, replay and restore');
+  // Molly's tutorial help (school-info-app openspec change molly-gamedev-tutorials).
   await member('artist');
-  await browsers(()=>member('artist',false));
+  const day=86400000;
+  const ask=(db,over={})=>({role:'member',tool:'xox',conversation_id:'h-abc123',uid:'artist',text:'How do fights branch?',
+    block:'exits',step:'exits-fight',status:'pending',created_at:serverTimestamp(),expireAt:new Date(Date.now()+30*day),...over});
+  const q=await addDoc(collection(a,'molly_help'),ask(a));
+  await env.withSecurityRulesDisabled(async ctx=>{
+    const f=ctx.firestore();
+    await setDoc(doc(f,'molly_help',q.id+'-a'),{role:'molly',tool:'xox',conversation_id:'h-abc123',uid:'artist',text:'Use + Create scene.',reply_to:q.id,kind:'answer'});
+    await setDoc(doc(f,'molly_help_status/bridge'),{at:new Date()});
+    await setDoc(doc(f,'tutorial_audio/desk-title'),{hash:'0123456789abcdef',mime:'audio/mpeg',b64:'SUQz',version:1});
+  });
+  const mine=await getDocs(query(collection(a,'molly_help'),where('uid','==','artist'),where('conversation_id','==','h-abc123')));
+  assert.equal(mine.size,2);
+  await getDoc(doc(a,'molly_help_status/bridge'));
+  await getDoc(doc(a,'tutorial_audio/desk-title'));
+  await assertFails(getDoc(doc(d,'molly_help',q.id)));
+  await assertFails(getDocs(query(collection(d,'molly_help'),where('uid','==','artist'))));
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a,{role:'molly'})));
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a,{status:'answered'})));
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a,{uid:'director'})));
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a,{text:'x'.repeat(1001)})));
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a,{tool:'fog'})));
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a,{extra:true})));
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a,{expireAt:new Date(Date.now()+60*day)})));
+  await assertFails(updateDoc(doc(a,'molly_help',q.id),{status:'pending'}));
+  await assertFails(deleteDoc(doc(a,'molly_help',q.id)));
+  await assertFails(setDoc(doc(a,'molly_help_status/bridge'),{at:new Date()}));
+  await assertFails(setDoc(doc(a,'tutorial_audio/desk-title'),{hash:'x'}));
+  for(const db of [env.unauthenticatedContext().firestore(),client('outsider')]){
+    await assertFails(addDoc(collection(db,'molly_help'),ask(db,{uid:'outsider'})));
+    await assertFails(getDoc(doc(db,'tutorial_audio/desk-title')));
+    await assertFails(getDoc(doc(db,'molly_help_status/bridge')));
+  }
+  await member('artist',false);
+  await assertFails(addDoc(collection(a,'molly_help'),ask(a)));
+  await assertFails(getDoc(doc(a,'tutorial_audio/desk-title')));
+  console.log('PASS molly_help: members ask and read their own, only the bridge answers, limits, revocation');
+  await member('artist');
+  await browsers(()=>member('artist',false),env);
 } finally {await env.cleanup();}
