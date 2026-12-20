@@ -81,3 +81,11 @@ export function duplicate(node){
   node.c.scenes.splice(node.j+1,0,copy);
   return copy;
 }
+
+/** A backup's file name: the project title and the local date, e.g. "Film room 2026-12-20.draft.json".
+ * Characters Windows and macOS refuse in a file name are dropped; an empty title is "Untitled project". */
+export function backupName(title,date=new Date()){
+  const clean=String(title??'').replace(/[<>:"/\\|?*\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'').slice(0,80).trim();
+  const day=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+  return (clean||'Untitled project')+' '+day+'.draft.json';
+}
