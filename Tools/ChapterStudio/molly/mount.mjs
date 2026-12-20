@@ -32,10 +32,10 @@ export function helpAdapter(db,uid){
   };
 }
 
-/** Show the Tutorial button in the desk's bar. `enabled`: while the gate is on, only with ?tutorial=1. */
-export function mountTutorial(desk,db,uid,enabled=/[?&]tutorial=1\b/.test(location.search)){
+/** Show the Tutorial button in the desk's bar, always (owner, 2026-12-20: no more ?tutorial=1 gate). */
+export function mountTutorial(desk,db,uid){
   const bar=desk.querySelector('.bar');
-  if(!enabled || !bar || desk.querySelector('#tutorial')) return;
+  if(!bar || desk.querySelector('#tutorial')) return;
   const b=document.createElement('button');
   b.id='tutorial';
   b.textContent='Tutorial';
