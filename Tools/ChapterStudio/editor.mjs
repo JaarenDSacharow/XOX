@@ -33,8 +33,18 @@ function select(items,value,action,path){
   return mark(input,path);
 }
 
-export function editor($,initial,changed){
+export function editor($,initial,changed,previewResult){
   let draft=initial, active=initial.story.manifest.start, current, line=0, mapping=false;
+  // Recover legacy choice bindings before titles or captions change.
+  for(const {c,s} of allScenes(initial.story)){
+    for(const o of s.exit.options??[]){
+      const ref=c.id+'/'+o.id;
+      for(const [key,value] of Object.entries(o.set??{})){
+        if(value && initial.author.labels?.[key]?.startsWith('Picked “'))
+          (initial.author.choiceLinks??={})[ref]??=key;
+      }
+    }
+  }
   let checksOpen=false, previousInput;
   const history=[];
   const outline=$('outline'),script=$('script'),preview=$('preview'),checks=$('checks');
@@ -210,7 +220,7 @@ export function editor($,initial,changed){
     const del=button('Delete',()=>remove(node));del.disabled=c.scenes.length===1;
     const tools=group(heading('Scene '+(j+1)),back,move(c.scenes,j,-1,()=>{}),move(c.scenes,j,1,()=>{}),
       button('Duplicate',()=>edit(()=>{
-        const copy=duplicate(node);current=copy.id;
+        const copy=duplicate(node,draft);current=copy.id;
         if(draft.author.notes?.[s.id]) draft.author.notes[current]=draft.author.notes[s.id];
       })),del);
     script.replaceChildren();
@@ -295,7 +305,7 @@ export function editor($,initial,changed){
         if(v==='+') return createFact(k=>row.when[i]={fact:k,is:true});
         const [kind,...rest]=v.split('/');
         if(kind==='choice') return edit(()=>{
-          const k=factForChoice(draft.story,draft.author.labels??={},rest[0],rest[1],rest[2],id);
+          const k=factForChoice(draft.story,draft.author.labels??={},rest[0],rest[1],rest[2],id,draft.author.choiceLinks??={});
           row.when[i]={fact:k,is:true};
         });
         edit(()=>row.when[i]={[kind]:rest.join('/'),is:kind==='fact'?true:'win'});
@@ -368,7 +378,10 @@ export function editor($,initial,changed){
         }
       });
     });
-    return group(pick,open,create);
+    if(s.exit.type!=='fight')return group(pick,open,create);
+    const play=button('Preview from here',()=>previewResult(node.key,name.toLowerCase()));
+    play.disabled=!pick.value;
+    return group(pick,open,create,play);
   }
   function exitPanel(node){
     const {s,path}=node,e=s.exit,p=path+'/exit';
@@ -467,5 +480,5 @@ export function editor($,initial,changed){
     }
   }
   draw();diagnostics();
-  return {data:()=>draft};
+  return {data:()=>draft,selected};
 }

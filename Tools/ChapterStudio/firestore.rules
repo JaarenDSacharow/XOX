@@ -54,6 +54,43 @@ service cloud.firestore {
     match /tutorial_audio/{clip} {
       allow get: if invited();
     }
+    function director() {
+      return invited() && get(/databases/$(db)/documents/members/$(email())).data.role == 'director';
+    }
+    match /reviews/{key} {
+      function submission(d) {
+        return d.keys().hasOnly(['project','revision','title','author','created','state'])
+          && id(d.project) && id(d.revision) && key == d.project + '_' + d.revision
+          && d.author == email() && d.created == request.time && d.state == 'submitted'
+          && get(/databases/$(db)/documents/chapters/$(d.project)/revisions/$(d.revision)).data.title == d.title;
+      }
+      function decision(d) {
+        return resource.data.state == 'submitted'
+          && d.diff(resource.data).affectedKeys().hasOnly(['state','note','reviewer','decided'])
+          && d.state in ['approved','returned'] && d.reviewer == email() && d.decided == request.time
+          && d.note is string && d.note.size() <= 2000 && (d.state == 'approved' || d.note.size() > 0);
+      }
+      allow read: if invited();
+      allow create: if invited() && submission(request.resource.data);
+      allow update: if director() && decision(request.resource.data);
+    }
+    match /releases/{key} {
+      function approved(ids,i) {
+        return i >= ids.size() || (ids[i] is string && ids[i].matches('[a-f0-9_-]{73}')
+          && get(/databases/$(db)/documents/reviews/$(ids[i])).data.state == 'approved');
+      }
+      function frozen(d) {
+        let ids = d.ids;
+        return id(key) && d.keys().hasOnly(['author','created','ids','version'])
+          && d.author == email() && d.created == request.time
+          && d.version is string && d.version.matches('[a-f0-9]{64}')
+          && ids is list && ids.size() > 0 && ids.size() <= 8 && ids.toSet().size() == ids.size()
+          && approved(ids,0) && approved(ids,1) && approved(ids,2) && approved(ids,3)
+          && approved(ids,4) && approved(ids,5) && approved(ids,6) && approved(ids,7);
+      }
+      allow read: if invited();
+      allow create: if director() && frozen(request.resource.data);
+    }
     match /chapters/{chapter} {
       function newRevision(d, parent) {
         let path = /databases/$(db)/documents/chapters/$(chapter)/revisions/$(d.head);

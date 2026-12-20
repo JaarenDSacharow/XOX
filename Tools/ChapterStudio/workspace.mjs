@@ -2,7 +2,9 @@ import {library} from './library.mjs';
 import {editor} from './editor.mjs';
 import {backupName,decode,encode,project,readProject} from './draft.mjs';
 
-export function workspace(db,email,denied){
+import {workflow} from './workflow.mjs';
+
+export function workspace(db,email,denied,role=()=> 'artist'){
   const api=library(db,email);
   const desk=document.getElementById('desk');
   desk.replaceChildren(document.getElementById('library').content.cloneNode(true));
@@ -78,7 +80,8 @@ export function workspace(db,email,denied){
     $('body').value=data?'':r.body||'';
     for(const k of ['script','outline','preview','checks']) $(k).replaceChildren();
     $('legacy').hidden=!!data;
-    writer=data?editor($,data,changed):null;
+    writer=data?editor($,data,changed,previewResult):null;
+    $('play').hidden=!writer;
     if(!data) $('outline').textContent='Text draft · Create a scene-based copy to add choices and fight outcomes.';
     $('note').value='';
     message(parent?'Saved':'New draft');
@@ -171,6 +174,7 @@ export function workspace(db,email,denied){
     $('note').value='Restored '+selection.id;
     pending=null;dirty=true;save();
   };
+  const previewResult=workflow($,db,email,role,api,()=>({id,parent,dirty,writer,busy}));
   use(uid(),'',{title:'New project',body:encode(project())});
   const stop=api.watch(rows=>{if(!disposed){latest=rows;render();}},fail);
   return ()=>{disposed=true;stop();stopHistory?.();window.removeEventListener('beforeunload',warn);};

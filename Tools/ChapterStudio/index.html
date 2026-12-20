@@ -67,7 +67,9 @@
 <label>Revision note<input id="note" maxlength="240" placeholder="What changed?"></label>
 <section id="compare" hidden><h3 id="compareTitle"></h3><pre id="other"></pre><button id="restore">Restore as new revision</button><button id="reload">Open latest</button><button id="dismiss">Close</button></section>
 </section>
+<dialog id="workflow" aria-label="Story workflow"></dialog>
 <aside class="history"><div id="preview"></div><div id="checks"></div>
+<div class="group workflow-actions"><button id="play" class="primary">Rehearse</button><button id="reviews">Review &amp; release</button></div>
 <details id="guide"><summary>How to write a chapter</summary>
 <ol>
 <li>Choose Library → New project. Name the project, chapter and opening scene.</li>
@@ -76,6 +78,8 @@
 <li>Open the review scene. Choose Player choice and give each option a destination. Use + Show if to limit when a line or choice appears.</li>
 <li>Open Branch map. Select a scene to write it or an arrow to edit its route. Run Check story and select a problem to fix it.</li>
 <li>Choose Save draft and wait for Saved. If offline, choose Backup before closing. Import opens a separate copy that you can save later.</li>
+<li>Rehearse starts at your scene. Choose Story opening to play from the start. Back restores earlier facts and results.</li>
+<li>Save, open Review &amp; release and submit the saved revision. Check the queue for feedback. Save a new revision before resubmitting.</li>
 </ol></details>
 <details><summary>Revision history</summary><div id="versions"></div></details></aside>
 </template>

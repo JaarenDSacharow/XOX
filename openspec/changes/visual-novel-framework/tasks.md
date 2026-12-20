@@ -22,10 +22,11 @@
 
 ## 4. Preview, review and release
 
-- [ ] 4.1 Add browser rehearsal, editable test facts, step back, simulated results and route history. Verify both opening choices, all three outcomes and both loss responses with no draft mutation.
-- [ ] 4.2 Add revision-specific submissions, feedback and director approvals. Test direct artist approval denial and a later edit during review. Verify the reviewed snapshot stays fixed.
-- [ ] 4.3 Freeze release manifests and export checked bundles. Test a mixed chapter catalogue, a stale approval and exclusion of private notes. Document how to reproduce a reviewed export.
+- [x] 4.1 Add browser rehearsal, editable test facts, step back, simulated results and route history. Verify both opening choices, all three outcomes and both loss responses with no draft mutation.
+- [x] 4.2 Add revision-specific submissions, feedback and director approvals. Test direct artist approval denial and a later edit during review. Verify the reviewed snapshot stays fixed.
+- [x] 4.3 Freeze release manifests and export checked bundles. Test a mixed chapter catalogue, a stale approval and exclusion of private notes. Document how to reproduce a reviewed export.
 - [ ] 4.4 Deploy the hosted writer workflow with restricted access. Run the artist walkthrough remotely from a clean browser and verify creation, review and handoff with both development workstations offline.
+  *2026-12-20 — Deployed to XOX. Verified hosted files, anonymous denial and sign-in redirect. Two isolated Chrome sessions passed against demo Firestore. Live artist acceptance remains pending under director-only access.*
 
 ## 5. Unreal reader
 

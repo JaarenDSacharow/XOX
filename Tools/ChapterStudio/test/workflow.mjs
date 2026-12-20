@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import {rehearsal} from '../story/source.mjs';
+import {backup} from '../story/format.mjs';
+import {readFileSync} from 'node:fs';
+
+export async function walkthrough(page){
+  const a=await page('artist'),d=await page('director');
+  const button=(p,name)=>p.getByRole('button',{name,exact:true});
+  const click=name=>button(a,name).click();
+  const ready=p=>p.locator('#status').getByText('Saved',{exact:true}).waitFor();
+  const fixture=rehearsal();
+  await a.setInputFiles('#file',{name:'draft.json',mimeType:'application/json',
+    buffer:Buffer.from(backup(fixture,{notes:{a:'WRITER ONLY'}}))});
+  await a.getByText('Imported copy · save to share').waitFor();
+  await click('Rehearse');
+  await click('Continue');await click('Promise to return');
+  while(await button(a,'Continue').count())await click('Continue');
+  await click('Win');await click('Back');await click('Loss');
+  await a.screenshot({path:'screenshots/rehearsal.png'});
+  while(await button(a,'Continue').count())await click('Continue');
+  await click('Ask for help');
+  assert.match(await a.innerText('.play-state'),/Ask for help/);
+  await click('Close');
+  await a.locator('.scenes button').nth(1).click();
+  await button(a,'Preview from here').nth(1).click();
+  assert.match(await a.innerText('.play-state'),/Loss/);
+  await click('Back');
+  await click('Draw');
+  assert.match(await a.innerText('.play-state'),/Draw/);
+  await a.locator('.play-state input').first().check();
+  await click('Back');
+  assert.equal(await a.locator('.play-state input').first().isChecked(),false);
+  await click('Close');
+  await click('Save draft');await ready(a);
+  await click('Review & release');await click('Submit for review');
+  await a.locator('.review').filter({hasText:'submitted'}).first().waitFor();
+  assert.equal(await button(a,'Approve').count(),0);
+  await click('Close');
+  await a.getByLabel('Scene title',{exact:true}).fill('Later edit');
+  await click('Save draft');await ready(a);
+  await button(d,'Review & release').click();
+  await button(d,'Preview revision').first().click();
+  await d.locator('.play-grid').waitFor();
+  assert.doesNotMatch(await d.innerText('#workflow'),/Later edit|WRITER ONLY/);
+  await button(d,'Back to reviews').click();
+  d.on('dialog',dialog=>dialog.accept());
+  await button(d,'Approve').click();
+  await d.getByLabel('Include in release').first().check();
+  await button(d,'Freeze release').click();
+  await button(d,'Download release').first().waitFor();
+  await d.screenshot({path:'screenshots/release.png'});
+  const download=d.waitForEvent('download');
+  await button(d,'Download release').first().click();
+  const bundle=JSON.parse(readFileSync(await (await download).path(),'utf8'));
+  assert.deepEqual(bundle,fixture);
+  await a.close();await d.close();
+  console.log('PASS rehearsal, later edit, exact revision review, approval, freeze and playable download');
+}

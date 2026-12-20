@@ -54,12 +54,24 @@ These are not obvious from the code:
   - Blender scripts in order: `wrap_base` → `fit_head` → `build_parts` → `uv_layout` → `bake_textures` → `pose_to_bind` → `skin_export` → `make_correctives` → `make_face_shapes` (writes the game FBX last) → `make_damage_masks` (face damage/emotion masks) → `make_paintover_kit` (artist paint-over data); then `python Tools/paintover.py kit` (only after a re-bake or mesh change: refreshes the PSD guides, keeps the paint) and `python Tools/paintover.py apply` (`setup_c001` refuses stale paint).
   - Then UE: `import_character` → `setup_c001` → `bake_corrective_curves` → `validate_character` → `place_c001` → render.
 
-## Handoff (2026-12-19, visual novel framework Phase 3)
+## Handoff (2026-12-20, Chapter Studio Phase 4)
+
+Phase 4 deployed. Rehearse or preview a fight result, submit immutable snapshots, request changes,
+approve as director and freeze up to eight projects per release. See README for reproduction.
+The SHA-256 version covers the validated playable JSON. Recheck on download. Keep reviews and
+releases separate from editable heads. New choice bindings persist by chapter and option ID.
+Old ambiguous shared flags may need author review. Existing drafts were not rewritten.
+The director integrated Hermes via Molly. Keep the always-visible Tutorial button, tutorial.json
+targets, Firestore help rules and narration working. The shared molly/tutorial.js comes from
+school-info-app. Added story-rehearse and story-review with text fallback pending narration.
+58 tests passed and npm run verify exercised demo artist/director Chrome contexts, Molly, all
+workflow controls, denied artist approvals and release tampering. Hosted files matched dist.
+Anonymous reads were denied and Google redirect passed. No live drafts or memberships changed.
 
 The director paused texture work and requested branching chapters with playable defeat paths and
 placeholder art and dialogue. The artist is remote and will write the script. Chapter Studio must be
 hosted from the first release. See openspec/changes/visual-novel-framework/ for the validated proposal,
-four capability specs, design and tasks. Tasks 1.1–1.3, 2.1–2.3 and 3.1–3.3 done, 9/20. XOX staging is live at
+four capability specs, design and tasks. Tasks 1.1–1.3, 2.1–2.3, 3.1–3.3 and 4.1–4.3 done, 12/20. XOX staging is live at
 https://xox-chapter-studio-8f27.web.app/ on a separate free Firebase project, Standard DB nam5.
 Director only by request. The director will add the artist later. Do not provision additional members.
 See Tools/ChapterStudio/README.md for invitations, backup, recovery and deploy. Build, emulator
@@ -75,7 +87,8 @@ editable with a scene-based copy option. Import makes a separate draft. Keep pri
 45 tests passed. npm run verify exercised Chrome with demo Firestore including editing, map links,
 diagnostics, offline backup and recovery in a fresh context. node test/live.mjs matched all three
 hosted files to dist and checked signed-out access and redirect. No live signed-in edits were made.
-Next is Phase 4 rehearsal, review and release. The live stage currently previews one line at a time.
+4.4 still requires a remote artist walkthrough with both development workstations offline.
+Next engineering phase is Unreal story import and playback.
 
 ### Hybrid MMA combat Phase 8
 

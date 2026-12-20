@@ -47,16 +47,19 @@ export function matchEvents(list,query){
  * under its choice label, or a new one (key from newKey()) added to the facts and to the
  * option's set. Mutates story and labels; returns the fact key.
  */
-export function factForChoice(story,labels,chapterId,sceneId,optionId,newKey){
+export function factForChoice(story,labels,chapterId,sceneId,optionId,newKey,links={}){
   const c=story.chapters.find(x=>x.id===chapterId);
   const s=c?.scenes.find(x=>x.id===sceneId);
   const o=s?.exit.type==='choice'?s.exit.options.find(x=>x.id===optionId):null;
   if(!o) throw Error('That choice no longer exists.');
   const name=choiceFactLabel(o,s);
   const existing=Object.entries(o.set||{}).find(([k,v])=>v===true&&labels[k]===name);
-  if(existing) return existing[0];
-  const key=newKey();
-  story.manifest.facts.push(key);
+  const ref=chapterId+'/'+optionId;
+  const bound=links[ref];
+  const key=bound && o.set?.[bound]===true && story.manifest.facts.includes(bound)
+    ? bound : existing?.[0]??newKey();
+  links[ref]=key;
+  if(!story.manifest.facts.includes(key)) story.manifest.facts.push(key);
   labels[key]=name;
   (o.set??={})[key]=true;
   return key;

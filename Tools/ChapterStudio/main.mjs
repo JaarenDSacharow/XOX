@@ -11,7 +11,7 @@ async function boot(){
   const cfg=await (await fetch('/__/firebase/init.json',{cache:'no-store'})).json();
   if(cfg.projectId!==project || cfg.appId!==appId) throw Error('Unexpected Firebase project');
   const app=initializeApp(cfg), auth=getAuth(app), db=getFirestore(app);
-  let unwatch, close;
+  let unwatch, close, role;
   function clear(){
     window.MollyTutorial?.stop();
     close?.();
@@ -50,7 +50,9 @@ async function boot(){
       el('identity').textContent=email+' · '+m.role;
       el('gate').hidden=true;
       el('desk').hidden=false;
-      if(!close){close=workspace(db,email,denied);mountTutorial(el('desk'),db,user.uid);}
+      if(role!==m.role)el('workflow')?.close();
+      role=m.role;
+      if(!close){close=workspace(db,email,denied,()=>role);mountTutorial(el('desk'),db,user.uid);}
     },denied);
   });
 }

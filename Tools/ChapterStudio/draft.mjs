@@ -32,7 +32,7 @@ export function readProject(data){
   if(invalid) throw Error(invalid.path+' — '+invalid.message);
   if(!draft.story.chapters.length || draft.story.chapters.some(c=>!c.scenes.length))
     throw Error('A project needs a chapter with a scene.');
-  for(const key of ['labels','notes','layout','library']){
+  for(const key of ['labels','notes','layout','library','choiceLinks']){
     const map=draft.author[key];
     if(map!==undefined && (!map||typeof map!=='object'||Array.isArray(map)))
       throw Error('Invalid draft '+key);
@@ -69,14 +69,21 @@ export function incoming(story,node){
     .filter(([,r])=>locationOf(from.c,r.target)===node.key)
     .map(([label,row,path])=>({from,label,row,path})));
 }
-export function duplicate(node){
+export function duplicate(node,draft){
   const copy=structuredClone(node.s);
   copy.id=id();
   copy.title+=' (copy)';
   for(const beat of copy.beats) beat.id=id();
   const exit=copy.exit;
   if(exit.type==='fight') exit.id=id();
-  if(exit.type==='choice') for(const option of exit.options) option.id=id();
+  if(exit.type==='choice') for(const option of exit.options){
+    const old=draft?.author.choiceLinks?.[node.c.id+'/'+option.id];
+    option.id=id();
+    if(old && option.set?.[old]===true){
+      delete option.set[old];
+      if(!Object.keys(option.set).length)delete option.set;
+    }
+  }
   for(const [,row] of routes(exit)) if(locationOf(node.c,row.target)===node.key) row.target=copy.id;
   node.c.scenes.splice(node.j+1,0,copy);
   return copy;

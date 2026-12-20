@@ -99,6 +99,28 @@ textarea{min-height:80px;font:17px/1.5 Georgia,serif}
 .logic select{width:auto;font-size:14px}
 .stage{background:#151420;color:white;margin:16px 0 10px;border-radius:8px;overflow:hidden}
 .picture{position:relative}
+.workflow-actions{margin:12px 0 20px}
+.workflow-actions button{flex:1}
+#workflow{width:min(94vw,960px);max-height:92vh;border:none;border-radius:14px;padding:0;background:#fffdf8;color:#181525;overflow-wrap:anywhere}
+#workflow::backdrop{background:#0c0a1bba}
+#workflow>.group{background:#171522;color:white;padding:14px 24px}
+#workflow>.group .eyebrow{color:#ff8269;margin-right:auto}
+#workflow>.group button:hover{color:#171522}
+#workflow .flow-body>.group:first-child{margin-top:4px}
+#workflow .play-grid h2{font:700 25px/1.2 "Segoe UI",sans-serif;margin:12px 0}
+.flow-body{padding:22px;overflow:auto;max-height:73vh}
+.flow-error:not(:empty){padding:10px 22px;background:#ffe4da;color:#8f2319}
+#workflow .hint{font-size:14px;color:#625d67;line-height:1.45;margin:10px 0}
+#workflow .eyebrow{margin:10px 0}
+#workflow label.group{flex-direction:row;cursor:pointer;margin:10px 0}
+#workflow input[type=checkbox]{width:17px;height:17px;accent-color:#db3427}
+.play-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:25px}
+.play-state,.review{background:#f4f0e7;padding:18px;border-radius:9px}
+.play-state{max-height:55vh;overflow:auto}
+.play-state li{font-size:14px;margin:8px 0}
+.review{margin:14px 0;border-left:4px solid #211c31}
+.review textarea{margin:8px 0;min-height:70px}
+@media(max-width:680px){.play-grid{grid-template-columns:1fr}}
 .picture svg{display:block;width:100%}
 .picture.right .figure{transform:translateX(360px) scaleX(-1)}
 .picture.empty .figure{display:none}

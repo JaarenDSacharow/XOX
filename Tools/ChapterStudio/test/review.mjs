@@ -1,0 +1,44 @@
+import {publication} from '../publication.mjs';
+import {project,encode} from '../draft.mjs';
+import {assertFails} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,serverTimestamp} from 'firebase/firestore';
+import assert from 'node:assert/strict';
+
+export async function permissions(a,d,artist,director,outsider){
+  const writer=publication(a,'artist@example.test',artist);
+  const lead=publication(d,'director@example.test',director);
+  const uuid=()=>crypto.randomUUID(),id=uuid(),head=uuid();
+  const data=project('First','Old text');
+  data.author.notes.secret='PRIVATE';
+  const initial={id,head,title:'First',body:encode(data),parent:'',note:''};
+  await artist.save(initial);
+  await writer.submit(id,head);
+  const ref=id+'_'+head;
+  const r=(await lead.reviews()).find(x=>x.id===ref);
+  await assertFails(writer.decide(r,'approved',''));
+  await assertFails(getDoc(doc(outsider,'reviews',ref)));
+  const newer=uuid();
+  await artist.save({...initial,parent:head,head:newer,body:encode(project('New','New text'))});
+  await lead.decide(r,'approved','Good');
+  await assertFails(lead.decide(r,'returned','Changed'));
+  await assertFails(updateDoc(doc(d,'reviews',ref),{revision:newer}));
+  const release=ids=>({ids,author:'director@example.test',created:serverTimestamp(),version:'a'.repeat(64)});
+  await assertFails(setDoc(doc(d,'releases',uuid()),release([id+'_'+newer])));
+  await assertFails(writer.freeze([ref]));
+  await writer.submit(id,newer);
+  await lead.decide((await lead.reviews()).find(x=>x.revision===newer),'returned','Rewrite');
+  await assertFails(setDoc(doc(d,'releases',uuid()),release([id+'_'+newer])));
+  const second={...initial,id:uuid(),head:uuid(),body:encode(project('Other','Other text'))};
+  await artist.save(second);await writer.submit(second.id,second.head);
+  const other=(await lead.reviews()).find(x=>x.revision===second.head);
+  await lead.decide(other,'approved','');
+  await lead.freeze([ref,other.id]);
+  const frozen=(await lead.releases())[0];
+  await assertFails(updateDoc(doc(d,'releases',frozen.id),{ids:[ref]}));
+  await assertFails(getDoc(doc(outsider,'releases',frozen.id)));
+  const {text}=await lead.exportRelease(frozen);
+  assert.match(text,/Old text/);assert.match(text,/Other text/);assert.doesNotMatch(text,/PRIVATE|New text/);
+  await assert.rejects(lead.exportRelease({...frozen,version:'a'.repeat(64)}),/differs/);
+  await assert.rejects(lead.freeze([ref,ref]),/Invalid/);
+  console.log('PASS frozen mixed release, rejected stale and unauthorized decisions, feedback, private notes');
+}

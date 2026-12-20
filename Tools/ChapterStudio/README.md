@@ -1,6 +1,6 @@
 # XOX Chapter Studio · hosted drafts
 
-[Open Chapter Studio](https://xox-chapter-studio-8f27.web.app/) in Chrome or Edge. Sign in with the invited Google account. Open **How to write a chapter** below the live stage for a guided example. Full story playback and game export are future work.
+[Open Chapter Studio](https://xox-chapter-studio-8f27.web.app/) in Chrome or Edge. Sign in with the invited Google account. Open **Tutorial** for Molly's walkthrough or **How to write a chapter** below the live stage for a short example.
 
 ## Write and recover
 
@@ -13,6 +13,24 @@ Save draft accepts unfinished branches. Saved means Firestore acknowledged the r
 Chapter Studio keeps no copy on your computer by itself: until you save, your edits exist only in the open tab. Backup saves a file through your browser's normal download, so it lands in your Downloads folder (or wherever your browser saves downloads), named after the project title and today's date, for example `Film room 2026-12-20.draft.json`. Import opens a backup as a separate copy. Choose Save draft to share it. Keep backups out of the public build.
 
 Choose a revision to see the older text alongside the current draft. Restore creates a new revision. A conflict means the shared head moved. Compare the latest text and use Save copy to keep both drafts, or back up your edits and open the latest version before merging. Retry the same save after an interrupted response to reuse the request ID.
+
+## Rehearse and submit
+
+1. Run **Check story**. Fix errors before rehearsal or submission. Warnings allow placeholders. Use **Backup** for incomplete drafts.
+2. **Rehearse** starts at the selected scene. Choose **Story opening** for the whole project or any chapter entry in the selector. Test facts begin false. Change them in the side panel or choose a route. On the fight card, **Preview from here** applies that outcome. **Back** restores the previous state, including facts and fight results. Restart or close to discard the simulation.
+3. Both roles can download **Export test** from rehearsal. This validated JSON contains only playable content and carries no approval.
+4. **Save draft**, wait for **Saved**, then open **Review & release** and choose **Submit for review**. Each submission points to one immutable project revision, including all its chapters. Continue writing independently. Use **Refresh** to see decisions.
+5. As director, choose **Preview revision** in the queue. Compare the revision ID with the submission. Return to the queue and either request changes with feedback or approve. A decision is final for that snapshot. A revision with changes needs its own submission.
+
+## Freeze and reproduce an export
+
+As director, check **Include in release** on approved snapshots, starting with the project whose opening should play first. **Freeze release** stores the ordered review IDs, director, server time and catalogue version. Each review ID binds a project and immutable revision. Each project must validate independently. Keep linked chapters in the same project. The combined catalogue shares asset and fact keys and rejects duplicate chapter or encounter IDs. The eight-project limit leaves room for membership checks within the Firestore rules read budget.
+
+Choose **Download release** on the frozen entry. To reproduce it, reopen the queue and download the same catalogue version again. Studio fetches those exact approvals and revisions, validates the combined story again and compares the SHA-256 of the UTF-8 JSON with the frozen version before download. On Windows, compare the full version with `Get-FileHash -Algorithm SHA256 -LiteralPath .\your-download.json`. Test and release files both use xox-playable/v1. Use the frozen version to verify provenance. Private notes, feedback and layout remain outside the playable file. Import into Unreal is a separate step.
+
+Molly's shared engine is maintained in school-info-app. The XOX script and adapter are local. Missing or stale narration falls back to text. The optional question bridge can be offline throughout writing, rehearsal and release.
+
+For remote acceptance, use the hosted site in clean browser profiles on independent devices with both development workstations off. Have an invited artist create a disposable project, rehearse and submit it, then save a newer change. The director previews the earlier revision, requests changes, then approves a fresh submission. Freeze it and verify the download against its catalogue version. Record the date and outcome without personal data. Keep the artist invitation under director control.
 
 ## Director access
 

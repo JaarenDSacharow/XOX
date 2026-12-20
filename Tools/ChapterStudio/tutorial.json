@@ -36,7 +36,9 @@
       "title": "Seeing the whole story",
       "steps": [
         { "id": "story-map", "target": "#outline button", "label": "Branch map", "text": "Branch map draws every scene and every route between them. Select a scene to write it, or an arrow to change where it goes." },
-        { "id": "story-check", "target": "button", "label": "Check story", "text": "Check story looks for problems, like a choice that goes nowhere or a fight with no way on after a loss. Select a problem to jump straight to it." }
+        { "id": "story-check", "target": "button", "label": "Check story", "text": "Check story looks for problems, like a choice that goes nowhere or a fight with no way on after a loss. Select a problem to jump straight to it." },
+        { "id": "story-rehearse", "target": "#play", "text": "Rehearse plays your scene or the whole story. Try a win, go Back, then try a loss. You can change test facts here without changing the draft." },
+        { "id": "story-review", "target": "#reviews", "text": "After saving, open Review and release to submit that exact revision. You can keep writing while the director reviews it. Come back here for feedback, then save and submit a new revision." }
       ]
     },
     {

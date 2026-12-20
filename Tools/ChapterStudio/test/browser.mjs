@@ -1,5 +1,6 @@
 import { chromium } from 'playwright-core';
 import {writing} from './writing.mjs';
+import {walkthrough} from './workflow.mjs';
 import {tutorial} from './tutorial.mjs';
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
@@ -22,7 +23,7 @@ export async function browsers(revoke,env) {
     document.querySelector('#gate').hidden=true;
     const desk=document.querySelector('#desk');
     desk.hidden=false;
-    const close=workspace(db,email,()=>{close();desk.replaceChildren();desk.hidden=true;});
+    const close=workspace(db,email,()=>{close();desk.replaceChildren();desk.hidden=true;},()=>name);
     mountTutorial(desk,db,name);
   `}});
   const server=createServer((req,res)=>{
@@ -59,6 +60,7 @@ export async function browsers(revoke,env) {
     await d.screenshot({path:'screenshots/library.png'});
     await writing(page);
     await tutorial(page,env);
+    await walkthrough(page);
     await revoke();
     await d.fill('#body','Third beat');await d.click('#save');
     await a.locator('#desk').waitFor({state:'hidden'});

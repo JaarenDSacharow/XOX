@@ -12,7 +12,7 @@ for(const file of ['index.html','studio.css','studio.js']){
 const config=await (await fetch(url+'/__/firebase/init.json')).json();
 assert.equal(config.projectId,project);
 assert.equal(config.appId,appId);
-for(const path of ['members','chapters']){
+for(const path of ['members','chapters','reviews','releases']){
   const r=await fetch('https://firestore.googleapis.com/v1/projects/'+project+
     '/databases/(default)/documents/'+path);
   assert.equal(r.status,403);

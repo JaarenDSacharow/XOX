@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {library} from '../library.mjs';
 import {browsers} from './browser.mjs';
+import {permissions} from './review.mjs';
 
 const projectId='demo-xox-studio';
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8187');
@@ -101,4 +102,6 @@ try {
   console.log('PASS molly_help: members ask and read their own, only the bridge answers, limits, revocation');
   await member('artist');
   await browsers(()=>member('artist',false),env);
+  await member('artist');
+  await permissions(a,d,artist,director,client('outsider'));
 } finally {await env.cleanup();}
